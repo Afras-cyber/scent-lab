@@ -101,8 +101,13 @@ const waMessage = z.string().min(1).max(1000);
 export const whatsappConfigSchema = z.object({
   messages: z.object({
     product: waMessage, // {product}, {size}, {url}
+    productOrder: waMessage, // {qty}, {product}, {size}, {total}, {url}
+    share: waMessage, // {product}, {url}
     orderPlaced: waMessage, // {orderCode}, {total}
     orderHelp: waMessage, // {orderCode}
+    notifyStock: waMessage, // {product}, {url}
+    search: waMessage, // {query}
+    bankSlip: waMessage, // {orderCode}, {total}
   }),
 });
 
@@ -145,7 +150,8 @@ export const navigationConfigSchema = z.object({
     .array(
       z.object({
         label: z.string().min(1),
-        // Omitted for the WhatsApp item, which links to wa.me.
+        // Omitted for the Cart item (opens the drawer) and the WhatsApp
+        // item (links to wa.me).
         href: href.optional(),
         icon: z.enum(["home", "shop", "cart", "whatsapp", "track"]),
       }),
@@ -266,6 +272,319 @@ export const homeConfigSchema = z.object({
   }),
 });
 
+const genderEnum = z.enum(["men", "women", "unisex"]);
+const sortEnum = z.enum([
+  "featured",
+  "trending",
+  "newest",
+  "price-asc",
+  "price-desc",
+  "rating",
+]);
+
+export const shopConfigSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  breadcrumb: z.string().min(1),
+  quickFilters: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        filters: z.object({
+          gender: z.array(genderEnum).readonly().optional(),
+          collection: z.array(slugRef).readonly().optional(),
+          sale: z.literal(true).optional(),
+        }),
+      }),
+    )
+    .min(1)
+    .readonly(),
+  genderLabels: z.record(genderEnum, z.string().min(1)),
+  types: z
+    .array(z.object({ slug: slugRef, label: z.string().min(1) }))
+    .readonly(),
+  pricePresets: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        minPrice: z.int().positive().optional(),
+        maxPrice: z.int().positive().optional(),
+      }),
+    )
+    .readonly(),
+  sortLabels: z.record(sortEnum, z.string().min(1)),
+  noResults: z.object({
+    title: z.string().min(1),
+    text: z.string().min(1),
+    whatsappMessage: z.string().min(1).max(1000),
+    popularTitle: z.string().min(1),
+    popularCollections: z
+      .array(z.object({ label: z.string().min(1), slug: slugRef }))
+      .readonly(),
+  }),
+});
+
+// A chip that either fills the search field (`query`) or opens a page (`href`).
+const searchChip = z.union([
+  z.object({ label: z.string().min(1), query: z.string().min(1).max(80) }),
+  z.object({ label: z.string().min(1), href }),
+]);
+const countUnit = z.object({
+  one: z.string().min(1),
+  other: z.string().min(1),
+});
+
+export const searchConfigSchema = z.object({
+  placeholder: z.object({
+    desktop: z.string().min(1),
+    mobile: z.string().min(1),
+  }),
+  maxProducts: z.int().min(1).max(10),
+  labels: z.object({
+    recent: z.string().min(1),
+    popular: z.string().min(1),
+    quickLinks: z.string().min(1),
+    perfumes: z.string().min(1),
+    collections: z.string().min(1),
+    notes: z.string().min(1),
+    browse: z.string().min(1),
+    seeAll: z.string().min(1), // {count}
+  }),
+  popularSearches: z.array(searchChip).readonly(),
+  quickLinks: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        href,
+        // Counted with the shop filter, e.g. "18 perfumes".
+        filters: z.object({
+          gender: z.array(genderEnum).readonly().optional(),
+          collection: z.array(slugRef).readonly().optional(),
+        }),
+        unit: countUnit.optional(),
+      }),
+    )
+    .readonly(),
+  noResults: z.object({
+    title: z.string().min(1), // {query}
+    text: z.string().min(1),
+    suggestions: z.array(searchChip).readonly(),
+    whatsappLabel: z.string().min(1),
+  }),
+  page: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    eyebrow: z.string().min(1),
+    resultsTitle: z.string().min(1), // {query}
+    emptyTitle: z.string().min(1),
+    emptyText: z.string().min(1),
+    bestMatchLabel: z.string().min(1),
+    popularEyebrow: z.string().min(1),
+    popularTitle: z.string().min(1),
+  }),
+});
+
+export const collectionsConfigSchema = z.object({
+  index: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    eyebrow: z.string().min(1),
+    heading: z.string().min(1),
+    flagshipEyebrow: z.string().min(1),
+    exploreLabel: z.string().min(1),
+  }),
+  detail: z.object({
+    eyebrow: z.string().min(1),
+    allLabel: z.string().min(1),
+    listingTitle: z.string().min(1), // {name}
+  }),
+  // "22 attars" instead of "22 perfumes" for some collections.
+  units: z.record(slugRef, countUnit),
+  defaultUnit: countUnit,
+});
+
+const textItem = z.object({
+  title: z.string().min(1),
+  text: z.string().min(1),
+});
+
+export const productConfigSchema = z.object({
+  buyBox: z.object({
+    verifiedBuyers: z.string().min(1),
+    inStock: z.string().min(1),
+    inStockNote: z.string().min(1),
+    lowStock: z.string().includes("{count}"),
+    lowStockNote: z.string().min(1),
+    outOfStock: z.string().min(1),
+    outOfStockNote: z.string().min(1),
+    size: z.string().min(1),
+    soldOut: z.string().min(1),
+    save: z.string().includes("{percent}"),
+    quantity: z.string().min(1),
+    addToCart: z.string().min(1),
+    orderWhatsapp: z.string().min(1),
+    orderWhatsappNote: z.string().min(1),
+    notifyWhatsapp: z.string().min(1),
+    notifyWhatsappNote: z.string().min(1),
+    share: z.string().min(1),
+    shareWhatsapp: z.string().min(1),
+    copyLink: z.string().min(1),
+    linkCopied: z.string().min(1),
+  }),
+  trustBadges: z
+    .array(
+      z.object({
+        icon: z.enum(["cash", "truck", "shield", "clock"]),
+        label: z.string().min(1),
+      }),
+    )
+    .min(1)
+    .max(4)
+    .readonly(),
+  delivery: z.object({
+    title: z.string().min(1),
+    placeholder: z.string().min(1),
+    check: z.string().min(1),
+    result: z.string().min(1), // {district}, {fee}, {days}
+    free: z.string().includes("{threshold}"),
+  }),
+  specs: z.object({
+    longevity: z.string().min(1),
+    projection: z.string().min(1),
+    bestFor: z.string().min(1),
+    season: z.string().min(1),
+  }),
+  scentProfile: z.object({
+    ...sectionHeading,
+    pyramidTitle: z.string().min(1),
+    tiers: z.object({
+      top: z.string().min(1),
+      heart: z.string().min(1),
+      base: z.string().min(1),
+    }),
+    performanceTitle: z.string().min(1),
+    metrics: z.object({
+      longevity: z.string().min(1),
+      projection: z.string().min(1),
+      sweetness: z.string().min(1),
+      freshness: z.string().min(1),
+    }),
+    levels: z.array(z.string().min(1)).length(5).readonly(),
+    bestFor: z.string().min(1),
+  }),
+  details: z.object({
+    description: z.string().min(1),
+    sections: z.array(textItem).readonly(),
+    faqTitle: z.string().min(1),
+    faq: z
+      .array(
+        z.object({ question: z.string().min(1), answer: z.string().min(1) }),
+      )
+      .readonly(),
+  }),
+  reviews: z.object({
+    ...sectionHeading,
+    empty: z.string().min(1),
+    writeReview: z.string().min(1),
+    writeReviewMessage: waMessage, // {product}
+  }),
+  related: z.object(sectionHeading),
+  quickView: z.object({
+    viewDetails: z.string().min(1),
+    error: z.string().min(1),
+  }),
+});
+
+const fieldCopy = z.object({
+  label: z.string().min(1),
+  placeholder: z.string().min(1),
+});
+
+const paymentOptionCopy = z.object({
+  label: z.string().min(1),
+  text: z.string().min(1),
+});
+
+export const checkoutConfigSchema = z.object({
+  drawer: z.object({
+    title: z.string().min(1),
+    itemCount: z.object({
+      one: z.string().includes("{count}"),
+      other: z.string().includes("{count}"),
+    }),
+    remove: z.string().min(1),
+    unavailable: z.string().min(1),
+    soldOut: z.string().min(1),
+    onlyLeft: z.string().includes("{count}"),
+    loadError: z.string().min(1),
+    retry: z.string().min(1),
+    empty: z.object({
+      title: z.string().min(1),
+      text: z.string().min(1),
+      cta: link,
+    }),
+  }),
+  freeDelivery: z.object({
+    remaining: z.string().includes("{amount}"),
+    unlocked: z.string().min(1),
+  }),
+  form: z.object({
+    title: z.string().min(1),
+    name: fieldCopy,
+    phone: fieldCopy,
+    district: fieldCopy,
+    city: fieldCopy,
+    address: fieldCopy,
+    notes: fieldCopy,
+    payment: z.string().min(1),
+  }),
+  // One entry per payment method.
+  paymentOptions: z.record(paymentMethodSchema, paymentOptionCopy),
+  summary: z.object({
+    subtotal: z.string().min(1),
+    delivery: z.string().min(1),
+    deliveryPending: z.string().min(1),
+    free: z.string().min(1),
+    total: z.string().min(1),
+  }),
+  placeOrder: z.string().includes("{method}"),
+  placing: z.string().min(1),
+  verifying: z.string().min(1),
+  footnote: z.string().min(1),
+  errors: z.object({
+    INVALID_INPUT: z.string().min(1),
+    VARIANT_UNAVAILABLE: z.string().min(1),
+    INSUFFICIENT_STOCK: z.string().min(1),
+    UNKNOWN_DISTRICT: z.string().min(1),
+    RATE_LIMITED: z.string().min(1),
+    BOT_CHECK_FAILED: z.string().min(1),
+    SERVER_ERROR: z.string().min(1),
+  }),
+  success: z.object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    orderId: z.string().min(1),
+    total: z.string().min(1),
+    payment: z.string().min(1),
+    items: z.string().min(1),
+    saveNote: z.string().min(1),
+    codNote: z.string().includes("{total}"),
+    bank: z.object({
+      title: z.string().min(1),
+      text: z.string().includes("{total}").includes("{orderCode}"),
+      bankName: z.string().min(1),
+      accountName: z.string().min(1),
+      accountNumber: z.string().min(1),
+      branch: z.string().min(1),
+    }),
+    confirmWhatsapp: z.string().min(1),
+    sendSlip: z.string().min(1),
+    track: z.string().min(1),
+    continue: z.string().min(1),
+    generic: z.string().min(1),
+  }),
+});
+
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 export type CommerceConfig = z.infer<typeof commerceConfigSchema>;
 export type WhatsappConfig = z.infer<typeof whatsappConfigSchema>;
@@ -273,6 +592,11 @@ export type NavigationConfig = z.infer<typeof navigationConfigSchema>;
 export type SeoConfig = z.infer<typeof seoConfigSchema>;
 export type FeaturesConfig = z.infer<typeof featuresConfigSchema>;
 export type HomeConfig = z.infer<typeof homeConfigSchema>;
+export type ShopConfig = z.infer<typeof shopConfigSchema>;
+export type SearchConfig = z.infer<typeof searchConfigSchema>;
+export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
+export type ProductConfig = z.infer<typeof productConfigSchema>;
+export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 // --- Placeholder detection -------------------------------------------------
@@ -319,6 +643,11 @@ type ConfigBundle = {
   seo: unknown;
   features: unknown;
   home: unknown;
+  shop: unknown;
+  search: unknown;
+  collections: unknown;
+  product: unknown;
+  checkout: unknown;
 };
 
 const schemas = {
@@ -329,6 +658,11 @@ const schemas = {
   seo: seoConfigSchema,
   features: featuresConfigSchema,
   home: homeConfigSchema,
+  shop: shopConfigSchema,
+  search: searchConfigSchema,
+  collections: collectionsConfigSchema,
+  product: productConfigSchema,
+  checkout: checkoutConfigSchema,
 } as const;
 
 /**

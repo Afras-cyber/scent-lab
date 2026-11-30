@@ -10,8 +10,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
+import { CartCountBadge } from "@/components/cart/cart-button";
 import { navigationConfig } from "@/config";
+import { useCartDrawerStore } from "@/features/cart/drawer-store";
+import { useCartCount } from "@/features/cart/store";
 import { cn } from "@/lib/utils";
 
 const icons: Record<
@@ -29,9 +33,32 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-/** Mobile-only tab bar. The WhatsApp item opens a wa.me chat. */
+/** Mobile-only tab bar. Cart opens the cart drawer; WhatsApp opens a wa.me chat. */
 export function BottomNav({ whatsappHref }: { whatsappHref: string }) {
-  const pathname = usePathname();
+  // usePathname suspends on routes with params unknown at build time (e.g.
+  // /order-success/[code]); until then the bar renders with no active tab.
+  return (
+    <Suspense
+      fallback={<BottomNavBar whatsappHref={whatsappHref} pathname={null} />}
+    >
+      <ActiveBottomNav whatsappHref={whatsappHref} />
+    </Suspense>
+  );
+}
+
+function ActiveBottomNav({ whatsappHref }: { whatsappHref: string }) {
+  return <BottomNavBar whatsappHref={whatsappHref} pathname={usePathname()} />;
+}
+
+function BottomNavBar({
+  whatsappHref,
+  pathname,
+}: {
+  whatsappHref: string;
+  pathname: string | null;
+}) {
+  const cartCount = useCartCount();
+  const openCart = useCartDrawerStore((s) => s.setOpen);
   const itemClass =
     "flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium";
 
@@ -43,6 +70,27 @@ export function BottomNav({ whatsappHref }: { whatsappHref: string }) {
       <ul className="flex h-16">
         {navigationConfig.bottomNav.map((item) => {
           const Icon = icons[item.icon];
+          if (item.icon === "cart") {
+            return (
+              <li key={item.label} className="flex flex-1">
+                <button
+                  type="button"
+                  onClick={() => openCart(true)}
+                  aria-haspopup="dialog"
+                  className={cn(itemClass, "text-muted-foreground")}
+                >
+                  <span className="relative">
+                    <Icon className="size-[22px]" aria-hidden />
+                    <CartCountBadge count={cartCount} className="-right-2.5" />
+                  </span>
+                  {item.label}
+                  {cartCount > 0 && (
+                    <span className="sr-only"> ({cartCount} items)</span>
+                  )}
+                </button>
+              </li>
+            );
+          }
           if (!("href" in item) || !item.href) {
             return (
               <li key={item.label} className="flex flex-1">
@@ -58,7 +106,7 @@ export function BottomNav({ whatsappHref }: { whatsappHref: string }) {
               </li>
             );
           }
-          const active = isActive(pathname, item.href);
+          const active = pathname !== null && isActive(pathname, item.href);
           return (
             <li key={item.label} className="flex flex-1">
               <Link

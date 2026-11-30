@@ -1,19 +1,23 @@
-import { Eye, ShoppingCart } from "lucide-react";
+import { BellRing } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Button } from "@/components/ui/button";
+import { siteConfig, whatsappConfig } from "@/config";
 import type { ProductCardData } from "@/features/catalog/types";
 import { cn } from "@/lib/utils";
+import { fillMessage, waLink } from "@/lib/whatsapp/link";
 
 import { Price } from "./price";
+import { QuickViewButton } from "./quick-view-button";
 import { Rating } from "./rating";
 
 export function productHref(slug: string) {
   return `/product/${slug}`;
 }
 
-function badgeFor(product: ProductCardData) {
+export function badgeFor(product: ProductCardData) {
   if (!product.inStock) return "Sold out";
   if (product.onSale) return "Sale";
   if (product.isFeatured) return "Featured";
@@ -26,9 +30,12 @@ function badgeFor(product: ProductCardData) {
  */
 export function ProductCard({
   product,
+  eager = false,
   className,
 }: {
   product: ProductCardData;
+  /** Load the image right away (first row of a grid, likely the LCP). */
+  eager?: boolean;
   className?: string;
 }) {
   const href = productHref(product.slug);
@@ -46,6 +53,7 @@ export function ProductCard({
           src={product.image.src}
           alt={product.image.alt}
           fill
+          loading={eager ? "eager" : undefined}
           sizes="(min-width: 1024px) 280px, 45vw"
           className={cn(
             "object-contain p-4",
@@ -64,14 +72,12 @@ export function ProductCard({
             {badge}
           </span>
         )}
-        {/* Quick view (a dialog) comes with the shop page; for now it opens the product. */}
-        <Link
+        <QuickViewButton
+          slug={product.slug}
+          name={product.name}
           href={href}
-          aria-label={`View ${product.name}`}
-          className="absolute top-2 right-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm transition-transform hover:scale-105 lg:size-9"
-        >
-          <Eye className="size-4" aria-hidden />
-        </Link>
+          className="absolute top-2 right-2 z-10 size-8 lg:size-9"
+        />
       </div>
 
       <div className="flex flex-1 flex-col items-center gap-1.5">
@@ -105,23 +111,37 @@ export function ProductCard({
         )}
       </div>
 
-      {/* Phase 2 wires this to the cart store; until then it opens the product page. */}
-      <Button
-        asChild
-        variant={product.inStock ? "default" : "outline"}
-        className="relative z-10 w-full max-lg:h-10 max-lg:text-[13px]"
-      >
-        <Link href={href}>
-          {product.inStock ? (
-            <>
-              <ShoppingCart aria-hidden />
-              Add to Cart
-            </>
-          ) : (
-            "View details"
-          )}
-        </Link>
-      </Button>
+      {product.inStock ? (
+        <AddToCartButton
+          slug={product.slug}
+          name={product.name}
+          href={href}
+          variantId={product.defaultVariantId}
+          multiVariant={product.variantCount > 1}
+          className="relative z-10 w-full max-lg:h-10 max-lg:text-[13px]"
+        />
+      ) : (
+        <Button
+          asChild
+          variant="secondary"
+          className="relative z-10 w-full bg-muted text-muted-foreground hover:bg-muted/80 max-lg:h-10 max-lg:text-[13px]"
+        >
+          <a
+            href={waLink(
+              fillMessage(whatsappConfig.messages.notifyStock, {
+                product: product.name,
+                url: `${siteConfig.url}${href}`,
+              }),
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <BellRing aria-hidden />
+            <span className="lg:hidden">Notify me</span>
+            <span className="max-lg:hidden">Notify on WhatsApp</span>
+          </a>
+        </Button>
+      )}
     </article>
   );
 }

@@ -1,18 +1,46 @@
-import { Box, MessageCircle, ShoppingCart } from "lucide-react";
+import { Box, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
+import { CartButton } from "@/components/cart/cart-button";
 import { HeaderSearch } from "@/components/layout/header-search";
 import { Logo } from "@/components/layout/logo";
 import { MegaMenu } from "@/components/layout/mega-menu";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { featuresConfig, siteConfig } from "@/config";
-import { listCollections } from "@/features/catalog/queries";
+import { SearchDialog } from "@/components/search/search-dialog";
+import {
+  collectionsConfig,
+  featuresConfig,
+  searchConfig,
+  siteConfig,
+} from "@/config";
+import { filterProducts } from "@/features/catalog/filter";
+import { getCatalog, listCollections } from "@/features/catalog/queries";
+import type { ShopFilters } from "@/features/catalog/schemas";
+import { countLabel } from "@/lib/count";
 import { waLink } from "@/lib/whatsapp/link";
 
 export async function Header() {
-  const collections = await listCollections();
+  const [collections, catalog] = await Promise.all([
+    listCollections(),
+    getCatalog(),
+  ]);
   const whatsappHref = waLink();
+  const quickLinks = searchConfig.quickLinks.map((link) => {
+    const { filters } = link;
+    const shopFilters: ShopFilters = {
+      gender: "gender" in filters ? [...filters.gender] : undefined,
+      collection: "collection" in filters ? [...filters.collection] : undefined,
+    };
+    return {
+      label: link.label,
+      href: link.href,
+      count: countLabel(
+        filterProducts(catalog, shopFilters).length,
+        "unit" in link ? link.unit : collectionsConfig.defaultUnit,
+      ),
+    };
+  });
 
   return (
     <header className="sticky top-0 z-40 bg-brand-deep text-brand-foreground">
@@ -46,15 +74,7 @@ export async function Header() {
             {siteConfig.contact.whatsapp.display}
           </a>
           {featuresConfig.darkMode && <ThemeToggle className="max-lg:hidden" />}
-          {/* Cart count and total arrive with the cart store in Phase 2. */}
-          <Link href="/cart" className="group inline-flex items-center gap-3">
-            <span className="inline-flex size-11 items-center justify-center rounded-full transition-colors group-hover:bg-white/10 lg:size-12 lg:bg-white/10 lg:group-hover:bg-white/20">
-              <ShoppingCart className="size-6 lg:size-5" aria-hidden />
-            </span>
-            <span className="sr-only text-sm lg:not-sr-only lg:text-xs xl:text-[13px]">
-              My Cart
-            </span>
-          </Link>
+          <CartButton />
         </div>
       </div>
 
@@ -65,6 +85,13 @@ export async function Header() {
       <div className="border-t border-white/10 max-lg:hidden">
         <MegaMenu />
       </div>
+
+      <SearchDialog
+        quickLinks={quickLinks}
+        collectionNames={Object.fromEntries(
+          collections.map((c) => [c.slug, c.name]),
+        )}
+      />
     </header>
   );
 }
