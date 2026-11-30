@@ -51,6 +51,8 @@ export const placeOrderSchema = checkoutFormSchema.extend({
     .max(maxLinesPerOrder),
   /** Honeypot: hidden from people, filled by bots. */
   company: z.string().max(0).optional(),
+  /** Cloudflare Turnstile token; single use, checked by the server action. */
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 export type PlaceOrderInput = z.input<typeof placeOrderSchema>;
@@ -61,6 +63,7 @@ export const PLACE_ORDER_ERRORS = [
   "INSUFFICIENT_STOCK",
   "UNKNOWN_DISTRICT",
   "RATE_LIMITED",
+  "BOT_CHECK_FAILED",
   "SERVER_ERROR",
 ] as const;
 export type PlaceOrderError = (typeof PLACE_ORDER_ERRORS)[number];

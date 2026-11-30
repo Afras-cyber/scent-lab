@@ -61,6 +61,7 @@ export const checkoutConfig = {
   // {method}
   placeOrder: "Place Order — {method}",
   placing: "Placing your order…",
+  verifying: "Checking your browser…",
   footnote:
     "Your Order ID appears on the next page. Track it anytime with your phone number — no login.",
 
@@ -74,6 +75,8 @@ export const checkoutConfig = {
       "We can't deliver to that district online yet. Please order on WhatsApp.",
     RATE_LIMITED:
       "Too many attempts. Please wait a few minutes and try again, or order on WhatsApp.",
+    BOT_CHECK_FAILED:
+      "We couldn't verify your browser. Please try again, or order on WhatsApp.",
     SERVER_ERROR:
       "Something went wrong. Please try again, or order on WhatsApp.",
   },

@@ -549,6 +549,7 @@ export const checkoutConfigSchema = z.object({
   }),
   placeOrder: z.string().includes("{method}"),
   placing: z.string().min(1),
+  verifying: z.string().min(1),
   footnote: z.string().min(1),
   errors: z.object({
     INVALID_INPUT: z.string().min(1),
@@ -556,6 +557,7 @@ export const checkoutConfigSchema = z.object({
     INSUFFICIENT_STOCK: z.string().min(1),
     UNKNOWN_DISTRICT: z.string().min(1),
     RATE_LIMITED: z.string().min(1),
+    BOT_CHECK_FAILED: z.string().min(1),
     SERVER_ERROR: z.string().min(1),
   }),
   success: z.object({

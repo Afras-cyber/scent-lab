@@ -1,5 +1,6 @@
 "use client";
 
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import {
   Banknote,
   ChevronDown,
@@ -9,7 +10,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -22,12 +23,17 @@ import type {
   PlaceOrderResult,
 } from "@/features/checkout/schemas";
 import { formatLKR } from "@/lib/format";
+import { publicEnv } from "@/lib/public-env";
+import { TURNSTILE_ACTIONS } from "@/lib/turnstile-core";
 import { cn } from "@/lib/utils";
 import { fillMessage, waLink } from "@/lib/whatsapp/link";
 
 const copy = checkoutConfig;
 
 const paymentIcons = { cod: Banknote, bank_transfer: Landmark } as const;
+
+// Unset in dev without Cloudflare keys: no widget, and the server skips the check.
+const turnstileSiteKey = publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export type PlaceOrderFailure = Extract<PlaceOrderResult, { ok: false }>;
 
@@ -68,6 +74,10 @@ export function CheckoutForm({
   );
   const [error, setError] = useState<PlaceOrderFailure | null>(null);
   const [showNotes, setShowNotes] = useState(false);
+  // Turnstile tokens are single use: reset the widget after every attempt.
+  const turnstileRef = useRef<TurnstileInstance>(undefined);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const verifying = Boolean(turnstileSiteKey) && !turnstileToken;
   const id = useId();
 
   const {
@@ -84,33 +94,38 @@ export function CheckoutForm({
   const fee = zone ? (freeDelivery ? 0 : zone.fee) : null;
   const total = subtotal + (fee ?? 0);
 
-  const onSubmit = handleSubmit(async (values, event) => {
-    setError(null);
-    const company = event?.target
-      ? new FormData(event.target as HTMLFormElement).get("company")
-      : null;
-    let result: PlaceOrderResult;
-    try {
-      result = await placeOrder({
-        ...values,
-        idempotencyKey,
-        items: lines,
-        company: typeof company === "string" ? company : undefined,
-      });
-    } catch {
-      result = { ok: false, error: "SERVER_ERROR" };
-    }
-    if (result.ok) {
-      clearCart();
-      setIdempotencyKey(crypto.randomUUID());
-      form.reset();
-      onPlaced();
-      router.push(`/order-success/${result.code}`);
-      return;
-    }
-    setError(result);
-    onFailed(result);
-  });
+  // Built per submit, not during render: it touches the Turnstile ref.
+  const onSubmit = (e: FormEvent<HTMLFormElement>) =>
+    handleSubmit(async (values, event) => {
+      setError(null);
+      const company = event?.target
+        ? new FormData(event.target as HTMLFormElement).get("company")
+        : null;
+      let result: PlaceOrderResult;
+      try {
+        result = await placeOrder({
+          ...values,
+          idempotencyKey,
+          items: lines,
+          company: typeof company === "string" ? company : undefined,
+          turnstileToken: turnstileToken ?? undefined,
+        });
+      } catch {
+        result = { ok: false, error: "SERVER_ERROR" };
+      }
+      setTurnstileToken(null);
+      turnstileRef.current?.reset();
+      if (result.ok) {
+        clearCart();
+        setIdempotencyKey(crypto.randomUUID());
+        form.reset();
+        onPlaced();
+        router.push(`/order-success/${result.code}`);
+        return;
+      }
+      setError(result);
+      onFailed(result);
+    })(e);
 
   const field = (name: keyof CheckoutFormValues) => ({
     id: `${id}-${name}`,
@@ -330,6 +345,28 @@ export function CheckoutForm({
           </div>
         </dl>
 
+        {turnstileSiteKey && (
+          // Invisible unless Cloudflare wants the visitor to click a checkbox.
+          <Turnstile
+            ref={turnstileRef}
+            siteKey={turnstileSiteKey}
+            options={{
+              action: TURNSTILE_ACTIONS.checkout,
+              appearance: "interaction-only",
+              size: "flexible",
+            }}
+            onSuccess={(token) => {
+              setTurnstileToken(token);
+              setError((e) => (e?.error === "BOT_CHECK_FAILED" ? null : e));
+            }}
+            onExpire={() => setTurnstileToken(null)}
+            onError={() => {
+              setTurnstileToken(null);
+              setError({ ok: false, error: "BOT_CHECK_FAILED" });
+            }}
+          />
+        )}
+
         {error && (
           <div
             role="alert"
@@ -338,7 +375,8 @@ export function CheckoutForm({
             {copy.errors[error.error]}
             {(error.error === "SERVER_ERROR" ||
               error.error === "UNKNOWN_DISTRICT" ||
-              error.error === "RATE_LIMITED") && (
+              error.error === "RATE_LIMITED" ||
+              error.error === "BOT_CHECK_FAILED") && (
               <a
                 href={waLink()}
                 target="_blank"
@@ -355,13 +393,18 @@ export function CheckoutForm({
         <Button
           type="submit"
           size="lg"
-          disabled={isSubmitting || blocked || lines.length === 0}
+          disabled={isSubmitting || blocked || verifying || lines.length === 0}
           className="mt-1 h-14 w-full text-base"
         >
           {isSubmitting ? (
             <>
               <Loader2 className="size-5 animate-spin" aria-hidden />
               {copy.placing}
+            </>
+          ) : verifying && !blocked ? (
+            <>
+              <Loader2 className="size-5 animate-spin" aria-hidden />
+              {copy.verifying}
             </>
           ) : (
             <>
