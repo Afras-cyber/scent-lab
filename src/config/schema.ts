@@ -645,6 +645,59 @@ export const trackConfigSchema = z.object({
   }),
 });
 
+export const adminConfigSchema = z.object({
+  title: z.string().min(1),
+  login: z.object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    email: z.string().min(1),
+    password: z.string().min(1),
+    submit: z.string().min(1),
+    submitting: z.string().min(1),
+    errors: z.object({
+      INVALID: z.string().min(1),
+      RATE_LIMITED: z.string().min(1),
+      SERVER_ERROR: z.string().min(1),
+    }),
+  }),
+  nav: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        href: z.string().startsWith("/admin"),
+        icon: z.enum([
+          "dashboard",
+          "orders",
+          "reviews",
+          "products",
+          "collections",
+          "banners",
+          "settings",
+          "staff",
+        ]),
+        area: z
+          .enum(["orders", "reviews", "catalog", "settings", "staff"])
+          .optional(),
+        soon: z.boolean().optional(),
+      }),
+    )
+    .min(1),
+  soon: z.string().min(1),
+  roles: z.object({ admin: z.string().min(1), staff: z.string().min(1) }),
+  signOut: z.string().min(1),
+  viewStore: z.string().min(1),
+  dashboard: z.object({
+    greeting: z.string().includes("{name}"),
+    text: z.string().min(1),
+    stats: z.object({
+      pendingOrders: z.string().min(1),
+      awaitingPayment: z.string().min(1),
+      ordersToday: z.string().min(1),
+      pendingReviews: z.string().min(1),
+    }),
+  }),
+});
+
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 export type CommerceConfig = z.infer<typeof commerceConfigSchema>;
 export type WhatsappConfig = z.infer<typeof whatsappConfigSchema>;
@@ -658,6 +711,7 @@ export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
 export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type TrackConfig = z.infer<typeof trackConfigSchema>;
+export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 // --- Placeholder detection -------------------------------------------------
@@ -710,6 +764,7 @@ type ConfigBundle = {
   product: unknown;
   checkout: unknown;
   track: unknown;
+  admin: unknown;
 };
 
 const schemas = {
@@ -726,6 +781,7 @@ const schemas = {
   product: productConfigSchema,
   checkout: checkoutConfigSchema,
   track: trackConfigSchema,
+  admin: adminConfigSchema,
 } as const;
 
 /**

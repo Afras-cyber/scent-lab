@@ -18,8 +18,8 @@ export const serverEnvSchema = publicEnvSchema.extend({
   // Bypasses RLS. Server only, never NEXT_PUBLIC.
   SUPABASE_SECRET_KEY: z.string().min(1),
 
-  // later: Phase 4 (admin auth)
-  AUTH_SECRET: secret.optional(),
+  // Admin auth (NextAuth). Generate with: npx auth secret
+  AUTH_SECRET: secret,
   AUTH_URL: z.url().optional(),
 
   // later: Phase 2 (abuse protection)

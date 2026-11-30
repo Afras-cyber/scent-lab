@@ -1,3 +1,4 @@
+import { adminConfig } from "./admin.config";
 import { checkoutConfig } from "./checkout.config";
 import { collectionsConfig } from "./collections.config";
 import { commerceConfig } from "./commerce.config";
@@ -29,6 +30,7 @@ export const allConfigs = {
   product: productConfig,
   checkout: checkoutConfig,
   track: trackConfig,
+  admin: adminConfig,
 };
 
 /** Throws when any config is invalid, or (strict) still has placeholders. */

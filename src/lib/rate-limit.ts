@@ -18,6 +18,8 @@ const POLICIES = {
   track: { limit: 40, windowSec: 10 * 60 },
   // Lookups that found nothing (guessing codes or phones).
   trackFailed: { limit: 5, windowSec: 10 * 60 },
+  // Admin sign-in attempts. Each account also locks after 5 failures.
+  adminLogin: { limit: 10, windowSec: 15 * 60 },
 } as const satisfies Record<string, { limit: number; windowSec: number }>;
 
 export type RateLimitPolicy = keyof typeof POLICIES;

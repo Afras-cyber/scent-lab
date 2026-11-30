@@ -7,10 +7,11 @@ const base = {
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
   SUPABASE_SECRET_KEY: "sb_secret_x",
+  AUTH_SECRET: "a".repeat(32),
 };
 
 describe("env schema", () => {
-  it("accepts the Phase 0 minimum", () => {
+  it("accepts the minimum", () => {
     expect(parseServerEnv(base).success).toBe(true);
   });
 
@@ -19,11 +20,21 @@ describe("env schema", () => {
     expect(parseServerEnv(rest).success).toBe(false);
   });
 
+  it("requires the admin auth secret", () => {
+    expect(parseServerEnv({ ...base, AUTH_SECRET: undefined }).success).toBe(
+      false,
+    );
+  });
+
   it("treats empty values as unset", () => {
     expect(
-      parseServerEnv({ ...base, AUTH_SECRET: "", REVALIDATE_SECRET: "" })
-        .success,
+      parseServerEnv({
+        ...base,
+        REVALIDATE_SECRET: "",
+        INVOICE_LINK_SECRET: "",
+      }).success,
     ).toBe(true);
+    expect(parseServerEnv({ ...base, AUTH_SECRET: "" }).success).toBe(false);
   });
 
   it("rejects short secrets when they are set", () => {
