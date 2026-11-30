@@ -33,7 +33,7 @@ npm run db:lint          # plpgsql_check on SQL functions
 npx supabase test db     # pgTAP tests in supabase/tests/database (RLS, create_order)
 ```
 
-Local setup: copy `.env.example` to `.env.local` and fill in `PUBLISHABLE_KEY` and `SECRET_KEY` from `supabase:status`. Develop against local Supabase: the hosted project has an older, out-of-sync schema (remote-only migrations, no table grants) and must not be used until it is synced. Playwright end-to-end tests (`tests/e2e/`) are not set up yet.
+Local setup: copy `.env.example` to `.env.local` and fill in `PUBLISHABLE_KEY` and `SECRET_KEY` from `supabase:status`. Develop against local Supabase. The hosted project (linked with the CLI; ref and DB password in `.env.local`) was reset to these migrations plus the seed on 2026-11-30. Send new migrations there with `npx supabase db push`, and reset it again (`npx supabase db reset --remote --yes`) before final delivery. If the reset fails on a leftover object (it once kept `public.order_code_seq`), drop that object and run the reset again. Playwright end-to-end tests (`tests/e2e/`) are not set up yet.
 
 Build switches: `ALLOW_CONFIG_PLACEHOLDERS=true` lets `next build` pass with `TODO`/`****` or known dummy values (listed in `KNOWN_PLACEHOLDER_VALUES`) in `src/config`; the client's real bank details are in `commerce.config.ts` and there is deliberately no shop address and no public email (client request; `contact.email` is `""`, which hides it). Invoices and receipts will show only `site.documents.businessName` ("AYAD SCENT LAB") and the WhatsApp number; `SKIP_ENV_VALIDATION=true` skips the env check. Husky runs lint-staged on commit.
 
