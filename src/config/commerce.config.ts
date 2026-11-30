@@ -13,12 +13,10 @@ export const commerceConfig = {
   productsPerPage: 12,
   paymentMethods: ["cod", "bank_transfer"],
   bankTransfer: {
-    // MOCK until the client supplies real details. The production build
-    // fails while these remain (see KNOWN_PLACEHOLDER_VALUES in schema.ts).
-    bankName: "Sample Bank PLC", // MOCK
-    accountName: "AYAD Scent Lab (Pvt) Ltd", // MOCK
-    accountNumber: "0000 0000 0000", // MOCK
-    branch: "Colombo Main", // MOCK
+    bankName: "Commercial Bank",
+    accountName: "M.A.A Mohammed",
+    accountNumber: "8000576266",
+    branch: "Mawanella",
   },
   deliveryEstimate: { colombo: "1–2 days", other: "2–4 days" },
 } as const satisfies CommerceConfig;

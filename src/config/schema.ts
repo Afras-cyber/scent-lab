@@ -6,6 +6,7 @@ import { z } from "zod";
 
 const url = z.url({ protocol: /^https$/ });
 const optionalUrl = z.union([z.literal(""), url]);
+const optionalEmail = z.union([z.literal(""), z.email()]);
 const href = z
   .string()
   .regex(/^\/(?!\/)/, "Internal links must start with a single /");
@@ -53,14 +54,11 @@ export const siteConfigSchema = z.object({
         .regex(/^94\d{9}$/, "Digits only, country code first, no +"),
       defaultMessage: z.string().min(1),
     }),
-    email: z.email(),
+    email: optionalEmail,
     hours: z.string().min(1),
-    address: z.object({
-      line1: z.string().min(1),
-      city: z.string().min(1),
-      district: z.string().min(1),
-      country: z.string().min(1),
-    }),
+  }),
+  documents: z.object({
+    businessName: z.string().min(1),
   }),
   social: z.object({
     instagram: optionalUrl,
@@ -718,13 +716,11 @@ export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 /**
  * Dummy values that pass format checks but must not ship: the spec's sample
- * number, and the mock address and bank details used until the client
- * supplies real ones (marked `// MOCK` in the config files).
+ * number and the mock bank details used before the client supplied real ones.
  */
 const KNOWN_PLACEHOLDER_VALUES = new Set([
   "94767760000",
   "+94767760000",
-  "No. 1, Sample Road",
   "Sample Bank PLC",
   "0000 0000 0000",
 ]);
