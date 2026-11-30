@@ -60,6 +60,7 @@ export const PLACE_ORDER_ERRORS = [
   "VARIANT_UNAVAILABLE",
   "INSUFFICIENT_STOCK",
   "UNKNOWN_DISTRICT",
+  "RATE_LIMITED",
   "SERVER_ERROR",
 ] as const;
 export type PlaceOrderError = (typeof PLACE_ORDER_ERRORS)[number];

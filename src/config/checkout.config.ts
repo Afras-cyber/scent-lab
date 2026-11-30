@@ -72,6 +72,8 @@ export const checkoutConfig = {
       "We don't have enough stock for an item. Lower the quantity to continue.",
     UNKNOWN_DISTRICT:
       "We can't deliver to that district online yet. Please order on WhatsApp.",
+    RATE_LIMITED:
+      "Too many attempts. Please wait a few minutes and try again, or order on WhatsApp.",
     SERVER_ERROR:
       "Something went wrong. Please try again, or order on WhatsApp.",
   },

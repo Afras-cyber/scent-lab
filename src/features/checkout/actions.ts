@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidateTag } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { CATALOG_TAGS } from "@/features/catalog/queries";
 import { normalizeLkPhone } from "@/lib/phone";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import { LAST_ORDER_COOKIE } from "./last-order";
@@ -38,7 +39,10 @@ function toPlaceOrderError(message: string): PlaceOrderError {
 export async function placeOrder(
   input: PlaceOrderInput,
 ): Promise<PlaceOrderResult> {
-  // TODO(phase 2): rate limit by IP and verify Turnstile (spec §15).
+  const limit = await rateLimit("checkout", getClientIp(await headers()));
+  if (!limit.ok) return { ok: false, error: "RATE_LIMITED" };
+  // TODO(phase 2): verify Turnstile (spec §15).
+
   const parsed = placeOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "INVALID_INPUT" };
   const values = parsed.data;

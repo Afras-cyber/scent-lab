@@ -337,7 +337,8 @@ export function CheckoutForm({
           >
             {copy.errors[error.error]}
             {(error.error === "SERVER_ERROR" ||
-              error.error === "UNKNOWN_DISTRICT") && (
+              error.error === "UNKNOWN_DISTRICT" ||
+              error.error === "RATE_LIMITED") && (
               <a
                 href={waLink()}
                 target="_blank"

@@ -555,6 +555,7 @@ export const checkoutConfigSchema = z.object({
     VARIANT_UNAVAILABLE: z.string().min(1),
     INSUFFICIENT_STOCK: z.string().min(1),
     UNKNOWN_DISTRICT: z.string().min(1),
+    RATE_LIMITED: z.string().min(1),
     SERVER_ERROR: z.string().min(1),
   }),
   success: z.object({
