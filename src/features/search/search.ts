@@ -20,6 +20,8 @@ export type SearchProduct = {
   /** "3 sizes", or the single size ("12ml"). */
   sizeLabel: string | null;
   price: number;
+  /** Added by the row's "Add" button when there is only one variant. */
+  defaultVariantId: string;
   /** More than one variant: the row links to the product to choose a size. */
   multiVariant: boolean;
   inStock: boolean;
@@ -55,6 +57,7 @@ function toSearchProduct(p: ProductCardData): SearchProduct {
     sizeLabel:
       p.variantCount > 1 ? `${p.variantCount} sizes` : (p.sizes[0] ?? null),
     price: p.price,
+    defaultVariantId: p.defaultVariantId,
     multiVariant: p.variantCount > 1,
     inStock: p.inStock,
   };

@@ -30,6 +30,7 @@ import {
   siteConfig,
   whatsappConfig,
 } from "@/config";
+import { useAddToCart } from "@/features/cart/hooks";
 import type { ProductDetail, ProductVariant } from "@/features/catalog/types";
 import { formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -121,6 +122,7 @@ export function BuyBox({
     ) ??
     defaultVariant(product);
   const [qty, setQty] = useState(1);
+  const addToCart = useAddToCart();
 
   // Mobile: show the sticky buy bar once the buttons scroll out of view.
   const ctaRef = useRef<HTMLDivElement>(null);
@@ -357,26 +359,16 @@ export function BuyBox({
               {copy.outOfStock}
             </Button>
           ) : (
-            // Phase 2 wires this to the cart store.
             <Button
-              disabled
               size="lg"
               className="flex-1"
-              aria-describedby={`cart-soon-${product.id}`}
+              onClick={() => addToCart(variant.id, qty)}
             >
               <ShoppingCart aria-hidden />
               {copy.addToCart}
             </Button>
           )}
         </div>
-        {!soldOut && (
-          <p
-            id={`cart-soon-${product.id}`}
-            className="text-center text-xs text-muted-foreground"
-          >
-            {copy.cartSoon}
-          </p>
-        )}
 
         {soldOut ? (
           <Button
@@ -449,12 +441,22 @@ export function BuyBox({
                 </a>
               </Button>
             ) : (
-              <Button asChild variant="whatsapp">
-                <a href={orderLink} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle aria-hidden />
-                  {copy.orderWhatsapp}
-                </a>
-              </Button>
+              <>
+                <Button
+                  asChild
+                  variant="whatsapp"
+                  size="icon"
+                  aria-label={copy.orderWhatsapp}
+                >
+                  <a href={orderLink} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle className="size-5" aria-hidden />
+                  </a>
+                </Button>
+                <Button onClick={() => addToCart(variant.id, qty)}>
+                  <ShoppingCart aria-hidden />
+                  {copy.addToCart}
+                </Button>
+              </>
             )}
           </div>
         </>

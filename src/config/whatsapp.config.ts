@@ -15,5 +15,7 @@ export const whatsappConfig = {
     notifyStock:
       "Hello AYAD, please tell me when {product} is back in stock.\n{url}",
     search: "Hello AYAD, I'm looking for “{query}”. Can you help me find it?",
+    bankSlip:
+      "Hello AYAD, here is my bank transfer slip for order {orderCode} (total {total}).",
   },
 } as const satisfies WhatsappConfig;

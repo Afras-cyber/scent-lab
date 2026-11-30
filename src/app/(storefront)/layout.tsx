@@ -1,3 +1,4 @@
+import { CartDrawerLoader } from "@/components/cart/cart-drawer-loader";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -23,6 +24,7 @@ export default function StorefrontLayout({ children }: LayoutProps<"/">) {
       <Footer />
       <WhatsappFloat />
       <QuickViewDialog />
+      <CartDrawerLoader />
       <BottomNav whatsappHref={waLink()} />
     </>
   );

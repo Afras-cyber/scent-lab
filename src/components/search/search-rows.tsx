@@ -15,6 +15,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 import { productHref } from "@/components/product/product-card";
+import { useAddToCart } from "@/features/cart/hooks";
 import type { SearchCollection, SearchProduct } from "@/features/search/search";
 import { formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -111,7 +112,7 @@ export function ProductRow({
       <span className="shrink-0 text-[15px] font-bold text-heading max-lg:hidden">
         {formatLKR(product.price)}
       </span>
-      <ProductAction product={product} href={href} onNavigate={onNavigate} />
+      <ProductAction product={product} href={href} />
     </div>
   );
 }
@@ -119,11 +120,9 @@ export function ProductRow({
 function ProductAction({
   product,
   href,
-  onNavigate,
 }: {
   product: SearchProduct;
   href: string;
-  onNavigate: () => void;
 }) {
   if (!product.inStock) {
     return (
@@ -143,13 +142,21 @@ function ProductAction({
       </span>
     );
   }
-  // Phase 2 adds the item to the cart here; until then it opens the product,
-  // like the product card's "Add to Cart".
+  return <AddLink product={product} href={href} />;
+}
+
+/** One size: "Add" puts it in the cart and opens the drawer (closing search). */
+function AddLink({ product, href }: { product: SearchProduct; href: string }) {
+  const addToCart = useAddToCart();
   return (
     <Link
       href={href}
       tabIndex={-1}
-      onClick={onNavigate}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        addToCart(product.defaultVariantId);
+      }}
       aria-label={`Add ${product.name}`}
       className="relative z-10 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 lg:h-10 lg:px-4 lg:text-[15px]"
     >

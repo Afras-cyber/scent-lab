@@ -1,7 +1,8 @@
-import { BellRing, ShoppingCart } from "lucide-react";
+import { BellRing } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Button } from "@/components/ui/button";
 import { siteConfig, whatsappConfig } from "@/config";
 import type { ProductCardData } from "@/features/catalog/types";
@@ -111,16 +112,14 @@ export function ProductCard({
       </div>
 
       {product.inStock ? (
-        // Phase 2 wires this to the cart store; until then it opens the product page.
-        <Button
-          asChild
+        <AddToCartButton
+          slug={product.slug}
+          name={product.name}
+          href={href}
+          variantId={product.defaultVariantId}
+          multiVariant={product.variantCount > 1}
           className="relative z-10 w-full max-lg:h-10 max-lg:text-[13px]"
-        >
-          <Link href={href}>
-            <ShoppingCart aria-hidden />
-            Add to Cart
-          </Link>
-        </Button>
+        />
       ) : (
         <Button
           asChild

@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
         ]
       : [],
   },
+  // Dev logs print Server Function arguments, which for checkout include the
+  // customer's phone and address. Never log those (CLAUDE.md conventions).
+  logging: { serverFunctions: false },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

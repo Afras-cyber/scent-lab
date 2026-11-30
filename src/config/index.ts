@@ -1,3 +1,4 @@
+export { checkoutConfig } from "./checkout.config";
 export { collectionsConfig } from "./collections.config";
 export { commerceConfig } from "./commerce.config";
 export { featuresConfig } from "./features.config";
@@ -10,6 +11,7 @@ export { shopConfig } from "./shop.config";
 export { siteConfig } from "./site.config";
 export { whatsappConfig } from "./whatsapp.config";
 export type {
+  CheckoutConfig,
   CollectionsConfig,
   CommerceConfig,
   FeaturesConfig,

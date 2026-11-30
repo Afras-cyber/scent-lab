@@ -1,6 +1,7 @@
-import { Box, MessageCircle, ShoppingCart } from "lucide-react";
+import { Box, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
+import { CartButton } from "@/components/cart/cart-button";
 import { HeaderSearch } from "@/components/layout/header-search";
 import { Logo } from "@/components/layout/logo";
 import { MegaMenu } from "@/components/layout/mega-menu";
@@ -73,15 +74,7 @@ export async function Header() {
             {siteConfig.contact.whatsapp.display}
           </a>
           {featuresConfig.darkMode && <ThemeToggle className="max-lg:hidden" />}
-          {/* Cart count and total arrive with the cart store in Phase 2. */}
-          <Link href="/cart" className="group inline-flex items-center gap-3">
-            <span className="inline-flex size-11 items-center justify-center rounded-full transition-colors group-hover:bg-white/10 lg:size-12 lg:bg-white/10 lg:group-hover:bg-white/20">
-              <ShoppingCart className="size-6 lg:size-5" aria-hidden />
-            </span>
-            <span className="sr-only text-sm lg:not-sr-only lg:text-xs xl:text-[13px]">
-              My Cart
-            </span>
-          </Link>
+          <CartButton />
         </div>
       </div>
 

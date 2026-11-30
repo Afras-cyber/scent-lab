@@ -123,7 +123,7 @@ export const navigationConfig = {
   bottomNav: [
     { label: "Home", href: "/", icon: "home" },
     { label: "Shop", href: "/shop", icon: "shop" },
-    { label: "Cart", href: "/cart", icon: "cart" },
+    { label: "Cart", icon: "cart" }, // opens the cart drawer
     { label: "WhatsApp", icon: "whatsapp" }, // opens wa.me from siteConfig
     { label: "Track", href: "/track-order", icon: "track" },
   ],

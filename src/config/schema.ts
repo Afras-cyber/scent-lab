@@ -107,6 +107,7 @@ export const whatsappConfigSchema = z.object({
     orderHelp: waMessage, // {orderCode}
     notifyStock: waMessage, // {product}, {url}
     search: waMessage, // {query}
+    bankSlip: waMessage, // {orderCode}, {total}
   }),
 });
 
@@ -149,7 +150,8 @@ export const navigationConfigSchema = z.object({
     .array(
       z.object({
         label: z.string().min(1),
-        // Omitted for the WhatsApp item, which links to wa.me.
+        // Omitted for the Cart item (opens the drawer) and the WhatsApp
+        // item (links to wa.me).
         href: href.optional(),
         icon: z.enum(["home", "shop", "cart", "whatsapp", "track"]),
       }),
@@ -420,7 +422,6 @@ export const productConfigSchema = z.object({
     save: z.string().includes("{percent}"),
     quantity: z.string().min(1),
     addToCart: z.string().min(1),
-    cartSoon: z.string().min(1),
     orderWhatsapp: z.string().min(1),
     orderWhatsappNote: z.string().min(1),
     notifyWhatsapp: z.string().min(1),
@@ -494,6 +495,93 @@ export const productConfigSchema = z.object({
   }),
 });
 
+const fieldCopy = z.object({
+  label: z.string().min(1),
+  placeholder: z.string().min(1),
+});
+
+const paymentOptionCopy = z.object({
+  label: z.string().min(1),
+  text: z.string().min(1),
+});
+
+export const checkoutConfigSchema = z.object({
+  drawer: z.object({
+    title: z.string().min(1),
+    itemCount: z.object({
+      one: z.string().includes("{count}"),
+      other: z.string().includes("{count}"),
+    }),
+    remove: z.string().min(1),
+    unavailable: z.string().min(1),
+    soldOut: z.string().min(1),
+    onlyLeft: z.string().includes("{count}"),
+    loadError: z.string().min(1),
+    retry: z.string().min(1),
+    empty: z.object({
+      title: z.string().min(1),
+      text: z.string().min(1),
+      cta: link,
+    }),
+  }),
+  freeDelivery: z.object({
+    remaining: z.string().includes("{amount}"),
+    unlocked: z.string().min(1),
+  }),
+  form: z.object({
+    title: z.string().min(1),
+    name: fieldCopy,
+    phone: fieldCopy,
+    district: fieldCopy,
+    city: fieldCopy,
+    address: fieldCopy,
+    notes: fieldCopy,
+    payment: z.string().min(1),
+  }),
+  // One entry per payment method.
+  paymentOptions: z.record(paymentMethodSchema, paymentOptionCopy),
+  summary: z.object({
+    subtotal: z.string().min(1),
+    delivery: z.string().min(1),
+    deliveryPending: z.string().min(1),
+    free: z.string().min(1),
+    total: z.string().min(1),
+  }),
+  placeOrder: z.string().includes("{method}"),
+  placing: z.string().min(1),
+  footnote: z.string().min(1),
+  errors: z.object({
+    INVALID_INPUT: z.string().min(1),
+    VARIANT_UNAVAILABLE: z.string().min(1),
+    INSUFFICIENT_STOCK: z.string().min(1),
+    UNKNOWN_DISTRICT: z.string().min(1),
+    SERVER_ERROR: z.string().min(1),
+  }),
+  success: z.object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    orderId: z.string().min(1),
+    total: z.string().min(1),
+    payment: z.string().min(1),
+    items: z.string().min(1),
+    saveNote: z.string().min(1),
+    codNote: z.string().includes("{total}"),
+    bank: z.object({
+      title: z.string().min(1),
+      text: z.string().includes("{total}").includes("{orderCode}"),
+      bankName: z.string().min(1),
+      accountName: z.string().min(1),
+      accountNumber: z.string().min(1),
+      branch: z.string().min(1),
+    }),
+    confirmWhatsapp: z.string().min(1),
+    sendSlip: z.string().min(1),
+    track: z.string().min(1),
+    continue: z.string().min(1),
+    generic: z.string().min(1),
+  }),
+});
+
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 export type CommerceConfig = z.infer<typeof commerceConfigSchema>;
 export type WhatsappConfig = z.infer<typeof whatsappConfigSchema>;
@@ -505,6 +593,7 @@ export type ShopConfig = z.infer<typeof shopConfigSchema>;
 export type SearchConfig = z.infer<typeof searchConfigSchema>;
 export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
+export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 // --- Placeholder detection -------------------------------------------------
@@ -555,6 +644,7 @@ type ConfigBundle = {
   search: unknown;
   collections: unknown;
   product: unknown;
+  checkout: unknown;
 };
 
 const schemas = {
@@ -569,6 +659,7 @@ const schemas = {
   search: searchConfigSchema,
   collections: collectionsConfigSchema,
   product: productConfigSchema,
+  checkout: checkoutConfigSchema,
 } as const;
 
 /**

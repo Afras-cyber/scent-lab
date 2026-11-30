@@ -17,8 +17,6 @@ export const productConfig = {
     save: "Save {percent}%",
     quantity: "Quantity",
     addToCart: "Add to Cart",
-    // Shown under the disabled Add to Cart until the cart ships (Phase 2).
-    cartSoon: "Cart checkout is coming soon. Order on WhatsApp for now.",
     orderWhatsapp: "Order via WhatsApp",
     orderWhatsappNote:
       "Opens WhatsApp with your order details. Replies are quick.",
