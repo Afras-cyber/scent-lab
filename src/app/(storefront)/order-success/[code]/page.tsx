@@ -3,18 +3,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { OrderSuccess } from "@/components/checkout/order-success";
-import { checkoutConfig, commerceConfig } from "@/config";
+import { checkoutConfig } from "@/config";
 import { getLastOrder } from "@/features/checkout/last-order";
 import { getBankDetails } from "@/features/settings/queries";
+import { ORDER_CODE_PATTERN } from "@/lib/order-code";
 
 export const metadata: Metadata = {
   title: checkoutConfig.success.eyebrow,
   robots: { index: false, follow: false },
 };
-
-const CODE_PATTERN = new RegExp(
-  `^${commerceConfig.orderCodePrefix}-\\d{1,10}$`,
-);
 
 export default function OrderSuccessPage({
   params,
@@ -37,7 +34,7 @@ async function OrderSuccessContent({
   params,
 }: Pick<PageProps<"/order-success/[code]">, "params">) {
   const { code } = await params;
-  if (!CODE_PATTERN.test(code)) notFound();
+  if (!ORDER_CODE_PATTERN.test(code)) notFound();
   const [order, bank] = await Promise.all([
     getLastOrder(code),
     getBankDetails(),

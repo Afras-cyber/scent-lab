@@ -585,6 +585,66 @@ export const checkoutConfigSchema = z.object({
   }),
 });
 
+const trackStatusesSchema = z.object({
+  pending: z.string().min(1),
+  confirmed: z.string().min(1),
+  packed: z.string().min(1),
+  dispatched: z.string().min(1),
+  delivered: z.string().min(1),
+  cancelled: z.string().min(1),
+  returned: z.string().min(1),
+});
+
+export const trackConfigSchema = z.object({
+  page: z.object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    text: z.string().min(1),
+    description: z.string().min(1),
+  }),
+  form: z.object({
+    title: z.string().min(1),
+    code: z.object({ label: z.string().min(1), placeholder: z.string() }),
+    phone: z.object({ label: z.string().min(1), placeholder: z.string() }),
+    submit: z.string().min(1),
+    submitting: z.string().min(1),
+    verifying: z.string().min(1),
+    hint: z.string().min(1),
+  }),
+  errors: z.object({
+    INVALID_INPUT: z.string().min(1),
+    NOT_FOUND: z.string().min(1),
+    CHALLENGE_REQUIRED: z.string().min(1),
+    RATE_LIMITED: z.string().min(1),
+    SERVER_ERROR: z.string().min(1),
+  }),
+  result: z.object({
+    orderId: z.string().min(1),
+    placed: z.string().min(1),
+    live: z.string().min(1),
+    timeline: z.string().min(1),
+    details: z.string().min(1),
+    payment: z.string().min(1),
+    city: z.string().min(1),
+    total: z.string().min(1),
+    items: z.string().min(1),
+    help: z.string().min(1),
+    another: z.string().min(1),
+  }),
+  statuses: trackStatusesSchema,
+  closedNotes: z.object({
+    cancelled: z.string().min(1),
+    returned: z.string().min(1),
+  }),
+  paymentStatuses: z.object({
+    unpaid: z.string().min(1),
+    codUnpaid: z.string().min(1),
+    awaiting_verification: z.string().min(1),
+    paid: z.string().min(1),
+    refunded: z.string().min(1),
+  }),
+});
+
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 export type CommerceConfig = z.infer<typeof commerceConfigSchema>;
 export type WhatsappConfig = z.infer<typeof whatsappConfigSchema>;
@@ -597,6 +657,7 @@ export type SearchConfig = z.infer<typeof searchConfigSchema>;
 export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
 export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
+export type TrackConfig = z.infer<typeof trackConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 // --- Placeholder detection -------------------------------------------------
@@ -648,6 +709,7 @@ type ConfigBundle = {
   collections: unknown;
   product: unknown;
   checkout: unknown;
+  track: unknown;
 };
 
 const schemas = {
@@ -663,6 +725,7 @@ const schemas = {
   collections: collectionsConfigSchema,
   product: productConfigSchema,
   checkout: checkoutConfigSchema,
+  track: trackConfigSchema,
 } as const;
 
 /**

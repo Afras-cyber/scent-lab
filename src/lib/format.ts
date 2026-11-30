@@ -6,3 +6,16 @@ const lkr = new Intl.NumberFormat("en-LK", { maximumFractionDigits: 0 });
 export function formatLKR(amount: number): string {
   return `${siteConfig.currency.symbol} ${lkr.format(Math.round(amount))}`;
 }
+
+const dateTime = new Intl.DateTimeFormat("en-LK", {
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Colombo",
+});
+
+/** Formats a timestamp in Sri Lanka time, e.g. `30 Nov, 4:05 pm`. */
+export function formatDateTime(iso: string): string {
+  return dateTime.format(new Date(iso));
+}

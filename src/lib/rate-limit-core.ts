@@ -18,15 +18,29 @@ export function createMemoryLimiter(
 ) {
   const hits = new Map<string, { count: number; resetAt: number }>();
 
-  return (key: string): RateLimitResult => {
+  function current(key: string) {
     const t = now();
     for (const [k, entry] of hits) {
       if (entry.resetAt <= t) hits.delete(k);
     }
-    const entry = hits.get(key) ?? { count: 0, resetAt: t + windowMs };
-    entry.count += 1;
-    hits.set(key, entry);
-    return { ok: entry.count <= limit, reset: entry.resetAt };
+    return hits.get(key);
+  }
+
+  return {
+    /** Counts one hit for `key`. */
+    limit(key: string): RateLimitResult {
+      const entry = current(key) ?? { count: 0, resetAt: now() + windowMs };
+      entry.count += 1;
+      hits.set(key, entry);
+      return { ok: entry.count <= limit, reset: entry.resetAt };
+    },
+    /** Hits left in the current window, without counting one. */
+    remaining(key: string): number {
+      return Math.max(0, limit - (current(key)?.count ?? 0));
+    },
+    reset(key: string) {
+      hits.delete(key);
+    },
   };
 }
 

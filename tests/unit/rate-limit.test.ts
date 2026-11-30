@@ -5,16 +5,26 @@ import { createMemoryLimiter, getClientIp } from "@/lib/rate-limit-core";
 describe("memory rate limiter", () => {
   it("allows the limit, blocks the next call and resets after the window", () => {
     let t = 1_000;
-    const limit = createMemoryLimiter(2, 60_000, () => t);
+    const limiter = createMemoryLimiter(2, 60_000, () => t);
 
-    expect(limit("ip-a").ok).toBe(true);
-    expect(limit("ip-a").ok).toBe(true);
-    expect(limit("ip-a")).toEqual({ ok: false, reset: 61_000 });
+    expect(limiter.limit("ip-a").ok).toBe(true);
+    expect(limiter.limit("ip-a").ok).toBe(true);
+    expect(limiter.limit("ip-a")).toEqual({ ok: false, reset: 61_000 });
     // Other keys have their own count.
-    expect(limit("ip-b").ok).toBe(true);
+    expect(limiter.limit("ip-b").ok).toBe(true);
 
     t = 61_000;
-    expect(limit("ip-a").ok).toBe(true);
+    expect(limiter.limit("ip-a").ok).toBe(true);
+  });
+
+  it("reports what is left without counting, and resets a key", () => {
+    const limiter = createMemoryLimiter(3, 60_000, () => 0);
+    expect(limiter.remaining("ip-a")).toBe(3);
+    limiter.limit("ip-a");
+    expect(limiter.remaining("ip-a")).toBe(2);
+    expect(limiter.remaining("ip-a")).toBe(2);
+    limiter.reset("ip-a");
+    expect(limiter.remaining("ip-a")).toBe(3);
   });
 });
 
