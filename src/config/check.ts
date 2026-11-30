@@ -10,6 +10,7 @@ import { searchConfig } from "./search.config";
 import { seoConfig } from "./seo.config";
 import { shopConfig } from "./shop.config";
 import { siteConfig } from "./site.config";
+import { trackConfig } from "./track.config";
 import { whatsappConfig } from "./whatsapp.config";
 
 // Relative imports only: next.config.ts loads this file outside the app bundle.
@@ -27,6 +28,7 @@ export const allConfigs = {
   collections: collectionsConfig,
   product: productConfig,
   checkout: checkoutConfig,
+  track: trackConfig,
 };
 
 /** Throws when any config is invalid, or (strict) still has placeholders. */

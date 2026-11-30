@@ -13,7 +13,7 @@ const inputClass =
 /**
  * Order ID + phone form on the home page. It hands both to /track-order in the
  * URL fragment, which is never sent to the server, so the phone number stays
- * out of request logs. The track page (Phase 3) reads it and runs the lookup.
+ * out of request logs. The track page reads it and runs the lookup.
  */
 export function TrackOrderForm() {
   const router = useRouter();

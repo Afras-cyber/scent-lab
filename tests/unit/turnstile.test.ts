@@ -24,6 +24,14 @@ describe("verifyTurnstileToken", () => {
     expect(await verifyTurnstileToken({ ...base, fetchImpl })).toBe(false);
   });
 
+  it("accepts Cloudflare test-key results, which carry no action", async () => {
+    const fetchImpl = reply({
+      success: true,
+      metadata: { result_with_testing_key: true },
+    });
+    expect(await verifyTurnstileToken({ ...base, fetchImpl })).toBe(true);
+  });
+
   it("rejects failed and missing tokens", async () => {
     const fetchImpl = reply({
       success: false,

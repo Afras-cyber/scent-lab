@@ -9,6 +9,7 @@ export { searchConfig } from "./search.config";
 export { seoConfig } from "./seo.config";
 export { shopConfig } from "./shop.config";
 export { siteConfig } from "./site.config";
+export { trackConfig } from "./track.config";
 export { whatsappConfig } from "./whatsapp.config";
 export type {
   CheckoutConfig,
@@ -23,5 +24,6 @@ export type {
   SeoConfig,
   ShopConfig,
   SiteConfig,
+  TrackConfig,
   WhatsappConfig,
 } from "./schema";

@@ -2,7 +2,10 @@
 // tests need no env. https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
 
 /** Turnstile actions, shared with the widgets. One per protected form. */
-export const TURNSTILE_ACTIONS = { checkout: "checkout" } as const;
+export const TURNSTILE_ACTIONS = {
+  checkout: "checkout",
+  track: "track",
+} as const;
 
 const SITEVERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -26,7 +29,12 @@ export async function verifyTurnstileToken({
   const body = new URLSearchParams({ secret, response: token });
   if (ip !== "unknown") body.set("remoteip", ip);
 
-  let data: { success?: boolean; action?: string; "error-codes"?: string[] };
+  let data: {
+    success?: boolean;
+    action?: string;
+    "error-codes"?: string[];
+    metadata?: { result_with_testing_key?: boolean };
+  };
   try {
     const res = await fetchImpl(SITEVERIFY_URL, {
       method: "POST",
@@ -50,5 +58,7 @@ export async function verifyTurnstileToken({
     }
     return false;
   }
+  // Cloudflare's test keys (dev) return no action.
+  if (data.metadata?.result_with_testing_key) return true;
   return data.action === action;
 }
