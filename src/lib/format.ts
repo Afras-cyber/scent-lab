@@ -19,3 +19,15 @@ const dateTime = new Intl.DateTimeFormat("en-LK", {
 export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));
 }
+
+const date = new Intl.DateTimeFormat("en-LK", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Colombo",
+});
+
+/** Formats a timestamp as a Sri Lanka date, e.g. `Dec 1, 2026`. */
+export function formatDate(iso: string): string {
+  return date.format(new Date(iso));
+}

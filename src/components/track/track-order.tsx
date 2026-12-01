@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
 } from "react";
 import { useForm } from "react-hook-form";
@@ -38,6 +39,17 @@ const inputClass =
 
 type Lookup = { code: string; phone: string; order: TrackedOrder };
 
+const noSubscribe = () => () => {};
+
+/** `?link=expired`: sent here by /api/invoices after an expired PDF link. */
+function useExpiredLink() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(window.location.search).get("link") === "expired",
+    () => false,
+  );
+}
+
 /**
  * Track Order form and result (spec §12). Prefilled from `?code=` (success
  * page) or `#order=…&phone=…` (home card; a fragment never reaches the
@@ -60,6 +72,8 @@ export function TrackOrder() {
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const [error, setError] = useState<TrackError | null>(null);
   const [challenge, setChallenge] = useState(false);
+  const expiredLink = useExpiredLink();
+  const [searched, setSearched] = useState(false);
   const turnstileRef = useRef<TurnstileInstance>(undefined);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -71,6 +85,7 @@ export function TrackOrder() {
 
   async function lookUp(values: TrackFormValues) {
     setError(null);
+    setSearched(true);
     const result = await fetchTrackedOrder({
       ...values,
       turnstileToken: needsToken ? (turnstileToken ?? undefined) : undefined,
@@ -166,6 +181,12 @@ export function TrackOrder() {
             );
           })}
         </div>
+
+        {expiredLink && !searched && (
+          <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-heading">
+            {copy.expiredLink}
+          </p>
+        )}
 
         {needsToken && (
           <Turnstile

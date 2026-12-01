@@ -73,6 +73,7 @@ export const commerceConfigSchema = z.object({
   orderCodePrefix: z.string().regex(/^[A-Z]{2,5}$/),
   invoicePrefix: z.string().regex(/^[A-Z]{2,5}$/),
   receiptPrefix: z.string().regex(/^[A-Z]{2,5}$/),
+  documentLinkDays: z.int().min(1).max(90),
   maxQtyPerLine: z.int().min(1).max(20),
   maxLinesPerOrder: z.int().min(1).max(50),
   freeDeliveryThresholdLkr: z.int().nonnegative(),
@@ -91,7 +92,7 @@ export const commerceConfigSchema = z.object({
   }),
 });
 
-// Prefilled texts for customer-to-shop wa.me links. `{token}` values are
+// Prefilled texts for wa.me links (customer to shop, and staff to customer). `{token}` values are
 // filled in when the link is built; the general help text is
 // `site.contact.whatsapp.defaultMessage`.
 const waMessage = z.string().min(1).max(1000);
@@ -106,6 +107,8 @@ export const whatsappConfigSchema = z.object({
     notifyStock: waMessage, // {product}, {url}
     search: waMessage, // {query}
     bankSlip: waMessage, // {orderCode}, {total}
+    invoice: waMessage.includes("{url}"), // {name}, {orderCode}, {total}, {url}, {days}
+    receipt: waMessage.includes("{url}"), // {name}, {orderCode}, {url}, {days}
   }),
 });
 
@@ -577,6 +580,7 @@ export const checkoutConfigSchema = z.object({
     }),
     confirmWhatsapp: z.string().min(1),
     sendSlip: z.string().min(1),
+    invoice: z.string().min(1),
     track: z.string().min(1),
     continue: z.string().min(1),
     generic: z.string().min(1),
@@ -628,7 +632,11 @@ export const trackConfigSchema = z.object({
     items: z.string().min(1),
     help: z.string().min(1),
     another: z.string().min(1),
+    documents: z.string().min(1),
+    invoice: z.string().min(1),
+    receipt: z.string().min(1),
   }),
+  expiredLink: z.string().min(1),
   statuses: trackStatusesSchema,
   closedNotes: z.object({
     cancelled: z.string().min(1),
@@ -641,6 +649,30 @@ export const trackConfigSchema = z.object({
     paid: z.string().min(1),
     refunded: z.string().min(1),
   }),
+});
+
+// Invoice and receipt PDFs (`features/invoices/pdf/`).
+export const documentsConfigSchema = z.object({
+  titles: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
+  number: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
+  date: z.string().min(1),
+  orderCode: z.string().min(1),
+  billedTo: z.string().min(1),
+  table: z.object({
+    item: z.string().min(1),
+    quantity: z.string().min(1),
+    unitPrice: z.string().min(1),
+    lineTotal: z.string().min(1),
+  }),
+  subtotal: z.string().min(1),
+  delivery: z.string().min(1),
+  free: z.string().min(1),
+  total: z.string().min(1),
+  payment: z.string().min(1),
+  paidStamp: z.string().min(1),
+  paidOn: z.string().includes("{amount}").includes("{date}"),
+  thanks: z.string().min(1),
+  trackNote: z.string().includes("{url}"),
 });
 
 export const adminConfigSchema = z.object({
@@ -709,6 +741,7 @@ export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
 export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type TrackConfig = z.infer<typeof trackConfigSchema>;
+export type DocumentsConfig = z.infer<typeof documentsConfigSchema>;
 export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
@@ -760,6 +793,7 @@ type ConfigBundle = {
   product: unknown;
   checkout: unknown;
   track: unknown;
+  documents: unknown;
   admin: unknown;
 };
 
@@ -777,6 +811,7 @@ const schemas = {
   product: productConfigSchema,
   checkout: checkoutConfigSchema,
   track: trackConfigSchema,
+  documents: documentsConfigSchema,
   admin: adminConfigSchema,
 } as const;
 

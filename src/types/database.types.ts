@@ -61,26 +61,6 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"invoices": {
-                  Row: {
-                    "created_at": string,"id": string,"kind": string,"number": string,"order_id": string,"pdf_path": string,"sha256": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"id"?: string,"kind": string,"number": string,"order_id": string,"pdf_path": string,"sha256": string
-                  }
-                  Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"number"?: string,"order_id"?: string,"pdf_path"?: string,"sha256"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "invoices_order_id_fkey"
-      columns: ["order_id"]
-isOneToOne: false
-      referencedRelation: "orders"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"newsletter_subscribers": {
                   Row: {
                     "created_at": string,"email": string,"id": string,"source": string | null

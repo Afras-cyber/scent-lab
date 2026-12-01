@@ -15,3 +15,8 @@ export function normalizeOrderCode(input: string): string | null {
   const digits = input.trim().toUpperCase().replace(LOOSE_PREFIX, "");
   return /^\d{1,10}$/.test(digits) ? `${prefix}-${digits}` : null;
 }
+
+/** `AYD-10482` → `10482`, the number shared by its invoice and receipt. */
+export function orderNumber(code: string): string {
+  return code.slice(prefix.length + 1);
+}

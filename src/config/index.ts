@@ -2,6 +2,7 @@ export { adminConfig } from "./admin.config";
 export { checkoutConfig } from "./checkout.config";
 export { collectionsConfig } from "./collections.config";
 export { commerceConfig } from "./commerce.config";
+export { documentsConfig } from "./documents.config";
 export { featuresConfig } from "./features.config";
 export { homeConfig } from "./home.config";
 export { navigationConfig } from "./navigation.config";
@@ -17,6 +18,7 @@ export type {
   CheckoutConfig,
   CollectionsConfig,
   CommerceConfig,
+  DocumentsConfig,
   FeaturesConfig,
   HomeConfig,
   NavigationConfig,

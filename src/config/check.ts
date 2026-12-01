@@ -2,6 +2,7 @@ import { adminConfig } from "./admin.config";
 import { checkoutConfig } from "./checkout.config";
 import { collectionsConfig } from "./collections.config";
 import { commerceConfig } from "./commerce.config";
+import { documentsConfig } from "./documents.config";
 import { featuresConfig } from "./features.config";
 import { homeConfig } from "./home.config";
 import { navigationConfig } from "./navigation.config";
@@ -30,6 +31,7 @@ export const allConfigs = {
   product: productConfig,
   checkout: checkoutConfig,
   track: trackConfig,
+  documents: documentsConfig,
   admin: adminConfig,
 };
 

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { availableDocuments } from "@/features/invoices/queries";
+import { documentUrl } from "@/lib/invoice-token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import type { TrackedOrder } from "./schemas";
@@ -15,7 +17,7 @@ export async function findTrackedOrder(
   const { data, error } = await createSupabaseAdminClient()
     .from("orders")
     .select(
-      `code, status, payment_status, payment_method, city, total_lkr, created_at,
+      `id, code, status, payment_status, payment_method, city, total_lkr, created_at,
        order_items (product_name, variant_label, quantity),
        order_events (status, created_at)`,
     )
@@ -25,6 +27,7 @@ export async function findTrackedOrder(
     .maybeSingle();
   if (error) throw new Error(`Track lookup failed: ${error.code}`);
   if (!data) return null;
+  const docs = availableDocuments(data);
 
   return {
     code: data.code,
@@ -43,5 +46,10 @@ export async function findTrackedOrder(
       status: e.status,
       at: e.created_at,
     })),
+    // Fresh 14-day links on every lookup.
+    documents: {
+      invoice: docs.invoice ? documentUrl(data.id, "invoice") : null,
+      receipt: docs.receipt ? documentUrl(data.id, "receipt") : null,
+    },
   };
 }

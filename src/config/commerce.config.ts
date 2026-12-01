@@ -6,6 +6,9 @@ export const commerceConfig = {
   orderCodePrefix: "AYD", // AYD-10482
   invoicePrefix: "INV",
   receiptPrefix: "RCT",
+  // Invoice/receipt PDF links expire after this many days. PDFs are built
+  // when opened, never stored; Track Order always gives a fresh link.
+  documentLinkDays: 14,
   maxQtyPerLine: 20,
   maxLinesPerOrder: 30,
   freeDeliveryThresholdLkr: 5000,

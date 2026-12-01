@@ -8,6 +8,7 @@ const base = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
   SUPABASE_SECRET_KEY: "sb_secret_x",
   AUTH_SECRET: "a".repeat(32),
+  INVOICE_LINK_SECRET: "b".repeat(32),
 };
 
 describe("env schema", () => {
@@ -31,10 +32,13 @@ describe("env schema", () => {
       parseServerEnv({
         ...base,
         REVALIDATE_SECRET: "",
-        INVOICE_LINK_SECRET: "",
+        UPSTASH_REDIS_REST_URL: "",
       }).success,
     ).toBe(true);
     expect(parseServerEnv({ ...base, AUTH_SECRET: "" }).success).toBe(false);
+    expect(parseServerEnv({ ...base, INVOICE_LINK_SECRET: "" }).success).toBe(
+      false,
+    );
   });
 
   it("rejects short secrets when they are set", () => {

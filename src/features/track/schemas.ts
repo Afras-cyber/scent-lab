@@ -58,6 +58,8 @@ export type TrackedOrder = {
   items: { name: string; label: string; quantity: number }[];
   /** Oldest first. */
   events: { status: OrderStatus; at: string }[];
+  /** Signed PDF links, valid for `commerceConfig.documentLinkDays`. */
+  documents: { invoice: string | null; receipt: string | null };
 };
 
 export const TRACK_ERRORS = [

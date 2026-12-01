@@ -41,7 +41,14 @@ export const trackConfig = {
     items: "Items",
     help: "Ask about this order",
     another: "Track another order",
+    documents: "Documents",
+    invoice: "Download invoice",
+    receipt: "Download receipt",
   },
+
+  // After an expired invoice/receipt link (/track-order?code=…&link=expired).
+  expiredLink:
+    "That invoice link has expired. Enter your phone number to get a new one.",
 
   // The timeline, in order. Cancelled and returned orders show a note instead.
   statuses: {

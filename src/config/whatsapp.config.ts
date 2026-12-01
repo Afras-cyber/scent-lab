@@ -17,5 +17,10 @@ export const whatsappConfig = {
     search: "Hello AYAD, I'm looking for “{query}”. Can you help me find it?",
     bankSlip:
       "Hello AYAD, here is my bank transfer slip for order {orderCode} (total {total}).",
+    // Staff to customer, from the admin order page.
+    invoice:
+      "Hello {name}, thank you for your order {orderCode} (total {total}). Your invoice: {url}\nThe link is valid for {days} days. You can get a new one anytime on Track Order.",
+    receipt:
+      "Hello {name}, we received your payment for order {orderCode}. Your receipt: {url}\nThe link is valid for {days} days. You can get a new one anytime on Track Order.",
   },
 } as const satisfies WhatsappConfig;
