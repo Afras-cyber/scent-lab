@@ -488,7 +488,7 @@ export const productConfigSchema = z.object({
     ...sectionHeading,
     empty: z.string().min(1),
     writeReview: z.string().min(1),
-    writeReviewMessage: waMessage, // {product}
+    writeReviewHint: z.string().min(1),
   }),
   related: z.object(sectionHeading),
   quickView: z.object({
@@ -638,6 +638,33 @@ export const trackConfigSchema = z.object({
     receipt: z.string().min(1),
   }),
   expiredLink: z.string().min(1),
+  review: z.object({
+    title: z.string().min(1),
+    text: z.string().min(1),
+    write: z.string().min(1),
+    done: z.string().min(1),
+    rating: z.string().min(1),
+    stars: z.string().includes("{count}"),
+    reviewTitle: z.string().min(1),
+    reviewTitlePlaceholder: z.string().min(1),
+    body: z.string().min(1),
+    bodyPlaceholder: z.string().min(1),
+    name: z.string().min(1),
+    location: z.string().min(1),
+    locationPlaceholder: z.string().min(1),
+    submit: z.string().min(1),
+    submitting: z.string().min(1),
+    cancel: z.string().min(1),
+    thanks: z.string().min(1),
+    errors: z.object({
+      INVALID_INPUT: z.string().min(1),
+      LINK_EXPIRED: z.string().min(1),
+      NOT_REVIEWABLE: z.string().min(1),
+      ALREADY_REVIEWED: z.string().min(1),
+      RATE_LIMITED: z.string().min(1),
+      SERVER_ERROR: z.string().min(1),
+    }),
+  }),
   statuses: trackStatusesSchema,
   closedNotes: z.object({
     cancelled: z.string().min(1),
@@ -725,6 +752,11 @@ export const adminConfigSchema = z.object({
     .min(1),
   soon: z.string().min(1),
   roles: z.object({ admin: z.string().min(1), staff: z.string().min(1) }),
+  pagination: z.object({
+    previous: z.string().min(1),
+    next: z.string().min(1),
+    summary: z.string().includes("{total}"), // {from}, {to}, {total}
+  }),
   signOut: z.string().min(1),
   viewStore: z.string().min(1),
   dashboard: z.object({
@@ -763,11 +795,6 @@ export const adminConfigSchema = z.object({
     }),
     empty: z.string().min(1),
     emptyFiltered: z.string().min(1),
-    pagination: z.object({
-      previous: z.string().min(1),
-      next: z.string().min(1),
-      summary: z.string().includes("{total}"), // {from}, {to}, {total}
-    }),
     paymentStatuses: z.object({
       unpaid: z.string().min(1),
       awaiting_verification: z.string().min(1),
@@ -845,6 +872,35 @@ export const adminConfigSchema = z.object({
       deliverTo: z.string().min(1),
       collect: z.string().min(1),
       prepaid: z.string().min(1),
+    }),
+  }),
+  reviews: z.object({
+    title: z.string().min(1),
+    text: z.string().min(1),
+    statuses: z.object({
+      pending: z.string().min(1),
+      approved: z.string().min(1),
+      rejected: z.string().min(1),
+    }),
+    empty: z.object({
+      pending: z.string().min(1),
+      approved: z.string().min(1),
+      rejected: z.string().min(1),
+    }),
+    verified: z.string().min(1),
+    order: z.string().min(1),
+    stars: z.string().includes("{count}"),
+    // {name}, {date}
+    moderated: z.string().includes("{name}"),
+    approve: z.string().min(1),
+    reject: z.string().min(1),
+    unpublish: z.string().min(1),
+    delete: z.string().min(1),
+    confirmDelete: z.string().min(1),
+    errors: z.object({
+      INVALID_INPUT: z.string().min(1),
+      NOT_FOUND: z.string().min(1),
+      SERVER_ERROR: z.string().min(1),
     }),
   }),
 });

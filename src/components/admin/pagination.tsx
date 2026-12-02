@@ -3,25 +3,26 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { adminConfig } from "@/config";
-import { ORDERS_PER_PAGE } from "@/features/orders/admin-queries";
-import type { OrderListParams } from "@/features/orders/schemas";
 import { fillMessage } from "@/lib/whatsapp/link";
 
-import { ordersHref } from "./orders-href";
+const copy = adminConfig.pagination;
 
-const copy = adminConfig.orders.pagination;
-
-export function OrdersPagination({
-  params,
+/** "21–40 of 57" with Previous / Next links. Hidden when it all fits on one page. */
+export function AdminPagination({
+  page,
   total,
+  perPage,
+  hrefFor,
 }: {
-  params: OrderListParams;
+  page: number;
   total: number;
+  perPage: number;
+  hrefFor: (page: number) => string;
 }) {
-  const pages = Math.max(1, Math.ceil(total / ORDERS_PER_PAGE));
-  if (pages <= 1 && params.page === 1) return null;
-  const from = Math.min(total, (params.page - 1) * ORDERS_PER_PAGE + 1);
-  const to = Math.min(total, params.page * ORDERS_PER_PAGE);
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  if (pages <= 1 && page === 1) return null;
+  const from = Math.min(total, (page - 1) * perPage + 1);
+  const to = Math.min(total, page * perPage);
 
   return (
     <nav
@@ -32,22 +33,22 @@ export function OrdersPagination({
         {fillMessage(copy.summary, { from, to, total })}
       </p>
       <div className="flex gap-2">
-        {params.page > 1 ? (
+        {page > 1 && (
           <Button asChild variant="outline" size="sm">
-            <Link href={ordersHref(params, { page: params.page - 1 })}>
+            <Link href={hrefFor(page - 1)}>
               <ChevronLeft aria-hidden />
               {copy.previous}
             </Link>
           </Button>
-        ) : null}
-        {params.page < pages ? (
+        )}
+        {page < pages && (
           <Button asChild variant="outline" size="sm">
-            <Link href={ordersHref(params, { page: params.page + 1 })}>
+            <Link href={hrefFor(page + 1)}>
               {copy.next}
               <ChevronRight aria-hidden />
             </Link>
           </Button>
-        ) : null}
+        )}
       </div>
     </nav>
   );

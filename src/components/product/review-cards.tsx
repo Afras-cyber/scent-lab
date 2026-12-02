@@ -65,8 +65,11 @@ export function ReviewCard({ review }: { review: Review }) {
   return (
     <figure className="flex flex-col gap-4 self-start rounded-[20px] bg-card p-6 shadow-sm">
       <Stars value={review.rating} className="[&_svg]:size-4" />
-      <blockquote className="text-[15px] leading-relaxed text-heading">
-        “{review.body}”
+      <blockquote className="flex flex-col gap-1.5 text-[15px] leading-relaxed text-heading">
+        {review.title && (
+          <p className="font-semibold break-words">{review.title}</p>
+        )}
+        <p className="break-words">“{review.body}”</p>
       </blockquote>
       <figcaption className="flex items-center gap-3">
         <span

@@ -58,6 +58,11 @@ export type TrackedOrder = {
   items: { name: string; label: string; quantity: number }[];
   /** Oldest first. */
   events: { status: OrderStatus; at: string }[];
+  /**
+   * Delivered orders only: one entry per product. `token` signs the right
+   * to review it (24 h); null once this order has reviewed it.
+   */
+  reviews: { product: string; token: string | null }[];
   /** Signed PDF links, valid for `commerceConfig.documentLinkDays`. */
   documents: { invoice: string | null; receipt: string | null };
 };

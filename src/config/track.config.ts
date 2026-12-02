@@ -50,6 +50,38 @@ export const trackConfig = {
   expiredLink:
     "That invoice link has expired. Enter your phone number to get a new one.",
 
+  // Delivered orders: one review per product, moderated before it shows.
+  review: {
+    title: "Review your order",
+    text: "Tell other customers what you thought. We read every review before it goes on the site.",
+    write: "Write a review",
+    done: "Reviewed. Thank you!",
+    rating: "Your rating",
+    // {count}
+    stars: "{count} out of 5 stars",
+    reviewTitle: "Title (optional)",
+    reviewTitlePlaceholder: "e.g. Lasts all day",
+    body: "Your review",
+    bodyPlaceholder: "How does it smell? How long does it last?",
+    name: "Name to show",
+    location: "City (optional)",
+    locationPlaceholder: "e.g. Kandy",
+    submit: "Send review",
+    submitting: "Sending…",
+    cancel: "Cancel",
+    thanks:
+      "Thank you! Your review will appear on the site once we have checked it.",
+    errors: {
+      INVALID_INPUT: "Please check your review and try again.",
+      LINK_EXPIRED:
+        "This page has been open too long. Track your order again to write a review.",
+      NOT_REVIEWABLE: "This product can't be reviewed for this order.",
+      ALREADY_REVIEWED: "You have already reviewed this product. Thank you!",
+      RATE_LIMITED: "Too many reviews from this network. Please try later.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
   // The timeline, in order. Cancelled and returned orders show a note instead.
   statuses: {
     pending: "Order placed",

@@ -20,6 +20,8 @@ const POLICIES = {
   trackFailed: { limit: 5, windowSec: 10 * 60 },
   // Invoice/receipt PDF downloads (each one renders a PDF).
   documents: { limit: 30, windowSec: 10 * 60 },
+  // Review submissions from Track Order (each needs a delivered order).
+  review: { limit: 10, windowSec: 60 * 60 },
   // Admin sign-in attempts. Each account also locks after 5 failures.
   adminLogin: { limit: 10, windowSec: 15 * 60 },
 } as const satisfies Record<string, { limit: number; windowSec: number }>;

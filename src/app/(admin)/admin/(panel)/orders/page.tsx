@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { AdminPagination } from "@/components/admin/pagination";
 import { AutoRefresh } from "@/components/admin/orders/auto-refresh";
+import { ordersHref } from "@/components/admin/orders/orders-href";
 import { OrdersFilters } from "@/components/admin/orders/orders-filters";
-import { OrdersPagination } from "@/components/admin/orders/orders-pagination";
 import { OrdersTable } from "@/components/admin/orders/orders-table";
 import { adminConfig } from "@/config";
-import { getOrderCounts, listOrders } from "@/features/orders/admin-queries";
+import {
+  getOrderCounts,
+  listOrders,
+  ORDERS_PER_PAGE,
+} from "@/features/orders/admin-queries";
 import { parseOrderListParams } from "@/features/orders/schemas";
 import { requireAdmin } from "@/lib/auth/guards";
 
@@ -55,7 +60,12 @@ async function Orders({
           {filtered ? copy.emptyFiltered : copy.empty}
         </p>
       )}
-      <OrdersPagination params={params} total={total} />
+      <AdminPagination
+        page={params.page}
+        total={total}
+        perPage={ORDERS_PER_PAGE}
+        hrefFor={(page) => ordersHref(params, { page })}
+      />
     </>
   );
 }

@@ -1,4 +1,5 @@
-import { MessageCircle } from "lucide-react";
+import { PenLine } from "lucide-react";
+import Link from "next/link";
 
 import { SectionHeading } from "@/components/common/section-heading";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,6 @@ import {
   getReviewSummary,
 } from "@/features/catalog/queries";
 import type { ProductDetail } from "@/features/catalog/types";
-import { fillMessage, waLink } from "@/lib/whatsapp/link";
 
 import { ReviewCard, SummaryCard } from "./review-cards";
 
@@ -22,20 +22,17 @@ export async function ProductReviews({ product }: { product: ProductDetail }) {
     getProductReviews(product.id, 3),
   ]);
 
-  // Review submission isn't built yet: reviews come in over WhatsApp.
+  // Reviews come from delivered orders, written on Track Order.
   const writeReview = (
-    <Button asChild variant="default" className="self-start">
-      <a
-        href={waLink(
-          fillMessage(copy.writeReviewMessage, { product: product.name }),
-        )}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <MessageCircle aria-hidden />
-        {copy.writeReview}
-      </a>
-    </Button>
+    <div className="flex flex-col items-start gap-2">
+      <Button asChild variant="default">
+        <Link href="/track-order">
+          <PenLine aria-hidden />
+          {copy.writeReview}
+        </Link>
+      </Button>
+      <p className="text-xs text-muted-foreground">{copy.writeReviewHint}</p>
+    </div>
   );
 
   return (
