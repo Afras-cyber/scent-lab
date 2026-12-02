@@ -1,4 +1,5 @@
 import { Banknote, CalendarDays, ShoppingBag, Star } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { adminConfig } from "@/config";
@@ -40,16 +41,19 @@ async function Dashboard() {
       label: copy.stats.pendingOrders,
       value: stats.pendingOrders,
       icon: ShoppingBag,
+      href: "/admin/orders?status=pending",
     },
     {
       label: copy.stats.awaitingPayment,
       value: stats.awaitingPayment,
       icon: Banknote,
+      href: "/admin/orders?payment=awaiting_verification",
     },
     {
       label: copy.stats.ordersToday,
       value: stats.ordersToday,
       icon: CalendarDays,
+      href: "/admin/orders",
     },
     ...(canAccess(admin.role, "reviews")
       ? [
@@ -57,6 +61,7 @@ async function Dashboard() {
             label: copy.stats.pendingReviews,
             value: stats.pendingReviews,
             icon: Star,
+            href: undefined,
           },
         ]
       : []),
@@ -73,20 +78,35 @@ async function Dashboard() {
         <p className="text-muted-foreground">{copy.text}</p>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(({ label, value, icon: Icon }) => (
-          <li
-            key={label}
-            className="flex flex-col gap-4 rounded-[20px] border bg-card p-5"
-          >
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <div className="flex flex-col gap-1">
-              <span className="text-3xl font-bold text-heading">{value}</span>
-              <span className="text-sm text-muted-foreground">{label}</span>
-            </div>
-          </li>
-        ))}
+        {cards.map(({ label, value, icon: Icon, href }) => {
+          const body = (
+            <>
+              <span className="inline-flex size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <div className="flex flex-col gap-1">
+                <span className="text-3xl font-bold text-heading">{value}</span>
+                <span className="text-sm text-muted-foreground">{label}</span>
+              </div>
+            </>
+          );
+          const card =
+            "flex h-full flex-col gap-4 rounded-[20px] border bg-card p-5";
+          return (
+            <li key={label}>
+              {href ? (
+                <Link
+                  href={href}
+                  className={`${card} transition-colors hover:border-gold/60`}
+                >
+                  {body}
+                </Link>
+              ) : (
+                <div className={card}>{body}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

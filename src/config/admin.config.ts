@@ -28,7 +28,6 @@ export const adminConfig = {
       href: "/admin/orders",
       icon: "orders",
       area: "orders",
-      soon: true,
     },
     {
       label: "Reviews",
@@ -88,6 +87,128 @@ export const adminConfig = {
       awaitingPayment: "Bank transfers to verify",
       ordersToday: "Orders today",
       pendingReviews: "Reviews to moderate",
+    },
+  },
+
+  orders: {
+    title: "Orders",
+    text: "Newest first. This page refreshes every 30 seconds.",
+    all: "All",
+    // Tab and badge labels. Track Order has its own customer-facing ones.
+    statuses: {
+      pending: "New",
+      confirmed: "Confirmed",
+      packed: "Packed",
+      dispatched: "Dispatched",
+      delivered: "Delivered",
+      cancelled: "Cancelled",
+      returned: "Returned",
+    },
+    awaitingPayment: "Bank transfers to verify",
+    search: {
+      label: "Search orders",
+      placeholder: "Order ID, phone or name",
+      submit: "Search",
+      clear: "Clear search",
+    },
+    columns: {
+      order: "Order",
+      customer: "Customer",
+      items: "Items",
+      total: "Total",
+      payment: "Payment",
+      status: "Status",
+    },
+    itemCount: { one: "1 item", other: "{count} items" },
+    empty: "No orders yet. New orders appear here as soon as they are placed.",
+    emptyFiltered: "No orders match these filters.",
+    pagination: {
+      previous: "Previous",
+      next: "Next",
+      // {from}, {to}, {total}
+      summary: "{from}–{to} of {total}",
+    },
+    paymentStatuses: {
+      unpaid: "Unpaid",
+      awaiting_verification: "Verify transfer",
+      paid: "Paid",
+      refunded: "Refunded",
+    },
+    paymentMethods: { cod: "Cash on delivery", bank_transfer: "Bank transfer" },
+
+    detail: {
+      back: "All orders",
+      // {date}
+      placed: "Placed {date}",
+      customer: "Customer",
+      address: "Delivery address",
+      email: "Email",
+      notes: "Customer note",
+      items: "Items",
+      qty: "Qty",
+      subtotal: "Subtotal",
+      deliveryFee: "Delivery",
+      free: "Free",
+      total: "Total",
+      paid: "Paid",
+      balance: "Balance due",
+      timeline: "Timeline",
+      // {name}
+      by: "by {name}",
+      payments: "Payments",
+      noPayments: "No payments recorded yet.",
+      printSlip: "Print slip",
+      status: {
+        title: "Update status",
+        to: "New status",
+        choose: "Choose a status",
+        note: "Note for the team (optional)",
+        notePlaceholder: "e.g. Courier tracking number",
+        submit: "Update status",
+        closed: "This order is closed. Its status can't change any more.",
+        cancelWarning:
+          "Cancelling puts the items back in stock. Customers see the new status on Track Order.",
+      },
+      payment: {
+        title: "Record payment",
+        amount: "Amount received (Rs)",
+        method: "Method",
+        reference: "Reference (optional)",
+        referencePlaceholder: "Bank reference or receipt number",
+        submit: "Record payment",
+        paidInFull: "Paid in full.",
+        cancelled: "Cancelled orders take no payments.",
+      },
+      whatsapp: {
+        title: "WhatsApp the customer",
+        chat: "Chat",
+        invoice: "Send invoice",
+        receipt: "Send receipt",
+        hint: "Opens WhatsApp with the message ready. Check it, then tap send.",
+      },
+      documents: {
+        invoice: "Invoice PDF",
+        receipt: "Receipt PDF",
+      },
+      errors: {
+        INVALID_INPUT: "Please check the form and try again.",
+        ORDER_NOT_FOUND: "This order no longer exists.",
+        STATUS_CHANGED:
+          "Someone else just changed this order. The page now shows its latest status.",
+        INVALID_TRANSITION: "The order can't move to that status.",
+        ORDER_CANCELLED: "Cancelled orders take no payments.",
+        AMOUNT_EXCEEDS_BALANCE:
+          "That is more than the balance due. Refresh the page and check the payments.",
+        SERVER_ERROR: "Something went wrong. Please try again.",
+      },
+    },
+
+    slip: {
+      title: "Packing slip",
+      print: "Print",
+      deliverTo: "Deliver to",
+      collect: "Collect on delivery",
+      prepaid: "Paid. Nothing to collect.",
     },
   },
 } as const satisfies AdminConfig;

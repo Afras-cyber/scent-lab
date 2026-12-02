@@ -109,6 +109,7 @@ export const whatsappConfigSchema = z.object({
     bankSlip: waMessage, // {orderCode}, {total}
     invoice: waMessage.includes("{url}"), // {name}, {orderCode}, {total}, {url}, {days}
     receipt: waMessage.includes("{url}"), // {name}, {orderCode}, {url}, {days}
+    customerChat: waMessage, // {name}, {orderCode}
   }),
 });
 
@@ -675,6 +676,16 @@ export const documentsConfigSchema = z.object({
   trackNote: z.string().includes("{url}"),
 });
 
+const orderStatusLabels = z.object({
+  pending: z.string().min(1),
+  confirmed: z.string().min(1),
+  packed: z.string().min(1),
+  dispatched: z.string().min(1),
+  delivered: z.string().min(1),
+  cancelled: z.string().min(1),
+  returned: z.string().min(1),
+});
+
 export const adminConfigSchema = z.object({
   title: z.string().min(1),
   login: z.object({
@@ -724,6 +735,116 @@ export const adminConfigSchema = z.object({
       awaitingPayment: z.string().min(1),
       ordersToday: z.string().min(1),
       pendingReviews: z.string().min(1),
+    }),
+  }),
+  orders: z.object({
+    title: z.string().min(1),
+    text: z.string().min(1),
+    all: z.string().min(1),
+    statuses: orderStatusLabels,
+    awaitingPayment: z.string().min(1),
+    search: z.object({
+      label: z.string().min(1),
+      placeholder: z.string().min(1),
+      submit: z.string().min(1),
+      clear: z.string().min(1),
+    }),
+    columns: z.object({
+      order: z.string().min(1),
+      customer: z.string().min(1),
+      items: z.string().min(1),
+      total: z.string().min(1),
+      payment: z.string().min(1),
+      status: z.string().min(1),
+    }),
+    itemCount: z.object({
+      one: z.string().min(1),
+      other: z.string().includes("{count}"),
+    }),
+    empty: z.string().min(1),
+    emptyFiltered: z.string().min(1),
+    pagination: z.object({
+      previous: z.string().min(1),
+      next: z.string().min(1),
+      summary: z.string().includes("{total}"), // {from}, {to}, {total}
+    }),
+    paymentStatuses: z.object({
+      unpaid: z.string().min(1),
+      awaiting_verification: z.string().min(1),
+      paid: z.string().min(1),
+      refunded: z.string().min(1),
+    }),
+    paymentMethods: z.object({
+      cod: z.string().min(1),
+      bank_transfer: z.string().min(1),
+    }),
+    detail: z.object({
+      back: z.string().min(1),
+      placed: z.string().includes("{date}"),
+      customer: z.string().min(1),
+      address: z.string().min(1),
+      email: z.string().min(1),
+      notes: z.string().min(1),
+      items: z.string().min(1),
+      qty: z.string().min(1),
+      subtotal: z.string().min(1),
+      deliveryFee: z.string().min(1),
+      free: z.string().min(1),
+      total: z.string().min(1),
+      paid: z.string().min(1),
+      balance: z.string().min(1),
+      timeline: z.string().min(1),
+      by: z.string().includes("{name}"),
+      payments: z.string().min(1),
+      noPayments: z.string().min(1),
+      printSlip: z.string().min(1),
+      status: z.object({
+        title: z.string().min(1),
+        to: z.string().min(1),
+        choose: z.string().min(1),
+        note: z.string().min(1),
+        notePlaceholder: z.string().min(1),
+        submit: z.string().min(1),
+        closed: z.string().min(1),
+        cancelWarning: z.string().min(1),
+      }),
+      payment: z.object({
+        title: z.string().min(1),
+        amount: z.string().min(1),
+        method: z.string().min(1),
+        reference: z.string().min(1),
+        referencePlaceholder: z.string().min(1),
+        submit: z.string().min(1),
+        paidInFull: z.string().min(1),
+        cancelled: z.string().min(1),
+      }),
+      whatsapp: z.object({
+        title: z.string().min(1),
+        chat: z.string().min(1),
+        invoice: z.string().min(1),
+        receipt: z.string().min(1),
+        hint: z.string().min(1),
+      }),
+      documents: z.object({
+        invoice: z.string().min(1),
+        receipt: z.string().min(1),
+      }),
+      errors: z.object({
+        INVALID_INPUT: z.string().min(1),
+        ORDER_NOT_FOUND: z.string().min(1),
+        STATUS_CHANGED: z.string().min(1),
+        INVALID_TRANSITION: z.string().min(1),
+        ORDER_CANCELLED: z.string().min(1),
+        AMOUNT_EXCEEDS_BALANCE: z.string().min(1),
+        SERVER_ERROR: z.string().min(1),
+      }),
+    }),
+    slip: z.object({
+      title: z.string().min(1),
+      print: z.string().min(1),
+      deliverTo: z.string().min(1),
+      collect: z.string().min(1),
+      prepaid: z.string().min(1),
     }),
   }),
 });

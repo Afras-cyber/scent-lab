@@ -22,5 +22,6 @@ export const whatsappConfig = {
       "Hello {name}, thank you for your order {orderCode} (total {total}). Your invoice: {url}\nThe link is valid for {days} days. You can get a new one anytime on Track Order.",
     receipt:
       "Hello {name}, we received your payment for order {orderCode}. Your receipt: {url}\nThe link is valid for {days} days. You can get a new one anytime on Track Order.",
+    customerChat: "Hello {name}, this is AYAD about your order {orderCode}.",
   },
 } as const satisfies WhatsappConfig;

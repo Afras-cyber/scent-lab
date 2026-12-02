@@ -21,7 +21,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
-      <aside className="flex flex-col gap-4 bg-brand-gradient px-4 pt-4 text-brand-foreground lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:gap-8 lg:px-4 lg:py-6">
+      <aside className="flex flex-col gap-4 bg-brand-gradient px-4 pt-4 text-brand-foreground lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:gap-8 lg:px-4 lg:py-6 print:hidden">
         <div className="flex items-center justify-between gap-3 lg:px-4">
           <Link
             href="/admin"
@@ -75,7 +75,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 bg-background px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <main className="min-w-0 flex-1 bg-background px-4 py-6 sm:px-6 lg:px-10 lg:py-10 print:bg-white print:p-0">
         {children}
       </main>
     </div>

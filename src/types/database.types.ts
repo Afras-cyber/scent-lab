@@ -347,6 +347,9 @@ isOneToOne: false
                            },
 "record_payment":
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
+                           },
+"update_order_status":
+{ Args: { "p_changed_by": string,"p_from": Database["public"]['Enums']["order_status"],"p_note"?: string,"p_order_id": string,"p_to": Database["public"]['Enums']["order_status"] }; Returns: Json
                            }
           }
           Enums: {

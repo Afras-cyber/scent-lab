@@ -25,3 +25,11 @@ export function waLink(
 export function waShareLink(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
+
+/**
+ * Staff to customer: opens a chat with `phoneE164` (`+94771234567`) with
+ * `message` prefilled. Staff check it and tap send themselves.
+ */
+export function waCustomerLink(phoneE164: string, message: string): string {
+  return `https://wa.me/${phoneE164.replace(/^\+/, "")}?text=${encodeURIComponent(message)}`;
+}
