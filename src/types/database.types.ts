@@ -348,11 +348,17 @@ isOneToOne: false
             "create_order":
 { Args: { "p_address_line": string,"p_city": string,"p_customer_name": string,"p_district": string,"p_email"?: string,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_phone_e164": string }; Returns: Json
                            },
+"delete_product":
+{ Args: { "p_product_id": string }; Returns: Json
+                           },
 "record_admin_login":
 { Args: { "p_admin_id": string,"p_success": boolean }; Returns: undefined
                            },
 "record_payment":
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
+                           },
+"save_product":
+{ Args: { "p_collection_ids": (string)[],"p_notes": Json,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: Json
                            },
 "submit_review":
 { Args: { "p_body": string,"p_customer_name": string,"p_location"?: string,"p_order_id": string,"p_product_id": string,"p_rating": number,"p_title"?: string }; Returns: Json

@@ -7,12 +7,21 @@ import { formatEnvIssues, parseServerEnv } from "./src/lib/env-schema";
 // Product images that are not in public/ live in the public `products` bucket
 // (see resolveImagePath in src/lib/images.ts).
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+// Local Supabase serves from 127.0.0.1, which the image optimizer refuses
+// (SSRF guard). Allow it only when the project itself is local.
+const localSupabase = supabaseUrl
+  ? ["localhost", "127.0.0.1"].includes(new URL(supabaseUrl).hostname)
+  : false;
 
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    // Product photo uploads (admin): the bucket takes up to 5 MB, plus room
+    // for the multipart overhead.
+    serverActions: { bodySizeLimit: "6mb" },
   },
   images: {
+    dangerouslyAllowLocalIP: localSupabase,
     remotePatterns: supabaseUrl
       ? [
           new URL(
