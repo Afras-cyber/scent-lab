@@ -27,7 +27,11 @@ export function Footer() {
     { label: "Instagram", href: social.instagram, Icon: InstagramIcon },
     { label: "Facebook", href: social.facebook, Icon: FacebookIcon },
     { label: "WhatsApp", href: waLink(), Icon: MessageCircle },
-    { label: "Email", href: `mailto:${contact.email}`, Icon: Mail },
+    {
+      label: "Email",
+      href: contact.email && `mailto:${contact.email}`,
+      Icon: Mail,
+    },
   ].filter((s) => s.href);
 
   const headingClass = "text-[15px] font-semibold tracking-wide uppercase";
@@ -100,11 +104,13 @@ export function Footer() {
                 Phone: {contact.phoneDisplay}
               </a>
             </li>
-            <li>
-              <a href={`mailto:${contact.email}`} className={linkClass}>
-                {contact.email}
-              </a>
-            </li>
+            {contact.email && (
+              <li>
+                <a href={`mailto:${contact.email}`} className={linkClass}>
+                  {contact.email}
+                </a>
+              </li>
+            )}
             <li className="text-[15px] text-brand-foreground/70">
               {contact.hours}
             </li>

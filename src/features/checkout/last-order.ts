@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 
 import type { PaymentMethod } from "@/config";
+import { documentUrl } from "@/lib/invoice-token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /** httpOnly cookie set by `placeOrder`: the id of this browser's last order. */
@@ -16,6 +17,8 @@ export type OrderSummary = {
   deliveryFee: number;
   total: number;
   items: { name: string; label: string; quantity: number; price: number }[];
+  /** Signed invoice PDF link. */
+  invoiceUrl: string;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,5 +58,6 @@ export async function getLastOrder(code: string): Promise<OrderSummary | null> {
       quantity: i.quantity,
       price: i.unit_price_lkr,
     })),
+    invoiceUrl: documentUrl(orderId, "invoice"),
   };
 }

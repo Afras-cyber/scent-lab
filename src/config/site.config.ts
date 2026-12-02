@@ -30,16 +30,17 @@ export const siteConfig = {
       number: "94776756287",
       defaultMessage: "Hello AYAD, I need help choosing a scent.",
     },
-    email: "hello@ayadscentlab.com",
+    // Empty hides it everywhere: the client doesn't want an email address
+    // public for now. Set it (e.g. "hello@ayadscentlab.com") to show it again.
+    email: "",
     hours: "Daily 10am – 10pm",
-    // Printed on invoices and receipts.
-    // MOCK until the client supplies the real address.
-    address: {
-      line1: "No. 1, Sample Road", // MOCK
-      city: "Colombo 03", // MOCK
-      district: "Colombo", // MOCK
-      country: "Sri Lanka",
-    },
+    // No shop address: the client asked to leave it off the site and documents.
+  },
+
+  // Invoice and receipt header: the business name and the WhatsApp number
+  // (contact.whatsapp.display) only. No address or email, by client request.
+  documents: {
+    businessName: "AYAD SCENT LAB",
   },
 
   social: {

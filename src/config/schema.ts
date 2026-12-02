@@ -6,6 +6,7 @@ import { z } from "zod";
 
 const url = z.url({ protocol: /^https$/ });
 const optionalUrl = z.union([z.literal(""), url]);
+const optionalEmail = z.union([z.literal(""), z.email()]);
 const href = z
   .string()
   .regex(/^\/(?!\/)/, "Internal links must start with a single /");
@@ -53,14 +54,11 @@ export const siteConfigSchema = z.object({
         .regex(/^94\d{9}$/, "Digits only, country code first, no +"),
       defaultMessage: z.string().min(1),
     }),
-    email: z.email(),
+    email: optionalEmail,
     hours: z.string().min(1),
-    address: z.object({
-      line1: z.string().min(1),
-      city: z.string().min(1),
-      district: z.string().min(1),
-      country: z.string().min(1),
-    }),
+  }),
+  documents: z.object({
+    businessName: z.string().min(1),
   }),
   social: z.object({
     instagram: optionalUrl,
@@ -75,6 +73,7 @@ export const commerceConfigSchema = z.object({
   orderCodePrefix: z.string().regex(/^[A-Z]{2,5}$/),
   invoicePrefix: z.string().regex(/^[A-Z]{2,5}$/),
   receiptPrefix: z.string().regex(/^[A-Z]{2,5}$/),
+  documentLinkDays: z.int().min(1).max(90),
   maxQtyPerLine: z.int().min(1).max(20),
   maxLinesPerOrder: z.int().min(1).max(50),
   freeDeliveryThresholdLkr: z.int().nonnegative(),
@@ -93,7 +92,7 @@ export const commerceConfigSchema = z.object({
   }),
 });
 
-// Prefilled texts for customer-to-shop wa.me links. `{token}` values are
+// Prefilled texts for wa.me links (customer to shop, and staff to customer). `{token}` values are
 // filled in when the link is built; the general help text is
 // `site.contact.whatsapp.defaultMessage`.
 const waMessage = z.string().min(1).max(1000);
@@ -108,6 +107,9 @@ export const whatsappConfigSchema = z.object({
     notifyStock: waMessage, // {product}, {url}
     search: waMessage, // {query}
     bankSlip: waMessage, // {orderCode}, {total}
+    invoice: waMessage.includes("{url}"), // {name}, {orderCode}, {total}, {url}, {days}
+    receipt: waMessage.includes("{url}"), // {name}, {orderCode}, {url}, {days}
+    customerChat: waMessage, // {name}, {orderCode}
   }),
 });
 
@@ -579,6 +581,7 @@ export const checkoutConfigSchema = z.object({
     }),
     confirmWhatsapp: z.string().min(1),
     sendSlip: z.string().min(1),
+    invoice: z.string().min(1),
     track: z.string().min(1),
     continue: z.string().min(1),
     generic: z.string().min(1),
@@ -630,7 +633,11 @@ export const trackConfigSchema = z.object({
     items: z.string().min(1),
     help: z.string().min(1),
     another: z.string().min(1),
+    documents: z.string().min(1),
+    invoice: z.string().min(1),
+    receipt: z.string().min(1),
   }),
+  expiredLink: z.string().min(1),
   statuses: trackStatusesSchema,
   closedNotes: z.object({
     cancelled: z.string().min(1),
@@ -642,6 +649,203 @@ export const trackConfigSchema = z.object({
     awaiting_verification: z.string().min(1),
     paid: z.string().min(1),
     refunded: z.string().min(1),
+  }),
+});
+
+// Invoice and receipt PDFs (`features/invoices/pdf/`).
+export const documentsConfigSchema = z.object({
+  titles: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
+  number: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
+  date: z.string().min(1),
+  orderCode: z.string().min(1),
+  billedTo: z.string().min(1),
+  table: z.object({
+    item: z.string().min(1),
+    quantity: z.string().min(1),
+    unitPrice: z.string().min(1),
+    lineTotal: z.string().min(1),
+  }),
+  subtotal: z.string().min(1),
+  delivery: z.string().min(1),
+  free: z.string().min(1),
+  total: z.string().min(1),
+  payment: z.string().min(1),
+  paidStamp: z.string().min(1),
+  paidOn: z.string().includes("{amount}").includes("{date}"),
+  thanks: z.string().min(1),
+  trackNote: z.string().includes("{url}"),
+});
+
+const orderStatusLabels = z.object({
+  pending: z.string().min(1),
+  confirmed: z.string().min(1),
+  packed: z.string().min(1),
+  dispatched: z.string().min(1),
+  delivered: z.string().min(1),
+  cancelled: z.string().min(1),
+  returned: z.string().min(1),
+});
+
+export const adminConfigSchema = z.object({
+  title: z.string().min(1),
+  login: z.object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    email: z.string().min(1),
+    password: z.string().min(1),
+    submit: z.string().min(1),
+    submitting: z.string().min(1),
+    errors: z.object({
+      INVALID: z.string().min(1),
+      RATE_LIMITED: z.string().min(1),
+      SERVER_ERROR: z.string().min(1),
+    }),
+  }),
+  nav: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        href: z.string().startsWith("/admin"),
+        icon: z.enum([
+          "dashboard",
+          "orders",
+          "reviews",
+          "products",
+          "collections",
+          "banners",
+          "settings",
+          "staff",
+        ]),
+        area: z
+          .enum(["orders", "reviews", "catalog", "settings", "staff"])
+          .optional(),
+        soon: z.boolean().optional(),
+      }),
+    )
+    .min(1),
+  soon: z.string().min(1),
+  roles: z.object({ admin: z.string().min(1), staff: z.string().min(1) }),
+  signOut: z.string().min(1),
+  viewStore: z.string().min(1),
+  dashboard: z.object({
+    greeting: z.string().includes("{name}"),
+    text: z.string().min(1),
+    stats: z.object({
+      pendingOrders: z.string().min(1),
+      awaitingPayment: z.string().min(1),
+      ordersToday: z.string().min(1),
+      pendingReviews: z.string().min(1),
+    }),
+  }),
+  orders: z.object({
+    title: z.string().min(1),
+    text: z.string().min(1),
+    all: z.string().min(1),
+    statuses: orderStatusLabels,
+    awaitingPayment: z.string().min(1),
+    search: z.object({
+      label: z.string().min(1),
+      placeholder: z.string().min(1),
+      submit: z.string().min(1),
+      clear: z.string().min(1),
+    }),
+    columns: z.object({
+      order: z.string().min(1),
+      customer: z.string().min(1),
+      items: z.string().min(1),
+      total: z.string().min(1),
+      payment: z.string().min(1),
+      status: z.string().min(1),
+    }),
+    itemCount: z.object({
+      one: z.string().min(1),
+      other: z.string().includes("{count}"),
+    }),
+    empty: z.string().min(1),
+    emptyFiltered: z.string().min(1),
+    pagination: z.object({
+      previous: z.string().min(1),
+      next: z.string().min(1),
+      summary: z.string().includes("{total}"), // {from}, {to}, {total}
+    }),
+    paymentStatuses: z.object({
+      unpaid: z.string().min(1),
+      awaiting_verification: z.string().min(1),
+      paid: z.string().min(1),
+      refunded: z.string().min(1),
+    }),
+    paymentMethods: z.object({
+      cod: z.string().min(1),
+      bank_transfer: z.string().min(1),
+    }),
+    detail: z.object({
+      back: z.string().min(1),
+      placed: z.string().includes("{date}"),
+      customer: z.string().min(1),
+      address: z.string().min(1),
+      email: z.string().min(1),
+      notes: z.string().min(1),
+      items: z.string().min(1),
+      qty: z.string().min(1),
+      subtotal: z.string().min(1),
+      deliveryFee: z.string().min(1),
+      free: z.string().min(1),
+      total: z.string().min(1),
+      paid: z.string().min(1),
+      balance: z.string().min(1),
+      timeline: z.string().min(1),
+      by: z.string().includes("{name}"),
+      payments: z.string().min(1),
+      noPayments: z.string().min(1),
+      printSlip: z.string().min(1),
+      status: z.object({
+        title: z.string().min(1),
+        to: z.string().min(1),
+        choose: z.string().min(1),
+        note: z.string().min(1),
+        notePlaceholder: z.string().min(1),
+        submit: z.string().min(1),
+        closed: z.string().min(1),
+        cancelWarning: z.string().min(1),
+      }),
+      payment: z.object({
+        title: z.string().min(1),
+        amount: z.string().min(1),
+        method: z.string().min(1),
+        reference: z.string().min(1),
+        referencePlaceholder: z.string().min(1),
+        submit: z.string().min(1),
+        paidInFull: z.string().min(1),
+        cancelled: z.string().min(1),
+      }),
+      whatsapp: z.object({
+        title: z.string().min(1),
+        chat: z.string().min(1),
+        invoice: z.string().min(1),
+        receipt: z.string().min(1),
+        hint: z.string().min(1),
+      }),
+      documents: z.object({
+        invoice: z.string().min(1),
+        receipt: z.string().min(1),
+      }),
+      errors: z.object({
+        INVALID_INPUT: z.string().min(1),
+        ORDER_NOT_FOUND: z.string().min(1),
+        STATUS_CHANGED: z.string().min(1),
+        INVALID_TRANSITION: z.string().min(1),
+        ORDER_CANCELLED: z.string().min(1),
+        AMOUNT_EXCEEDS_BALANCE: z.string().min(1),
+        SERVER_ERROR: z.string().min(1),
+      }),
+    }),
+    slip: z.object({
+      title: z.string().min(1),
+      print: z.string().min(1),
+      deliverTo: z.string().min(1),
+      collect: z.string().min(1),
+      prepaid: z.string().min(1),
+    }),
   }),
 });
 
@@ -658,19 +862,19 @@ export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
 export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type TrackConfig = z.infer<typeof trackConfigSchema>;
+export type DocumentsConfig = z.infer<typeof documentsConfigSchema>;
+export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 // --- Placeholder detection -------------------------------------------------
 
 /**
  * Dummy values that pass format checks but must not ship: the spec's sample
- * number, and the mock address and bank details used until the client
- * supplies real ones (marked `// MOCK` in the config files).
+ * number and the mock bank details used before the client supplied real ones.
  */
 const KNOWN_PLACEHOLDER_VALUES = new Set([
   "94767760000",
   "+94767760000",
-  "No. 1, Sample Road",
   "Sample Bank PLC",
   "0000 0000 0000",
 ]);
@@ -710,6 +914,8 @@ type ConfigBundle = {
   product: unknown;
   checkout: unknown;
   track: unknown;
+  documents: unknown;
+  admin: unknown;
 };
 
 const schemas = {
@@ -726,6 +932,8 @@ const schemas = {
   product: productConfigSchema,
   checkout: checkoutConfigSchema,
   track: trackConfigSchema,
+  documents: documentsConfigSchema,
+  admin: adminConfigSchema,
 } as const;
 
 /**

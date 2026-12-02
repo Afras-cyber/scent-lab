@@ -1,0 +1,28 @@
+import type { DocumentsConfig } from "./schema";
+
+// Copy for the invoice and receipt PDFs. The header shows
+// `site.documents.businessName` and the WhatsApp number only.
+export const documentsConfig = {
+  titles: { invoice: "Invoice", receipt: "Receipt" },
+  number: { invoice: "Invoice no.", receipt: "Receipt no." },
+  date: "Date",
+  orderCode: "Order ID",
+  billedTo: "Billed to",
+  table: {
+    item: "Item",
+    quantity: "Qty",
+    unitPrice: "Price",
+    lineTotal: "Total",
+  },
+  subtotal: "Subtotal",
+  delivery: "Delivery",
+  free: "FREE",
+  total: "Total",
+  payment: "Payment",
+  paidStamp: "PAID",
+  // {amount}, {date}
+  paidOn: "Received {amount} on {date}",
+  thanks: "Thank you for shopping with us.",
+  // {url}
+  trackNote: "Track your order anytime at {url}",
+} as const satisfies DocumentsConfig;

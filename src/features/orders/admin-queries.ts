@@ -1,0 +1,207 @@
+import "server-only";
+
+import { availableDocuments } from "@/features/invoices/queries";
+import { requireAdmin } from "@/lib/auth/guards";
+import { documentUrl } from "@/lib/invoice-token";
+import { normalizeOrderCode } from "@/lib/order-code";
+import { normalizeLkPhone } from "@/lib/phone";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+import type { OrderListParams } from "./schemas";
+import { ORDER_STATUSES, type OrderStatus } from "./status";
+
+export const ORDERS_PER_PAGE = 20;
+
+export type OrderListRow = {
+  id: string;
+  code: string;
+  customerName: string;
+  phone: string;
+  city: string;
+  district: string;
+  paymentMethod: "cod" | "bank_transfer";
+  paymentStatus: "unpaid" | "awaiting_verification" | "paid" | "refunded";
+  status: OrderStatus;
+  total: number;
+  itemCount: number;
+  placedAt: string;
+};
+
+/** `%`, `_` and `\` match literally in an ilike pattern. */
+function likePattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
+/**
+ * One page of orders, newest first. `q` finds a phone number (any local
+ * format), an order code (`10482`, `ayd 10482`) or part of a name. Live.
+ */
+export async function listOrders(
+  params: OrderListParams,
+): Promise<{ rows: OrderListRow[]; total: number }> {
+  await requireAdmin("orders");
+  let query = createSupabaseAdminClient()
+    .from("orders")
+    .select(
+      `id, code, customer_name, phone_e164, city, district, payment_method,
+       payment_status, status, total_lkr, created_at, order_items (quantity)`,
+      { count: "exact" },
+    );
+
+  if (params.status) query = query.eq("status", params.status);
+  if (params.payment) {
+    query = query.eq("payment_status", params.payment);
+    // Like the dashboard: closed orders need no payment check.
+    if (!params.status)
+      query = query.not("status", "in", "(cancelled,returned)");
+  }
+  if (params.q) {
+    const phone = normalizeLkPhone(params.q);
+    const code = phone ? null : normalizeOrderCode(params.q);
+    if (phone) query = query.eq("phone_e164", phone);
+    else if (code) query = query.eq("code", code);
+    else query = query.ilike("customer_name", likePattern(params.q));
+  }
+
+  const from = (params.page - 1) * ORDERS_PER_PAGE;
+  const { data, count, error } = await query
+    .order("created_at", { ascending: false })
+    .range(from, from + ORDERS_PER_PAGE - 1);
+  // PostgREST answers a page past the end with 416; show it as empty.
+  if (error && error.code !== "PGRST103") {
+    throw new Error(`Order list failed: ${error.code}`);
+  }
+
+  return {
+    total: count ?? 0,
+    rows: (data ?? []).map((o) => ({
+      id: o.id,
+      code: o.code,
+      customerName: o.customer_name,
+      phone: o.phone_e164,
+      city: o.city,
+      district: o.district,
+      paymentMethod: o.payment_method,
+      paymentStatus: o.payment_status,
+      status: o.status,
+      total: o.total_lkr,
+      itemCount: o.order_items.reduce((sum, i) => sum + i.quantity, 0),
+      placedAt: o.created_at,
+    })),
+  };
+}
+
+export type OrderCounts = Record<OrderStatus, number> & {
+  all: number;
+  awaitingPayment: number;
+};
+
+/** Counts for the status tabs and the bank transfer filter. */
+export async function getOrderCounts(): Promise<OrderCounts> {
+  await requireAdmin("orders");
+  const db = createSupabaseAdminClient();
+  const head = { count: "exact", head: true } as const;
+
+  const [all, awaiting, ...byStatus] = await Promise.all([
+    db.from("orders").select("id", head),
+    db
+      .from("orders")
+      .select("id", head)
+      .eq("payment_status", "awaiting_verification")
+      .not("status", "in", "(cancelled,returned)"),
+    ...ORDER_STATUSES.map((status) =>
+      db.from("orders").select("id", head).eq("status", status),
+    ),
+  ]);
+  const failed = [all, awaiting, ...byStatus].find((r) => r.error);
+  if (failed?.error)
+    throw new Error(`Order counts failed: ${failed.error.code}`);
+
+  return {
+    all: all.count ?? 0,
+    awaitingPayment: awaiting.count ?? 0,
+    ...(Object.fromEntries(
+      ORDER_STATUSES.map((status, i) => [status, byStatus[i]?.count ?? 0]),
+    ) as Record<OrderStatus, number>),
+  };
+}
+
+/** Everything the order page shows, or null. Staff see the full address and phone. */
+export async function getAdminOrder(code: string) {
+  await requireAdmin("orders");
+  const { data, error } = await createSupabaseAdminClient()
+    .from("orders")
+    .select(
+      `id, code, customer_name, phone_e164, email, address_line, city, district, notes,
+       payment_method, payment_status, status, subtotal_lkr, delivery_fee_lkr, total_lkr,
+       created_at, updated_at,
+       order_items (id, product_name, variant_label, sku, quantity, unit_price_lkr, line_total_lkr),
+       order_events (id, status, note, created_at, admin_users (name)),
+       payments (id, method, amount_lkr, reference, received_at, admin_users (name))`,
+    )
+    .eq("code", code)
+    .order("product_name", { referencedTable: "order_items" })
+    .order("created_at", { referencedTable: "order_events" })
+    .order("received_at", { referencedTable: "payments" })
+    .maybeSingle();
+  if (error) throw new Error(`Order lookup failed: ${error.code}`);
+  if (!data) return null;
+
+  const paid = data.payments.reduce((sum, p) => sum + p.amount_lkr, 0);
+  const docs = availableDocuments(data);
+
+  return {
+    id: data.id,
+    code: data.code,
+    status: data.status,
+    paymentStatus: data.payment_status,
+    paymentMethod: data.payment_method,
+    placedAt: data.created_at,
+    customer: {
+      name: data.customer_name,
+      phone: data.phone_e164,
+      email: data.email,
+      address: data.address_line,
+      city: data.city,
+      district: data.district,
+    },
+    notes: data.notes,
+    items: data.order_items.map((i) => ({
+      id: i.id,
+      name: i.product_name,
+      label: i.variant_label,
+      sku: i.sku,
+      quantity: i.quantity,
+      unitPrice: i.unit_price_lkr,
+      // Generated column; never null for a stored row.
+      lineTotal: i.line_total_lkr ?? i.unit_price_lkr * i.quantity,
+    })),
+    subtotal: data.subtotal_lkr,
+    deliveryFee: data.delivery_fee_lkr,
+    total: data.total_lkr,
+    paid,
+    balance: Math.max(0, data.total_lkr - paid),
+    events: data.order_events.map((e) => ({
+      id: e.id,
+      status: e.status,
+      note: e.note,
+      at: e.created_at,
+      by: e.admin_users?.name ?? null,
+    })),
+    payments: data.payments.map((p) => ({
+      id: p.id,
+      method: p.method,
+      amount: p.amount_lkr,
+      reference: p.reference,
+      at: p.received_at,
+      by: p.admin_users?.name ?? null,
+    })),
+    // Fresh 14-day links on every page load, for the WhatsApp messages.
+    documents: {
+      invoice: docs.invoice ? documentUrl(data.id, "invoice") : null,
+      receipt: docs.receipt ? documentUrl(data.id, "receipt") : null,
+    },
+  };
+}
+
+export type AdminOrder = NonNullable<Awaited<ReturnType<typeof getAdminOrder>>>;

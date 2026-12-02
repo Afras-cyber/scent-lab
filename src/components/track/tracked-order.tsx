@@ -1,4 +1,10 @@
-import { Check, MessageCircle, RotateCcw, XCircle } from "lucide-react";
+import {
+  Check,
+  FileText,
+  MessageCircle,
+  RotateCcw,
+  XCircle,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { checkoutConfig, trackConfig, whatsappConfig } from "@/config";
@@ -204,6 +210,35 @@ export function TrackedOrderView({
             </li>
           ))}
         </ul>
+        {(order.documents.invoice || order.documents.receipt) && (
+          <>
+            <h3 className="text-sm font-semibold text-heading">
+              {copy.result.documents}
+            </h3>
+            <div className="-mt-1 flex flex-col gap-3 sm:flex-row">
+              {(["invoice", "receipt"] as const).map(
+                (kind) =>
+                  order.documents[kind] && (
+                    <Button
+                      key={kind}
+                      asChild
+                      variant="outline"
+                      className="sm:flex-1"
+                    >
+                      <a
+                        href={order.documents[kind]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <FileText aria-hidden />
+                        {copy.result[kind]}
+                      </a>
+                    </Button>
+                  ),
+              )}
+            </div>
+          </>
+        )}
       </section>
 
       <div className="flex flex-col gap-3 sm:flex-row">

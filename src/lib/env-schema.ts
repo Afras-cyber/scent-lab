@@ -18,8 +18,8 @@ export const serverEnvSchema = publicEnvSchema.extend({
   // Bypasses RLS. Server only, never NEXT_PUBLIC.
   SUPABASE_SECRET_KEY: z.string().min(1),
 
-  // later: Phase 4 (admin auth)
-  AUTH_SECRET: secret.optional(),
+  // Admin auth (NextAuth). Generate with: npx auth secret
+  AUTH_SECRET: secret,
   AUTH_URL: z.url().optional(),
 
   // later: Phase 2 (abuse protection)
@@ -27,8 +27,8 @@ export const serverEnvSchema = publicEnvSchema.extend({
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 
-  // later: Phase 3 (signed invoice/receipt links shared over WhatsApp)
-  INVOICE_LINK_SECRET: secret.optional(),
+  // Signs the invoice/receipt PDF links (src/lib/invoice-token.ts).
+  INVOICE_LINK_SECRET: secret,
 
   // later: Phase 1 (on-demand revalidation)
   REVALIDATE_SECRET: secret.optional(),

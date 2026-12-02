@@ -8,12 +8,23 @@ describe("src/config", () => {
     expect(validateConfig(allConfigs, { strict: false })).toEqual([]);
   });
 
+  it("has no placeholders left (ready for a production build)", () => {
+    expect(validateConfig(allConfigs, { strict: true })).toEqual([]);
+  });
+
   it("strict mode reports placeholders by path", () => {
-    const problems = validateConfig(allConfigs, { strict: true });
-    // Remove these expectations once the client supplies the real values.
-    expect(problems).toEqual(
+    const commerce = {
+      ...allConfigs.commerce,
+      bankTransfer: {
+        ...allConfigs.commerce.bankTransfer,
+        bankName: "Sample Bank PLC",
+        accountNumber: "TODO",
+      },
+    };
+    expect(
+      validateConfig({ ...allConfigs, commerce }, { strict: true }),
+    ).toEqual(
       expect.arrayContaining([
-        "site.contact.address.line1: placeholder value must be replaced before launch",
         "commerce.bankTransfer.bankName: placeholder value must be replaced before launch",
         "commerce.bankTransfer.accountNumber: placeholder value must be replaced before launch",
       ]),

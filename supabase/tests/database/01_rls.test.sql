@@ -1,6 +1,6 @@
 -- RLS: the browser (anon) can read the active catalog and nothing else.
 begin;
-select plan(26);
+select plan(25);
 
 select is(
   (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity),
@@ -21,7 +21,6 @@ select throws_ok('select 1 from public.orders', '42501', null, 'anon cannot read
 select throws_ok('select 1 from public.order_items', '42501', null, 'anon cannot read order_items');
 select throws_ok('select 1 from public.order_events', '42501', null, 'anon cannot read order_events');
 select throws_ok('select 1 from public.payments', '42501', null, 'anon cannot read payments');
-select throws_ok('select 1 from public.invoices', '42501', null, 'anon cannot read invoices');
 select throws_ok('select 1 from public.newsletter_subscribers', '42501', null, 'anon cannot read subscribers');
 select throws_ok('select 1 from public.admin_users', '42501', null, 'anon cannot read admin users');
 select throws_ok(

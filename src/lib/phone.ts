@@ -8,3 +8,9 @@ export function normalizeLkPhone(input: string): string | null {
   const match = /^(?:\+94|0094|94|0)?([1-9]\d{8})$/.exec(digits);
   return match ? `+94${match[1]}` : null;
 }
+
+/** `+94771234567` → `+94 77 *** 4567`, for documents a link can reach. */
+export function maskLkPhone(e164: string): string {
+  const match = /^\+94(\d{2})\d{3}(\d{4})$/.exec(e164);
+  return match ? `+94 ${match[1]} *** ${match[2]}` : "";
+}

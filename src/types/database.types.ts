@@ -61,26 +61,6 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"invoices": {
-                  Row: {
-                    "created_at": string,"id": string,"kind": string,"number": string,"order_id": string,"pdf_path": string,"sha256": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"id"?: string,"kind": string,"number": string,"order_id": string,"pdf_path": string,"sha256": string
-                  }
-                  Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"number"?: string,"order_id"?: string,"pdf_path"?: string,"sha256"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "invoices_order_id_fkey"
-      columns: ["order_id"]
-isOneToOne: false
-      referencedRelation: "orders"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"newsletter_subscribers": {
                   Row: {
                     "created_at": string,"email": string,"id": string,"source": string | null
@@ -362,8 +342,14 @@ isOneToOne: false
             "create_order":
 { Args: { "p_address_line": string,"p_city": string,"p_customer_name": string,"p_district": string,"p_email"?: string,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_phone_e164": string }; Returns: Json
                            },
+"record_admin_login":
+{ Args: { "p_admin_id": string,"p_success": boolean }; Returns: undefined
+                           },
 "record_payment":
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
+                           },
+"update_order_status":
+{ Args: { "p_changed_by": string,"p_from": Database["public"]['Enums']["order_status"],"p_note"?: string,"p_order_id": string,"p_to": Database["public"]['Enums']["order_status"] }; Returns: Json
                            }
           }
           Enums: {

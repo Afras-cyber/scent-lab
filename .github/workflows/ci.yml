@@ -19,6 +19,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
       SUPABASE_SECRET_KEY: ci-placeholder
+      AUTH_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
+      INVOICE_LINK_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
       # src/config still has client TODOs; production deploys build without this.
       ALLOW_CONFIG_PLACEHOLDERS: "true"
       NEXT_TELEMETRY_DISABLED: "1"

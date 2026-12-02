@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Box,
   CircleCheck,
+  FileText,
   MessageCircle,
   Upload,
 } from "lucide-react";
@@ -131,6 +132,16 @@ export function OrderSuccess({
                 </dd>
               </div>
             </dl>
+            <Button asChild variant="outline">
+              <a
+                href={order.invoiceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FileText aria-hidden />
+                {copy.invoice}
+              </a>
+            </Button>
           </section>
 
           {order.paymentMethod === "bank_transfer" ? (

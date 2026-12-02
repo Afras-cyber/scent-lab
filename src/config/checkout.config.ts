@@ -103,6 +103,7 @@ export const checkoutConfig = {
     },
     confirmWhatsapp: "Confirm on WhatsApp",
     sendSlip: "Send slip on WhatsApp",
+    invoice: "Download invoice",
     track: "Track order",
     continue: "Continue shopping",
     // Shown when the page is opened without the checkout cookie (e.g. a

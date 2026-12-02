@@ -1,6 +1,8 @@
+export { adminConfig } from "./admin.config";
 export { checkoutConfig } from "./checkout.config";
 export { collectionsConfig } from "./collections.config";
 export { commerceConfig } from "./commerce.config";
+export { documentsConfig } from "./documents.config";
 export { featuresConfig } from "./features.config";
 export { homeConfig } from "./home.config";
 export { navigationConfig } from "./navigation.config";
@@ -12,9 +14,11 @@ export { siteConfig } from "./site.config";
 export { trackConfig } from "./track.config";
 export { whatsappConfig } from "./whatsapp.config";
 export type {
+  AdminConfig,
   CheckoutConfig,
   CollectionsConfig,
   CommerceConfig,
+  DocumentsConfig,
   FeaturesConfig,
   HomeConfig,
   NavigationConfig,

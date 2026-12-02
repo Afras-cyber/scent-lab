@@ -1,0 +1,214 @@
+import type { AdminConfig } from "./schema";
+
+// Copy and navigation for the staff area (/admin). Items marked `soon` are
+// shown disabled until their page ships.
+export const adminConfig = {
+  title: "Admin",
+
+  login: {
+    eyebrow: "Staff only",
+    title: "Sign in",
+    email: "Email",
+    password: "Password",
+    submit: "Sign in",
+    submitting: "Signing in…",
+    errors: {
+      INVALID:
+        "Wrong email or password. After 5 wrong tries the account locks for 15 minutes.",
+      RATE_LIMITED:
+        "Too many sign-in attempts from this network. Please wait 15 minutes.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  nav: [
+    { label: "Dashboard", href: "/admin", icon: "dashboard" },
+    {
+      label: "Orders",
+      href: "/admin/orders",
+      icon: "orders",
+      area: "orders",
+    },
+    {
+      label: "Reviews",
+      href: "/admin/reviews",
+      icon: "reviews",
+      area: "reviews",
+      soon: true,
+    },
+    {
+      label: "Products",
+      href: "/admin/products",
+      icon: "products",
+      area: "catalog",
+      soon: true,
+    },
+    {
+      label: "Collections",
+      href: "/admin/collections",
+      icon: "collections",
+      area: "catalog",
+      soon: true,
+    },
+    {
+      label: "Banners",
+      href: "/admin/banners",
+      icon: "banners",
+      area: "catalog",
+      soon: true,
+    },
+    {
+      label: "Settings",
+      href: "/admin/settings",
+      icon: "settings",
+      area: "settings",
+      soon: true,
+    },
+    {
+      label: "Staff",
+      href: "/admin/staff",
+      icon: "staff",
+      area: "staff",
+      soon: true,
+    },
+  ],
+  soon: "Soon",
+
+  roles: { admin: "Admin", staff: "Staff" },
+  signOut: "Sign out",
+  viewStore: "View store",
+
+  dashboard: {
+    // {name}
+    greeting: "Hello, {name}",
+    text: "Here is what needs attention today.",
+    stats: {
+      pendingOrders: "New orders to confirm",
+      awaitingPayment: "Bank transfers to verify",
+      ordersToday: "Orders today",
+      pendingReviews: "Reviews to moderate",
+    },
+  },
+
+  orders: {
+    title: "Orders",
+    text: "Newest first. This page refreshes every 30 seconds.",
+    all: "All",
+    // Tab and badge labels. Track Order has its own customer-facing ones.
+    statuses: {
+      pending: "New",
+      confirmed: "Confirmed",
+      packed: "Packed",
+      dispatched: "Dispatched",
+      delivered: "Delivered",
+      cancelled: "Cancelled",
+      returned: "Returned",
+    },
+    awaitingPayment: "Bank transfers to verify",
+    search: {
+      label: "Search orders",
+      placeholder: "Order ID, phone or name",
+      submit: "Search",
+      clear: "Clear search",
+    },
+    columns: {
+      order: "Order",
+      customer: "Customer",
+      items: "Items",
+      total: "Total",
+      payment: "Payment",
+      status: "Status",
+    },
+    itemCount: { one: "1 item", other: "{count} items" },
+    empty: "No orders yet. New orders appear here as soon as they are placed.",
+    emptyFiltered: "No orders match these filters.",
+    pagination: {
+      previous: "Previous",
+      next: "Next",
+      // {from}, {to}, {total}
+      summary: "{from}–{to} of {total}",
+    },
+    paymentStatuses: {
+      unpaid: "Unpaid",
+      awaiting_verification: "Verify transfer",
+      paid: "Paid",
+      refunded: "Refunded",
+    },
+    paymentMethods: { cod: "Cash on delivery", bank_transfer: "Bank transfer" },
+
+    detail: {
+      back: "All orders",
+      // {date}
+      placed: "Placed {date}",
+      customer: "Customer",
+      address: "Delivery address",
+      email: "Email",
+      notes: "Customer note",
+      items: "Items",
+      qty: "Qty",
+      subtotal: "Subtotal",
+      deliveryFee: "Delivery",
+      free: "Free",
+      total: "Total",
+      paid: "Paid",
+      balance: "Balance due",
+      timeline: "Timeline",
+      // {name}
+      by: "by {name}",
+      payments: "Payments",
+      noPayments: "No payments recorded yet.",
+      printSlip: "Print slip",
+      status: {
+        title: "Update status",
+        to: "New status",
+        choose: "Choose a status",
+        note: "Note for the team (optional)",
+        notePlaceholder: "e.g. Courier tracking number",
+        submit: "Update status",
+        closed: "This order is closed. Its status can't change any more.",
+        cancelWarning:
+          "Cancelling puts the items back in stock. Customers see the new status on Track Order.",
+      },
+      payment: {
+        title: "Record payment",
+        amount: "Amount received (Rs)",
+        method: "Method",
+        reference: "Reference (optional)",
+        referencePlaceholder: "Bank reference or receipt number",
+        submit: "Record payment",
+        paidInFull: "Paid in full.",
+        cancelled: "Cancelled orders take no payments.",
+      },
+      whatsapp: {
+        title: "WhatsApp the customer",
+        chat: "Chat",
+        invoice: "Send invoice",
+        receipt: "Send receipt",
+        hint: "Opens WhatsApp with the message ready. Check it, then tap send.",
+      },
+      documents: {
+        invoice: "Invoice PDF",
+        receipt: "Receipt PDF",
+      },
+      errors: {
+        INVALID_INPUT: "Please check the form and try again.",
+        ORDER_NOT_FOUND: "This order no longer exists.",
+        STATUS_CHANGED:
+          "Someone else just changed this order. The page now shows its latest status.",
+        INVALID_TRANSITION: "The order can't move to that status.",
+        ORDER_CANCELLED: "Cancelled orders take no payments.",
+        AMOUNT_EXCEEDS_BALANCE:
+          "That is more than the balance due. Refresh the page and check the payments.",
+        SERVER_ERROR: "Something went wrong. Please try again.",
+      },
+    },
+
+    slip: {
+      title: "Packing slip",
+      print: "Print",
+      deliverTo: "Deliver to",
+      collect: "Collect on delivery",
+      prepaid: "Paid. Nothing to collect.",
+    },
+  },
+} as const satisfies AdminConfig;
