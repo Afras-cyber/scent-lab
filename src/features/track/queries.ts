@@ -2,6 +2,7 @@ import "server-only";
 
 import { availableDocuments } from "@/features/invoices/queries";
 import { documentUrl } from "@/lib/invoice-token";
+import { reviewToken } from "@/lib/review-token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import type { TrackedOrder } from "./schemas";
@@ -18,8 +19,9 @@ export async function findTrackedOrder(
     .from("orders")
     .select(
       `id, code, status, payment_status, payment_method, city, total_lkr, created_at,
-       order_items (product_name, variant_label, quantity),
-       order_events (status, created_at)`,
+       order_items (product_name, variant_label, quantity, product_variants (product_id)),
+       order_events (status, created_at),
+       reviews (product_id)`,
     )
     .eq("code", code)
     .eq("phone_e164", phoneE164)
@@ -28,6 +30,22 @@ export async function findTrackedOrder(
   if (error) throw new Error(`Track lookup failed: ${error.code}`);
   if (!data) return null;
   const docs = availableDocuments(data);
+
+  // One review per product: a product bought in two sizes is listed once.
+  const reviews: TrackedOrder["reviews"] = [];
+  if (data.status === "delivered") {
+    const reviewed = new Set(data.reviews.map((r) => r.product_id));
+    const seen = new Set<string>();
+    for (const item of data.order_items) {
+      const productId = item.product_variants?.product_id;
+      if (!productId || seen.has(productId)) continue;
+      seen.add(productId);
+      reviews.push({
+        product: item.product_name,
+        token: reviewed.has(productId) ? null : reviewToken(data.id, productId),
+      });
+    }
+  }
 
   return {
     code: data.code,
@@ -46,6 +64,7 @@ export async function findTrackedOrder(
       status: e.status,
       at: e.created_at,
     })),
+    reviews,
     // Fresh 14-day links on every lookup.
     documents: {
       invoice: docs.invoice ? documentUrl(data.id, "invoice") : null,

@@ -34,7 +34,6 @@ export const adminConfig = {
       href: "/admin/reviews",
       icon: "reviews",
       area: "reviews",
-      soon: true,
     },
     {
       label: "Products",
@@ -75,6 +74,12 @@ export const adminConfig = {
   soon: "Soon",
 
   roles: { admin: "Admin", staff: "Staff" },
+  pagination: {
+    previous: "Previous",
+    next: "Next",
+    // {from}, {to}, {total}
+    summary: "{from}–{to} of {total}",
+  },
   signOut: "Sign out",
   viewStore: "View store",
 
@@ -122,12 +127,6 @@ export const adminConfig = {
     itemCount: { one: "1 item", other: "{count} items" },
     empty: "No orders yet. New orders appear here as soon as they are placed.",
     emptyFiltered: "No orders match these filters.",
-    pagination: {
-      previous: "Previous",
-      next: "Next",
-      // {from}, {to}, {total}
-      summary: "{from}–{to} of {total}",
-    },
     paymentStatuses: {
       unpaid: "Unpaid",
       awaiting_verification: "Verify transfer",
@@ -209,6 +208,37 @@ export const adminConfig = {
       deliverTo: "Deliver to",
       collect: "Collect on delivery",
       prepaid: "Paid. Nothing to collect.",
+    },
+  },
+
+  reviews: {
+    title: "Reviews",
+    text: "Customers review delivered orders from Track Order. Nothing shows on the site until you approve it.",
+    statuses: {
+      pending: "To moderate",
+      approved: "Published",
+      rejected: "Hidden",
+    },
+    empty: {
+      pending: "All caught up. New reviews appear here.",
+      approved: "No published reviews yet.",
+      rejected: "No hidden reviews.",
+    },
+    verified: "Verified order",
+    order: "Order",
+    // {count}
+    stars: "{count} out of 5 stars",
+    // {name}, {date}
+    moderated: "{date} by {name}",
+    approve: "Publish",
+    reject: "Hide",
+    unpublish: "Unpublish",
+    delete: "Delete",
+    confirmDelete: "Delete this review for good? This can't be undone.",
+    errors: {
+      INVALID_INPUT: "That didn't work. Refresh the page and try again.",
+      NOT_FOUND: "This review no longer exists.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },
 } as const satisfies AdminConfig;

@@ -289,17 +289,23 @@ isOneToOne: false
                   ]
                 },"reviews": {
                   Row: {
-                    "approved_at": string | null,"body": string,"created_at": string,"customer_name": string,"id": string,"is_verified": boolean,"location": string | null,"order_id": string | null,"product_id": string,"rating": number,"status": Database["public"]['Enums']["review_status"],"title": string | null
+                    "approved_at": string | null,"body": string,"created_at": string,"customer_name": string,"id": string,"is_verified": boolean,"location": string | null,"moderated_at": string | null,"moderated_by": string | null,"order_id": string | null,"product_id": string,"rating": number,"status": Database["public"]['Enums']["review_status"],"title": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"body": string,"created_at"?: string,"customer_name": string,"id"?: string,"is_verified"?: boolean,"location"?: string | null,"order_id"?: string | null,"product_id": string,"rating": number,"status"?: Database["public"]['Enums']["review_status"],"title"?: string | null
+                    "approved_at"?: string | null,"body": string,"created_at"?: string,"customer_name": string,"id"?: string,"is_verified"?: boolean,"location"?: string | null,"moderated_at"?: string | null,"moderated_by"?: string | null,"order_id"?: string | null,"product_id": string,"rating": number,"status"?: Database["public"]['Enums']["review_status"],"title"?: string | null
                   }
                   Update: {
-                    "approved_at"?: string | null,"body"?: string,"created_at"?: string,"customer_name"?: string,"id"?: string,"is_verified"?: boolean,"location"?: string | null,"order_id"?: string | null,"product_id"?: string,"rating"?: number,"status"?: Database["public"]['Enums']["review_status"],"title"?: string | null
+                    "approved_at"?: string | null,"body"?: string,"created_at"?: string,"customer_name"?: string,"id"?: string,"is_verified"?: boolean,"location"?: string | null,"moderated_at"?: string | null,"moderated_by"?: string | null,"order_id"?: string | null,"product_id"?: string,"rating"?: number,"status"?: Database["public"]['Enums']["review_status"],"title"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "reviews_moderated_by_fkey"
+      columns: ["moderated_by"]
+isOneToOne: false
+      referencedRelation: "admin_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "reviews_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -347,6 +353,9 @@ isOneToOne: false
                            },
 "record_payment":
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
+                           },
+"submit_review":
+{ Args: { "p_body": string,"p_customer_name": string,"p_location"?: string,"p_order_id": string,"p_product_id": string,"p_rating": number,"p_title"?: string }; Returns: Json
                            },
 "update_order_status":
 { Args: { "p_changed_by": string,"p_from": Database["public"]['Enums']["order_status"],"p_note"?: string,"p_order_id": string,"p_to": Database["public"]['Enums']["order_status"] }; Returns: Json

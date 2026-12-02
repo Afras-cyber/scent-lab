@@ -61,7 +61,7 @@ async function Dashboard() {
             label: copy.stats.pendingReviews,
             value: stats.pendingReviews,
             icon: Star,
-            href: undefined,
+            href: "/admin/reviews",
           },
         ]
       : []),

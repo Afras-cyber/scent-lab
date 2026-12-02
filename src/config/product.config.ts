@@ -105,9 +105,10 @@ export const productConfig = {
     eyebrow: "Reviews",
     title: "Customer reviews",
     empty: "No reviews yet. Bought this scent? Tell us what you think.",
-    // Opens WhatsApp until review submission is built.
+    // Links to Track Order: reviews come from delivered orders.
     writeReview: "Write a review",
-    writeReviewMessage: "Hello AYAD, I'd like to leave a review for {product}.",
+    writeReviewHint:
+      "Look up your delivered order on Track Order to review what you bought.",
   },
 
   related: {

@@ -17,6 +17,8 @@ import { formatDateTime, formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { fillMessage, waLink } from "@/lib/whatsapp/link";
 
+import { OrderReviews } from "./order-reviews";
+
 const copy = trackConfig;
 
 const STEPS = [
@@ -240,6 +242,8 @@ export function TrackedOrderView({
           </>
         )}
       </section>
+
+      {order.reviews.length > 0 && <OrderReviews items={order.reviews} />}
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button asChild variant="whatsapp" size="lg" className="sm:flex-1">
