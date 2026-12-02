@@ -83,17 +83,20 @@ async function EditProduct({
         </div>
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <ProductEditor
-          productId={product.id}
-          version={product.version}
-          values={product.values}
-          options={options}
-        />
-        <div className="flex flex-col gap-6 max-xl:order-first xl:sticky xl:top-10">
-          <ProductImages productId={product.id} images={product.images} />
-          <DeleteProductButton productId={product.id} />
+      {/* Photos come first on phones; Delete always comes last. */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:grid-rows-[auto_1fr]">
+        <div className="xl:row-span-2">
+          <ProductEditor
+            productId={product.id}
+            version={product.version}
+            values={product.values}
+            options={options}
+          />
         </div>
+        <div className="max-xl:order-first">
+          <ProductImages productId={product.id} images={product.images} />
+        </div>
+        <DeleteProductButton productId={product.id} />
       </div>
     </div>
   );
