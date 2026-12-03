@@ -58,7 +58,6 @@ export const adminConfig = {
       href: "/admin/settings",
       icon: "settings",
       area: "settings",
-      soon: true,
     },
     {
       label: "Staff",
@@ -495,6 +494,56 @@ export const adminConfig = {
       IMAGE_REQUIRED: "Add the desktop image.",
       IMAGE_INVALID:
         "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  settings: {
+    title: "Settings",
+    text: "Delivery charges and bank details. Changes reach the shop as soon as you save.",
+    // {date}, {name}
+    changed: "Last changed {date} by {name}",
+    // {date}
+    changedNoName: "Last changed {date}",
+    neverChanged: "Using the defaults from setup.",
+    saving: "Saving…",
+    saved: "Saved.",
+    unsaved: "You have unsaved changes.",
+
+    delivery: {
+      title: "Delivery",
+      text: "Checkout adds the district's fee, or nothing once the order reaches the free delivery amount.",
+      freeThreshold: "Free delivery from (Rs)",
+      freeThresholdHint:
+        "Orders at or above this subtotal deliver free. Use 0 to make every delivery free.",
+      zones: "Districts",
+      zonesHint:
+        "Customers can only pick districts that are on. The delivery time shows in the product page checker.",
+      district: "District",
+      fee: "Fee (Rs)",
+      estimatedDays: "Delivery time",
+      estimatedDaysPlaceholder: "e.g. 2–4 days",
+      isActive: "Deliver here",
+      // {on}, {total}
+      activeCount: "{on} of {total} districts on",
+      save: "Save delivery settings",
+    },
+
+    bank: {
+      title: "Bank transfer details",
+      text: "Shown to customers who choose bank transfer, after they place the order. Leave a field empty to use the value from setup (shown in grey).",
+      bankName: "Bank",
+      accountName: "Account name",
+      accountNumber: "Account number",
+      branch: "Branch",
+      save: "Save bank details",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      ZONE_NOT_FOUND:
+        "The district list changed. Reload the page and try again.",
+      NO_ACTIVE_ZONE: "Keep at least one district on, or nobody can check out.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

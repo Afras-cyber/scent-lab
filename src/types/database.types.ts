@@ -382,6 +382,9 @@ isOneToOne: false
 "record_payment":
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
                            },
+"save_delivery_settings":
+{ Args: { "p_admin_id": string,"p_free_threshold_lkr": number,"p_zones": Json }; Returns: undefined
+                           },
 "save_product":
 { Args: { "p_collection_ids": (string)[],"p_notes": Json,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: Json
                            },
