@@ -1,15 +1,14 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import sharp, { type OutputInfo } from "sharp";
 
 import { CATALOG_TAGS } from "@/features/catalog/queries";
 import { requireAdmin } from "@/lib/auth/guards";
+import { toWebp } from "@/lib/image-processing";
+import { isUploadableImage } from "@/lib/image-types";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import {
-  IMAGE_TYPES,
-  MAX_IMAGE_BYTES,
   MAX_IMAGES,
   PRODUCT_ACTION_ERRORS,
   saveProductSchema,
@@ -166,13 +165,7 @@ export async function uploadProductImage(
   await requireAdmin("catalog");
   const productId = formData.get("productId");
   const file = formData.get("file");
-  if (
-    typeof productId !== "string" ||
-    !(file instanceof File) ||
-    file.size === 0 ||
-    file.size > MAX_IMAGE_BYTES ||
-    !IMAGE_TYPES.includes(file.type as (typeof IMAGE_TYPES)[number])
-  ) {
+  if (typeof productId !== "string" || !isUploadableImage(file)) {
     return { ok: false, error: "IMAGE_INVALID" };
   }
 
@@ -186,23 +179,8 @@ export async function uploadProductImage(
   if (countError) return toError("uploadProductImage", countError);
   if (existing.length >= MAX_IMAGES) return { ok: false, error: "IMAGE_LIMIT" };
 
-  let image: { data: Buffer; info: OutputInfo };
-  try {
-    image = await sharp(Buffer.from(await file.arrayBuffer()), {
-      limitInputPixels: 50_000_000,
-    })
-      .rotate()
-      .resize({
-        width: 1600,
-        height: 1600,
-        fit: "inside",
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 82 })
-      .toBuffer({ resolveWithObject: true });
-  } catch {
-    return { ok: false, error: "IMAGE_INVALID" };
-  }
+  const image = await toWebp(file, 1600);
+  if (!image) return { ok: false, error: "IMAGE_INVALID" };
 
   const path = `${productId}/${crypto.randomUUID()}.webp`;
   const upload = await db.storage

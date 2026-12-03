@@ -46,7 +46,6 @@ export const adminConfig = {
       href: "/admin/collections",
       icon: "collections",
       area: "catalog",
-      soon: true,
     },
     {
       label: "Banners",
@@ -350,6 +349,79 @@ export const adminConfig = {
       IMAGE_INVALID:
         "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
       IMAGE_LIMIT: "A product can have up to 10 photos.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  collections: {
+    title: "Collections",
+    text: "Groups of products in the shop menu, on the home page and at /collections. The order here is the order customers see.",
+    add: "New collection",
+    active: "Shown",
+    hidden: "Hidden",
+    // {count}
+    products: {
+      zero: "No products",
+      one: "1 product",
+      other: "{count} products",
+    },
+    moveUp: "Move up",
+    moveDown: "Move down",
+    empty: "No collections yet.",
+
+    form: {
+      newTitle: "New collection",
+      back: "All collections",
+      viewInStore: "View in store",
+      save: "Save collection",
+      create: "Create collection",
+      saving: "Saving…",
+      saved: "Saved. The shop shows the changes now.",
+      unsaved: "You have unsaved changes.",
+      details: "Details",
+      name: "Name",
+      slug: "URL name",
+      // {url}
+      slugHint: "The collection page address: {url}",
+      description: "Description",
+      descriptionHint:
+        "One line under the name on the collection page and cards.",
+      isActive: "Shown in the shop",
+      isActiveHint: "Turn off to hide the collection and its page.",
+    },
+
+    image: {
+      title: "Image",
+      hint: "Shown on collection cards and at the top of the collection page. JPG, PNG, WebP or AVIF, up to 5 MB; stored as WebP.",
+      saveFirst: "Save the collection first, then add an image.",
+      upload: "Upload image",
+      replace: "Replace image",
+      uploading: "Uploading…",
+      remove: "Remove image",
+      confirmRemove:
+        "Remove this image? The shop shows the default bottle instead.",
+      empty: "No image yet. The shop shows the default bottle.",
+    },
+
+    productList: {
+      title: "Products in this collection",
+      hint: "Add or remove products from each product's page, under Visibility and collections.",
+      empty: "No products yet.",
+      archived: "Archived",
+    },
+
+    delete: {
+      button: "Delete collection",
+      confirm:
+        "Delete this collection for good? Its products stay in the shop; only the grouping goes.",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      COLLECTION_NOT_FOUND: "This collection no longer exists.",
+      SLUG_TAKEN: "Another collection already uses this URL name.",
+      IMAGE_INVALID:
+        "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

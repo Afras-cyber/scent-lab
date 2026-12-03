@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export { IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/image-types";
+
 // One schema for the admin product form (React Hook Form) and the server
 // action. `save_product` re-checks the same limits in Postgres.
 
@@ -17,13 +19,6 @@ export const NOTE_TIERS = ["top", "heart", "base"] as const;
 
 export const MAX_VARIANTS = 20;
 export const MAX_IMAGES = 10;
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export const IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-] as const;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
