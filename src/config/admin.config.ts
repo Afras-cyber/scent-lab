@@ -52,7 +52,6 @@ export const adminConfig = {
       href: "/admin/banners",
       icon: "banners",
       area: "catalog",
-      soon: true,
     },
     {
       label: "Settings",
@@ -420,6 +419,80 @@ export const adminConfig = {
       INVALID_INPUT: "Please check the highlighted fields.",
       COLLECTION_NOT_FOUND: "This collection no longer exists.",
       SLUG_TAKEN: "Another collection already uses this URL name.",
+      IMAGE_INVALID:
+        "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  banners: {
+    title: "Banners",
+    text: "The big banner at the top of the home page. It shows the first live banner in this list, so schedule a sale banner and move it to the top.",
+    add: "New banner",
+    statuses: {
+      live: "Live",
+      scheduled: "Scheduled",
+      ended: "Ended",
+      off: "Off",
+    },
+    showing: "Showing now",
+    // {date}
+    from: "From {date}",
+    until: "Until {date}",
+    endedOn: "Ended {date}",
+    moveUp: "Move up",
+    moveDown: "Move down",
+    empty: "No banners yet. The home page starts with the collections.",
+
+    form: {
+      newTitle: "New banner",
+      back: "All banners",
+      save: "Save banner",
+      create: "Create banner",
+      saving: "Saving…",
+      saved: "Saved. The home page shows the changes now.",
+      unsaved: "You have unsaved changes.",
+      artwork: "Artwork",
+      artworkHint:
+        "The artwork carries its own text, so put the words in the image. JPG, PNG, WebP or AVIF, up to 5 MB each; stored as WebP.",
+      desktop: "Desktop image",
+      desktopHint: "1440 × 548 shape; upload 2880 × 1096 for sharp screens.",
+      mobile: "Phone image (optional)",
+      mobileHint:
+        "390 × 172 shape; upload 1170 × 516. Without it, phones get the desktop image.",
+      choose: "Choose image",
+      change: "Change image",
+      removeMobile: "Remove phone image",
+      confirmRemoveMobile:
+        "Remove the phone image? Phones then show the desktop image.",
+      details: "Details",
+      title: "Name",
+      titleHint: "For your list, and read out by screen readers.",
+      alt: "Image description",
+      altHint: "What the banner says and shows, for screen readers and Google.",
+      ctaHref: "Link (optional)",
+      ctaHrefHint:
+        "Where a tap goes, e.g. /shop?sale=true or /collections/oud. Leave empty for no link.",
+      schedule: "Schedule",
+      scheduleHint:
+        "Sri Lanka time. Leave empty to start now or never end. Scheduled changes reach the home page within a few minutes.",
+      isActive: "On",
+      isActiveHint: "Turn off to take the banner down whatever the dates.",
+      startsAt: "Starts",
+      endsAt: "Ends",
+      uploadFailed:
+        "The banner was saved, but the phone image didn't upload. Try it again here.",
+    },
+
+    delete: {
+      button: "Delete banner",
+      confirm: "Delete this banner and its images for good?",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      BANNER_NOT_FOUND: "This banner no longer exists.",
+      IMAGE_REQUIRED: "Add the desktop image.",
       IMAGE_INVALID:
         "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
       SERVER_ERROR: "Something went wrong. Please try again.",

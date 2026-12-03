@@ -4,8 +4,8 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { assertConfigReady } from "./src/config/check";
 import { formatEnvIssues, parseServerEnv } from "./src/lib/env-schema";
 
-// Product images that are not in public/ live in the public `products` bucket
-// (see resolveImagePath in src/lib/images.ts).
+// Images that are not in public/ live in the public `products` (products,
+// collections) and `banners` buckets (see resolveImagePath in src/lib/images.ts).
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // Local Supabase serves from 127.0.0.1, which the image optimizer refuses
 // (SSRF guard). Allow it only when the project itself is local.
@@ -16,18 +16,19 @@ const localSupabase = supabaseUrl
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
-    // Product photo uploads (admin): the bucket takes up to 5 MB, plus room
-    // for the multipart overhead.
+    // Photo uploads (admin): the buckets take up to 5 MB, plus room for the
+    // multipart overhead.
     serverActions: { bodySizeLimit: "6mb" },
   },
   images: {
     dangerouslyAllowLocalIP: localSupabase,
     remotePatterns: supabaseUrl
-      ? [
-          new URL(
-            `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/products/**`,
-          ),
-        ]
+      ? ["products", "banners"].map(
+          (bucket) =>
+            new URL(
+              `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/**`,
+            ),
+        )
       : [],
   },
   // Dev logs print Server Function arguments, which for checkout include the

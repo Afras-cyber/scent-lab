@@ -169,9 +169,9 @@ export async function getBanners(
     subtitle: b.subtitle,
     ctaLabel: b.cta_label,
     ctaHref: b.cta_href,
-    imageDesktop: resolveImagePath(b.image_desktop_path),
+    imageDesktop: resolveImagePath(b.image_desktop_path, "banners"),
     imageMobile: b.image_mobile_path
-      ? resolveImagePath(b.image_mobile_path)
+      ? resolveImagePath(b.image_mobile_path, "banners")
       : null,
     alt: b.alt,
   }));
