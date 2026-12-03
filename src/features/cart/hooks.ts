@@ -82,17 +82,32 @@ export function useCart() {
 }
 
 /**
- * Adds a variant and opens the cart drawer, closing the quick view or search
- * popup it was added from.
+ * How many of these variants are in the cart (0 = none). Always 0 on the
+ * server and the first render: the cart rehydrates after mount.
  */
+export function useCartQuantity(variantIds: readonly string[]) {
+  return useCartStore((s) =>
+    s.lines.reduce(
+      (n, l) => (variantIds.includes(l.variantId) ? n + l.quantity : n),
+      0,
+    ),
+  );
+}
+
+/** Opens the cart drawer, closing the quick view or search popup. */
+export function openCart() {
+  useQuickViewStore.getState().setOpen(false);
+  useSearchStore.getState().setOpen(false);
+  useCartDrawerStore.getState().setOpen(true);
+}
+
+/** Adds a variant and opens the cart drawer (see `openCart`). */
 export function useAddToCart() {
   const add = useCartStore((s) => s.add);
   return useCallback(
     (variantId: string, quantity = 1) => {
       add(variantId, quantity);
-      useQuickViewStore.getState().setOpen(false);
-      useSearchStore.getState().setOpen(false);
-      useCartDrawerStore.getState().setOpen(true);
+      openCart();
     },
     [add],
   );

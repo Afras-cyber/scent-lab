@@ -17,6 +17,9 @@ export const productConfig = {
     save: "Save {percent}%",
     quantity: "Quantity",
     addToCart: "Add to Cart",
+    inCart: "In Cart ({count})",
+    viewCart: "View Cart",
+    inCartNote: "{count} in your cart · change the quantity in the cart",
     orderWhatsapp: "Order via WhatsApp",
     orderWhatsappNote:
       "Opens WhatsApp with your order details. Replies are quick.",

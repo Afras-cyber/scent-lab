@@ -43,6 +43,8 @@ export type ProductCardData = {
   price: number;
   compareAt: number | null;
   variantCount: number;
+  /** Every active variant, so a card can tell when any size is in the cart. */
+  variantIds: string[];
   onSale: boolean;
   inStock: boolean;
   /** In stock, but every variant is under `commerceConfig.lowStockThreshold`. */

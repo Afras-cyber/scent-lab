@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  Check,
   ChevronRight,
   Clock,
   LayoutGrid,
@@ -15,7 +16,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 import { productHref } from "@/components/product/product-card";
-import { useAddToCart } from "@/features/cart/hooks";
+import { openCart, useAddToCart, useCartQuantity } from "@/features/cart/hooks";
 import type { SearchCollection, SearchProduct } from "@/features/search/search";
 import { formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -145,9 +146,31 @@ function ProductAction({
   return <AddLink product={product} href={href} />;
 }
 
-/** One size: "Add" puts it in the cart and opens the drawer (closing search). */
+/**
+ * One size: "Add" puts it in the cart and opens the drawer (closing search).
+ * Already in the cart: "In cart" opens the drawer.
+ */
 function AddLink({ product, href }: { product: SearchProduct; href: string }) {
   const addToCart = useAddToCart();
+  const inCart = useCartQuantity([product.defaultVariantId]) > 0;
+  if (inCart) {
+    return (
+      <Link
+        href={href}
+        tabIndex={-1}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          openCart();
+        }}
+        aria-label={`${product.name} is in your cart. View cart`}
+        className="relative z-10 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-heading bg-card px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-muted lg:h-10 lg:px-4 lg:text-[15px]"
+      >
+        <Check className="size-4" strokeWidth={2.5} aria-hidden />
+        In cart
+      </Link>
+    );
+  }
   return (
     <Link
       href={href}

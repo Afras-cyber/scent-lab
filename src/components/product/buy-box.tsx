@@ -30,7 +30,7 @@ import {
   siteConfig,
   whatsappConfig,
 } from "@/config";
-import { useAddToCart } from "@/features/cart/hooks";
+import { openCart, useAddToCart, useCartQuantity } from "@/features/cart/hooks";
 import type { ProductDetail, ProductVariant } from "@/features/catalog/types";
 import { formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -123,6 +123,9 @@ export function BuyBox({
     defaultVariant(product);
   const [qty, setQty] = useState(1);
   const addToCart = useAddToCart();
+  // The selected size is already in the cart: "View Cart" replaces the
+  // quantity and Add to Cart, so a second tap doesn't look like nothing happened.
+  const inCart = useCartQuantity([variant.id]);
 
   // Mobile: show the sticky buy bar once the buttons scroll out of view.
   const ctaRef = useRef<HTMLDivElement>(null);
@@ -344,12 +347,14 @@ export function BuyBox({
 
       <div ref={ctaRef} className="flex flex-col gap-3">
         <div className="flex gap-3">
-          <QuantityStepper
-            value={qty}
-            max={maxQty(variant)}
-            disabled={soldOut}
-            onChange={setQty}
-          />
+          {inCart === 0 && (
+            <QuantityStepper
+              value={qty}
+              max={maxQty(variant)}
+              disabled={soldOut}
+              onChange={setQty}
+            />
+          )}
           {soldOut ? (
             <Button
               disabled
@@ -357,6 +362,16 @@ export function BuyBox({
               className="flex-1 bg-muted text-muted-foreground disabled:opacity-100"
             >
               {copy.outOfStock}
+            </Button>
+          ) : inCart > 0 ? (
+            <Button
+              variant="outline"
+              size="lg"
+              className="flex-1 border-2 border-heading bg-card text-heading"
+              onClick={openCart}
+            >
+              <CircleCheck aria-hidden />
+              {copy.viewCart}
             </Button>
           ) : (
             <Button
@@ -369,6 +384,14 @@ export function BuyBox({
             </Button>
           )}
         </div>
+        <p role="status" className="empty:hidden">
+          {inCart > 0 && (
+            <span className="flex items-center justify-center gap-1.5 text-sm font-medium text-whatsapp">
+              <CircleCheck className="size-4" aria-hidden />
+              {fillMessage(copy.inCartNote, { count: inCart })}
+            </span>
+          )}
+        </p>
 
         {soldOut ? (
           <Button
@@ -428,6 +451,11 @@ export function BuyBox({
               <span className="text-lg font-bold text-heading">
                 {formatLKR(variant.price * qty)}
               </span>
+              {inCart > 0 && (
+                <span className="text-xs font-medium text-whatsapp">
+                  {fillMessage(copy.inCart, { count: inCart })}
+                </span>
+              )}
             </p>
             {soldOut ? (
               <Button
@@ -452,10 +480,21 @@ export function BuyBox({
                     <MessageCircle className="size-5" aria-hidden />
                   </a>
                 </Button>
-                <Button onClick={() => addToCart(variant.id, qty)}>
-                  <ShoppingCart aria-hidden />
-                  {copy.addToCart}
-                </Button>
+                {inCart > 0 ? (
+                  <Button
+                    variant="outline"
+                    className="border-2 border-heading bg-card text-heading"
+                    onClick={openCart}
+                  >
+                    <CircleCheck aria-hidden />
+                    {copy.viewCart}
+                  </Button>
+                ) : (
+                  <Button onClick={() => addToCart(variant.id, qty)}>
+                    <ShoppingCart aria-hidden />
+                    {copy.addToCart}
+                  </Button>
+                )}
               </>
             )}
           </div>

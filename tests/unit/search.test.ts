@@ -29,6 +29,7 @@ function card(overrides: Partial<ProductCardData>): ProductCardData {
     createdAt: "2026-11-01T00:00:00Z",
     image: { src: "/images/p.png", alt: "", width: null, height: null },
     defaultVariantId: "v",
+    variantIds: ["v"],
     price: 1000,
     compareAt: null,
     variantCount: 1,
