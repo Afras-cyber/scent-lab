@@ -15,7 +15,7 @@ import {
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { trackConfig } from "@/config";
+import { featuresConfig, trackConfig } from "@/config";
 import { fetchTrackedOrder, useTrackedOrder } from "@/features/track/hooks";
 import {
   trackFormSchema,
@@ -32,7 +32,9 @@ import { TrackedOrderView } from "./tracked-order";
 
 const copy = trackConfig;
 
-const turnstileSiteKey = publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const turnstileSiteKey = featuresConfig.turnstile
+  ? publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  : undefined;
 
 const inputClass =
   "h-12 w-full rounded-2xl border border-input bg-card px-4 text-[15px] text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive";

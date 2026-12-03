@@ -32,7 +32,7 @@ describe("env schema", () => {
       parseServerEnv({
         ...base,
         REVALIDATE_SECRET: "",
-        UPSTASH_REDIS_REST_URL: "",
+        TURNSTILE_SECRET_KEY: "",
       }).success,
     ).toBe(true);
     expect(parseServerEnv({ ...base, AUTH_SECRET: "" }).success).toBe(false);

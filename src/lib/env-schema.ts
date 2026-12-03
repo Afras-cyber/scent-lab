@@ -23,8 +23,6 @@ export const serverEnvSchema = publicEnvSchema.extend({
   AUTH_URL: z.url().optional(),
 
   // later: Phase 2 (abuse protection)
-  UPSTASH_REDIS_REST_URL: z.url().optional(),
-  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 
   // Signs the invoice/receipt PDF links (src/lib/invoice-token.ts).

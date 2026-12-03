@@ -14,7 +14,12 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { checkoutConfig, commerceConfig, type PaymentMethod } from "@/config";
+import {
+  checkoutConfig,
+  commerceConfig,
+  featuresConfig,
+  type PaymentMethod,
+} from "@/config";
 import { useCartStore } from "@/features/cart/store";
 import type { CheckoutSettings } from "@/features/cart/types";
 import { placeOrder } from "@/features/checkout/actions";
@@ -32,8 +37,11 @@ const copy = checkoutConfig;
 
 const paymentIcons = { cod: Banknote, bank_transfer: Landmark } as const;
 
-// Unset in dev without Cloudflare keys: no widget, and the server skips the check.
-const turnstileSiteKey = publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+// Unset when the feature is off or there are no Cloudflare keys: no widget, and
+// the server skips the check.
+const turnstileSiteKey = featuresConfig.turnstile
+  ? publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  : undefined;
 
 export type PlaceOrderFailure = Extract<PlaceOrderResult, { ok: false }>;
 

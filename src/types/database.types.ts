@@ -287,6 +287,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "count": number,"key": string,"window_end": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count": number,"key": string,"window_end": string
+                  }
+                  Update: {
+                    "count"?: number,"key"?: string,"window_end"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"reviews": {
                   Row: {
                     "approved_at": string | null,"body": string,"created_at": string,"customer_name": string,"id": string,"is_verified": boolean,"location": string | null,"moderated_at": string | null,"moderated_by": string | null,"order_id": string | null,"product_id": string,"rating": number,"status": Database["public"]['Enums']["review_status"],"title": string | null
@@ -350,6 +364,17 @@ isOneToOne: false
                            },
 "delete_product":
 { Args: { "p_product_id": string }; Returns: Json
+                           },
+"rate_limit_hit":
+{ Args: { "p_key": string,"p_limit": number,"p_window_sec": number }; Returns: {
+              "ok": boolean,"reset_at": string
+            }[]
+                           },
+"rate_limit_remaining":
+{ Args: { "p_key": string,"p_limit": number }; Returns: number
+                           },
+"rate_limit_reset":
+{ Args: { "p_key": string }; Returns: undefined
                            },
 "record_admin_login":
 { Args: { "p_admin_id": string,"p_success": boolean }; Returns: undefined
