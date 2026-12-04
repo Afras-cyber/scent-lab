@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
+import { z } from "zod";
 
 import { commerceConfig } from "@/config";
 import { resolveImagePath } from "@/lib/images";
@@ -13,6 +14,7 @@ import type {
   Banner,
   CatalogCollection,
   CatalogNote,
+  DeliverySettings,
   DeliveryZone,
   ProductCardData,
   ProductDetail,
@@ -276,30 +278,59 @@ export async function getDeliveryZones(): Promise<DeliveryZone[]> {
 
   const { data, error } = await createSupabaseServerClient()
     .from("delivery_zones")
-    .select("district, fee_lkr, estimated_days")
+    .select("district, fee_lkr, estimated_days, flash_available")
     .order("sort_order");
   if (error) throw new Error(`getDeliveryZones: ${error.message}`);
   return data.map((z) => ({
     district: z.district,
     fee: z.fee_lkr,
     estimatedDays: z.estimated_days,
+    flashAvailable: z.flash_available,
   }));
 }
 
-/** Free-delivery threshold: `site_settings` override, else the config default. */
-export async function getFreeDeliveryThreshold(): Promise<number> {
+const DELIVERY_SETTING_KEYS = [
+  "free_delivery_threshold_lkr",
+  "free_delivery_enabled",
+  "flash_delivery",
+] as const;
+
+const flashSettingSchema = z.object({
+  enabled: z.boolean(),
+  hours: z.string(),
+  pickupArea: z.string(),
+});
+
+/**
+ * Free-delivery threshold (`null` when staff switch free delivery off) and
+ * the Flash delivery settings. Missing rows fall back to the config
+ * threshold, free delivery on and Flash off.
+ */
+export async function getDeliverySettings(): Promise<DeliverySettings> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAGS.settings);
 
   const { data, error } = await createSupabaseServerClient()
     .from("site_settings")
-    .select("value")
-    .eq("key", "free_delivery_threshold_lkr")
-    .maybeSingle();
-  if (error) throw new Error(`getFreeDeliveryThreshold: ${error.message}`);
-  const value = Number(data?.value);
-  return Number.isInteger(value) && value >= 0
-    ? value
-    : commerceConfig.freeDeliveryThresholdLkr;
+    .select("key, value")
+    .in("key", DELIVERY_SETTING_KEYS);
+  if (error) throw new Error(`getDeliverySettings: ${error.message}`);
+  const value = (key: (typeof DELIVERY_SETTING_KEYS)[number]) =>
+    data.find((row) => row.key === key)?.value;
+
+  const threshold = Number(value("free_delivery_threshold_lkr"));
+  const flash = flashSettingSchema.safeParse(value("flash_delivery"));
+  return {
+    freeDeliveryThreshold:
+      value("free_delivery_enabled") === false
+        ? null
+        : Number.isInteger(threshold) && threshold >= 0
+          ? threshold
+          : commerceConfig.freeDeliveryThresholdLkr,
+    flash:
+      flash.success && flash.data.enabled
+        ? flash.data
+        : { enabled: false, hours: "", pickupArea: "" },
+  };
 }

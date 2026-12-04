@@ -26,13 +26,20 @@ export async function getAdminSettings(): Promise<AdminSettings> {
   const [zones, settings] = await Promise.all([
     db
       .from("delivery_zones")
-      .select("id, district, fee_lkr, estimated_days, is_active")
+      .select(
+        "id, district, fee_lkr, estimated_days, is_active, flash_available",
+      )
       .order("sort_order")
       .order("district"),
     db
       .from("site_settings")
       .select("key, value, updated_at, admin_users (name)")
-      .in("key", ["free_delivery_threshold_lkr", "bank_transfer"]),
+      .in("key", [
+        "free_delivery_threshold_lkr",
+        "free_delivery_enabled",
+        "flash_delivery",
+        "bank_transfer",
+      ]),
   ]);
   if (zones.error || settings.error) {
     throw new Error(
@@ -48,9 +55,16 @@ export async function getAdminSettings(): Promise<AdminSettings> {
 
   const threshold = Number(row("free_delivery_threshold_lkr")?.value);
   const bank = row("bank_transfer")?.value as Record<string, unknown> | null;
+  const flash = row("flash_delivery")?.value as Record<string, unknown> | null;
 
   return {
     delivery: {
+      freeEnabled: row("free_delivery_enabled")?.value !== false,
+      flash: {
+        enabled: flash?.enabled === true,
+        hours: text(flash?.hours),
+        pickupArea: text(flash?.pickupArea),
+      },
       freeThreshold:
         Number.isInteger(threshold) && threshold >= 0
           ? threshold
@@ -61,6 +75,7 @@ export async function getAdminSettings(): Promise<AdminSettings> {
         fee: z.fee_lkr,
         estimatedDays: z.estimated_days,
         isActive: z.is_active,
+        flashAvailable: z.flash_available,
       })),
     },
     deliveryChange: change("free_delivery_threshold_lkr"),

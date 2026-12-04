@@ -83,6 +83,23 @@ export type DeliveryZone = {
   district: string;
   fee: number;
   estimatedDays: string;
+  /** Flash delivery (customer-booked pickup) is offered in this district. */
+  flashAvailable: boolean;
+};
+
+/** Delivery rules staff edit at /admin/delivery. */
+export type DeliverySettings = {
+  /** Free courier delivery from `threshold`; `null` when switched off. */
+  freeDeliveryThreshold: number | null;
+  flash: FlashSettings;
+};
+
+export type FlashSettings = {
+  enabled: boolean;
+  /** e.g. "11 AM – 6:30 PM". */
+  hours: string;
+  /** Where the customer's Uber/PickMe collects the order. */
+  pickupArea: string;
 };
 
 export type Review = {

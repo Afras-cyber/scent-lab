@@ -65,8 +65,11 @@ export function CartDrawer({ settings }: { settings: CheckoutSettings }) {
     },
   });
 
+  // Live value from /api/cart once loaded; `null` means free delivery is off.
   const threshold =
-    cart.freeDeliveryThreshold ?? settings.freeDeliveryThreshold;
+    cart.freeDeliveryThreshold !== undefined
+      ? cart.freeDeliveryThreshold
+      : settings.freeDeliveryThreshold;
   const empty = cart.rows.length === 0;
 
   return (
@@ -96,7 +99,9 @@ export function CartDrawer({ settings }: { settings: CheckoutSettings }) {
           <EmptyCart onClose={() => setOpen(false)} />
         ) : (
           <>
-            <FreeDeliveryBar subtotal={cart.subtotal} threshold={threshold} />
+            {threshold !== null && (
+              <FreeDeliveryBar subtotal={cart.subtotal} threshold={threshold} />
+            )}
             <CheckoutForm
               form={form}
               settings={settings}

@@ -11,12 +11,17 @@ const zone = (over: object = {}) => ({
   fee: 350,
   estimatedDays: "1–2 days",
   isActive: true,
+  flashAvailable: false,
   ...over,
 });
+
+const flashOff = { enabled: false, hours: "", pickupArea: "" };
+const base = { freeEnabled: true, flash: flashOff };
 
 describe("deliverySettingsSchema", () => {
   it("accepts whole-rupee fees and trims delivery times", () => {
     const result = deliverySettingsSchema.safeParse({
+      ...base,
       freeThreshold: 0,
       zones: [zone({ estimatedDays: " Next day " })],
     });
@@ -25,10 +30,10 @@ describe("deliverySettingsSchema", () => {
 
   it("rejects fractions, negatives and empty times", () => {
     for (const bad of [
-      { freeThreshold: 99.5, zones: [zone()] },
-      { freeThreshold: 5000, zones: [zone({ fee: -1 })] },
-      { freeThreshold: 5000, zones: [zone({ estimatedDays: "  " })] },
-      { freeThreshold: Number.NaN, zones: [zone()] },
+      { ...base, freeThreshold: 99.5, zones: [zone()] },
+      { ...base, freeThreshold: 5000, zones: [zone({ fee: -1 })] },
+      { ...base, freeThreshold: 5000, zones: [zone({ estimatedDays: "  " })] },
+      { ...base, freeThreshold: Number.NaN, zones: [zone()] },
     ]) {
       expect(deliverySettingsSchema.safeParse(bad).success).toBe(false);
     }
@@ -36,10 +41,36 @@ describe("deliverySettingsSchema", () => {
 
   it("keeps at least one district on", () => {
     const result = deliverySettingsSchema.safeParse({
+      ...base,
       freeThreshold: 5000,
       zones: [zone({ isActive: false })],
     });
     expect(result.error?.issues[0]?.path).toEqual(["zones"]);
+  });
+
+  it("needs hours and a pickup area while Flash is on", () => {
+    const result = deliverySettingsSchema.safeParse({
+      ...base,
+      flash: { enabled: true, hours: " ", pickupArea: "" },
+      freeThreshold: 5000,
+      zones: [zone({ flashAvailable: true })],
+    });
+    expect(result.error?.issues.map((i) => i.path)).toEqual([
+      ["flash", "hours"],
+      ["flash", "pickupArea"],
+    ]);
+    expect(
+      deliverySettingsSchema.safeParse({
+        ...base,
+        flash: {
+          enabled: true,
+          hours: "11 AM – 6:30 PM",
+          pickupArea: "Mawanella",
+        },
+        freeThreshold: 5000,
+        zones: [zone({ flashAvailable: true })],
+      }).success,
+    ).toBe(true);
   });
 });
 

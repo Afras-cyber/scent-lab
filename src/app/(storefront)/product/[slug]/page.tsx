@@ -18,8 +18,8 @@ import { SpecStrip } from "@/components/product/spec-strip";
 import { collectionsConfig, siteConfig } from "@/config";
 import {
   getCatalog,
+  getDeliverySettings,
   getDeliveryZones,
-  getFreeDeliveryThreshold,
   getProductBySlug,
 } from "@/features/catalog/queries";
 
@@ -63,11 +63,12 @@ async function ProductContent({
   params,
 }: Pick<PageProps<"/product/[slug]">, "params">) {
   const { slug } = await params;
-  const [product, zones, freeThreshold] = await Promise.all([
-    getProductBySlug(slug),
-    getDeliveryZones(),
-    getFreeDeliveryThreshold(),
-  ]);
+  const [product, zones, { freeDeliveryThreshold: freeThreshold }] =
+    await Promise.all([
+      getProductBySlug(slug),
+      getDeliveryZones(),
+      getDeliverySettings(),
+    ]);
   if (!product) notFound();
 
   const collection = product.collections[0];

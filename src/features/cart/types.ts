@@ -1,4 +1,4 @@
-import type { DeliveryZone } from "../catalog/types";
+import type { DeliverySettings, DeliveryZone } from "../catalog/types";
 
 /** One variant in the cart, with live price and stock. Prices in whole rupees. */
 export type CartItem = {
@@ -19,11 +19,11 @@ export type CartItem = {
 /** `/api/cart` response. Variants that are gone or inactive are left out. */
 export type CartDetails = {
   items: CartItem[];
-  freeDeliveryThreshold: number;
+  /** `null` when free delivery is switched off. */
+  freeDeliveryThreshold: number | null;
 };
 
-/** Delivery data the checkout form needs, loaded on the server. */
-export type CheckoutSettings = {
+/** Delivery data the cart and checkout need, loaded on the server. */
+export type CheckoutSettings = DeliverySettings & {
   zones: DeliveryZone[];
-  freeDeliveryThreshold: number;
 };

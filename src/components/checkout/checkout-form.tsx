@@ -98,7 +98,9 @@ export function CheckoutForm({
   const paymentMethod = watch("paymentMethod");
 
   const zone = settings.zones.find((z) => z.district === district);
-  const freeDelivery = subtotal >= settings.freeDeliveryThreshold;
+  const freeDelivery =
+    settings.freeDeliveryThreshold !== null &&
+    subtotal >= settings.freeDeliveryThreshold;
   const fee = zone ? (freeDelivery ? 0 : zone.fee) : null;
   const total = subtotal + (fee ?? 0);
 
