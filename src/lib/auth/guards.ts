@@ -13,7 +13,7 @@ import { canAccess, type AdminArea } from "./permissions";
 export const ADMIN_LOGIN_PATH = "/admin/login";
 
 // Once per request: the session, then the account as it is now, so a
-// deactivated account or a changed role takes effect at once.
+// deactivated account, a changed role or a new password takes effect at once.
 const loadAdmin = cache(async (): Promise<SessionAdmin | null> => {
   // auth() uses crypto before it reads the cookie; mark this request-time
   // first, or Cache Components tries to prerender it.
@@ -23,11 +23,16 @@ const loadAdmin = cache(async (): Promise<SessionAdmin | null> => {
   if (!id) return null;
   const { data, error } = await createSupabaseAdminClient()
     .from("admin_users")
-    .select("id, name, email, role, is_active")
+    .select("id, name, email, role, is_active, password_changed_at")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`Admin lookup failed: ${error.code}`);
   if (!data?.is_active) return null;
+  // Signed in before the password last changed (or before sign-in times
+  // were recorded): sign in again.
+  if (session.user.authAt < new Date(data.password_changed_at).getTime()) {
+    return null;
+  }
   return { id: data.id, name: data.name, email: data.email, role: data.role };
 });
 

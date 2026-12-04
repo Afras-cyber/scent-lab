@@ -97,6 +97,8 @@ const { error } = await db.from("admin_users").upsert(
     name,
     role,
     password_hash: await hash(password),
+    // Signs out the account's sessions, as a password change in the panel does.
+    password_changed_at: new Date().toISOString(),
     is_active: true,
     failed_login_count: 0,
     locked_until: null,

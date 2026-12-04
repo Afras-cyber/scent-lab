@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "admin_users": {
                   Row: {
-                    "created_at": string,"email": string,"failed_login_count": number,"id": string,"is_active": boolean,"last_login_at": string | null,"locked_until": string | null,"name": string,"password_hash": string,"role": Database["public"]['Enums']["admin_role"],"updated_at": string
+                    "created_at": string,"email": string,"failed_login_count": number,"id": string,"is_active": boolean,"last_login_at": string | null,"locked_until": string | null,"name": string,"password_changed_at": string,"password_hash": string,"role": Database["public"]['Enums']["admin_role"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email": string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name": string,"password_hash": string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
+                    "created_at"?: string,"email": string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name": string,"password_changed_at"?: string,"password_hash": string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name"?: string,"password_hash"?: string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
+                    "created_at"?: string,"email"?: string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name"?: string,"password_changed_at"?: string,"password_hash"?: string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
                   }
                   Relationships: [
                     

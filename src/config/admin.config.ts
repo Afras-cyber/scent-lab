@@ -64,7 +64,6 @@ export const adminConfig = {
       href: "/admin/staff",
       icon: "staff",
       area: "staff",
-      soon: true,
     },
   ],
   soon: "Soon",
@@ -575,6 +574,79 @@ export const adminConfig = {
     errors: {
       INVALID_INPUT: "That didn't work. Refresh the page and try again.",
       NOT_FOUND: "This review no longer exists.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+  staff: {
+    title: "Staff",
+    text: "Everyone who can sign in here. Staff handle orders and reviews; admins can also change products, banners, settings and accounts.",
+    add: "New account",
+    you: "You",
+    inactive: "Switched off",
+    locked: "Locked",
+    // {date}
+    lastLogin: "Last signed in {date}",
+    neverSignedIn: "Never signed in",
+    empty: "No accounts yet.",
+
+    form: {
+      newTitle: "New account",
+      back: "All staff",
+      details: "Account",
+      name: "Name",
+      email: "Email",
+      emailHint: "They sign in with this address.",
+      role: "Role",
+      roleHints: {
+        staff: "Orders and reviews only.",
+        admin: "Everything, including products, settings and staff accounts.",
+      },
+      isActive: "Can sign in",
+      isActiveHint:
+        "Turn off when someone leaves. They are signed out at once; their name stays on past changes.",
+      selfHint: "You can't remove your own admin role or switch yourself off.",
+      password: "Password",
+      confirm: "Repeat password",
+      passwordHint: "At least 12 characters.",
+      passwordText:
+        "Choose their first password and give it to them in person, not over chat.",
+      save: "Save account",
+      create: "Create account",
+      saving: "Saving…",
+      saved: "Saved.",
+      unsaved: "You have unsaved changes.",
+    },
+
+    password: {
+      title: "Password",
+      text: "Set a new password when someone forgets theirs. It ends the lockout and signs them out on every device.",
+      selfText:
+        "Change your password. You'll be signed out everywhere, this browser included, and sign in again with the new one.",
+      // {date}
+      changed: "Last changed {date}",
+      save: "Set new password",
+      saved: "Password changed. They can sign in with it now.",
+    },
+
+    signIn: {
+      title: "Sign-in",
+      created: "Account created",
+      lastLogin: "Last signed in",
+      never: "Never",
+      // {date}
+      lockedText:
+        "Locked after 5 wrong passwords until {date}. Unlock it if you know it's them.",
+      unlock: "Unlock now",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      NOT_FOUND: "This account no longer exists.",
+      EMAIL_TAKEN: "Another account already uses this email.",
+      SELF_CHANGE:
+        "You can't remove your own admin role or switch yourself off.",
+      LAST_ADMIN:
+        "The shop needs at least one active admin. Make someone else an admin first.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },
