@@ -18,7 +18,7 @@ export async function findTrackedOrder(
   const { data, error } = await createSupabaseAdminClient()
     .from("orders")
     .select(
-      `id, code, status, payment_status, payment_method, city, total_lkr, created_at,
+      `id, code, status, payment_status, payment_method, delivery_method, city, total_lkr, created_at,
        order_items (product_name, variant_label, quantity, product_variants (product_id)),
        order_events (status, created_at),
        reviews (product_id)`,
@@ -52,6 +52,7 @@ export async function findTrackedOrder(
     status: data.status,
     paymentStatus: data.payment_status,
     paymentMethod: data.payment_method,
+    deliveryMethod: data.delivery_method,
     city: data.city,
     total: data.total_lkr,
     placedAt: data.created_at,

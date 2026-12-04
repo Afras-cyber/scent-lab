@@ -4,7 +4,7 @@ import type { ShopConfig } from "./schema";
 // sizes, counts and price bounds come from the catalog.
 export const shopConfig = {
   title: "Shop all perfumes",
-  description: "Oud, attar oils, musk and amber. Cash on Delivery islandwide.",
+  description: "Oud, attar oils, musk and amber. Islandwide delivery.",
   breadcrumb: "Shop",
 
   // Pills under the title. Each one replaces the current filters (sort is kept).

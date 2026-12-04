@@ -2,21 +2,36 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import type { PaymentMethod } from "@/config";
+import type { DeliveryMethod, PaymentMethod } from "@/config";
 import { documentUrl } from "@/lib/invoice-token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /** httpOnly cookie set by `placeOrder`: the id of this browser's last order. */
 export const LAST_ORDER_COOKIE = "ayad_last_order";
 
-/** What the success page shows. No address, phone or name (spec §12 rules). */
+/**
+ * What the success page shows, to the browser that placed the order only.
+ * Name, city and district go into the WhatsApp message to the shop; the
+ * street address and phone are never sent to the page.
+ */
 export type OrderSummary = {
   code: string;
+  name: string;
+  city: string;
+  district: string;
   paymentMethod: PaymentMethod;
+  deliveryMethod: DeliveryMethod;
+  hasSlip: boolean;
   subtotal: number;
   deliveryFee: number;
   total: number;
-  items: { name: string; label: string; quantity: number; price: number }[];
+  items: {
+    name: string;
+    label: string;
+    quantity: number;
+    price: number;
+    slug: string | null;
+  }[];
   /** Signed invoice PDF link. */
   invoiceUrl: string;
 };
@@ -34,8 +49,9 @@ export async function getLastOrder(code: string): Promise<OrderSummary | null> {
   const { data, error } = await createSupabaseAdminClient()
     .from("orders")
     .select(
-      `code, payment_method, subtotal_lkr, delivery_fee_lkr, total_lkr,
-       order_items (product_name, variant_label, quantity, unit_price_lkr)`,
+      `code, customer_name, city, district, payment_method, delivery_method,
+       payment_slip_path, subtotal_lkr, delivery_fee_lkr, total_lkr,
+       order_items (product_name, product_slug, variant_label, quantity, unit_price_lkr)`,
     )
     .eq("id", orderId)
     .eq("code", code)
@@ -48,7 +64,12 @@ export async function getLastOrder(code: string): Promise<OrderSummary | null> {
 
   return {
     code: data.code,
+    name: data.customer_name,
+    city: data.city,
+    district: data.district,
     paymentMethod: data.payment_method,
+    deliveryMethod: data.delivery_method,
+    hasSlip: data.payment_slip_path !== null,
     subtotal: data.subtotal_lkr,
     deliveryFee: data.delivery_fee_lkr,
     total: data.total_lkr,
@@ -57,6 +78,7 @@ export async function getLastOrder(code: string): Promise<OrderSummary | null> {
       label: i.variant_label,
       quantity: i.quantity,
       price: i.unit_price_lkr,
+      slug: i.product_slug,
     })),
     invoiceUrl: documentUrl(orderId, "invoice"),
   };

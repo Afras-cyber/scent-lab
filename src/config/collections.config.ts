@@ -6,7 +6,7 @@ export const collectionsConfig = {
   index: {
     title: "Perfume collections",
     description:
-      "Oud, attar oils, spray perfumes, musk & amber and gift sets. Cash on Delivery islandwide.",
+      "Oud, attar oils, spray perfumes, musk & amber and gift sets. Islandwide delivery.",
     eyebrow: "Collections",
     heading: "Shop by collection",
     flagshipEyebrow: "Signature",

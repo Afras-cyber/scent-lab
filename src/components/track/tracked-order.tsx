@@ -185,7 +185,11 @@ export function TrackedOrderView({
             <dt className="text-xs text-muted-foreground">
               {copy.result.city}
             </dt>
-            <dd className="font-semibold text-heading">{order.city}</dd>
+            <dd className="font-semibold text-heading">
+              {fillMessage(copy.deliveryMethods[order.deliveryMethod], {
+                city: order.city,
+              })}
+            </dd>
           </div>
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">

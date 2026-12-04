@@ -5,6 +5,7 @@ import { commerceConfig } from "./commerce.config";
 import { documentsConfig } from "./documents.config";
 import { featuresConfig } from "./features.config";
 import { homeConfig } from "./home.config";
+import { legalConfig } from "./legal.config";
 import { navigationConfig } from "./navigation.config";
 import { productConfig } from "./product.config";
 import { validateConfig } from "./schema";
@@ -33,6 +34,7 @@ export const allConfigs = {
   track: trackConfig,
   documents: documentsConfig,
   admin: adminConfig,
+  legal: legalConfig,
 };
 
 /** Throws when any config is invalid, or (strict) still has placeholders. */

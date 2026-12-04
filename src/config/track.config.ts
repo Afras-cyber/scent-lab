@@ -36,7 +36,7 @@ export const trackConfig = {
     timeline: "Order status",
     details: "Order details",
     payment: "Payment",
-    city: "Delivering to",
+    city: "Delivery",
     total: "Total",
     items: "Items",
     help: "Ask about this order",
@@ -99,10 +99,17 @@ export const trackConfig = {
       "This order was returned to us. Message us on WhatsApp if you have any questions.",
   },
 
+  // {city}
+  deliveryMethods: {
+    courier: "Courier to {city}",
+    flash: "Flash · you arrange the pickup",
+    pickup: "Store pickup",
+  },
+
   paymentStatuses: {
     unpaid: "Not paid yet",
     codUnpaid: "Pay on delivery",
-    awaiting_verification: "Awaiting bank transfer",
+    awaiting_verification: "Verifying your transfer",
     paid: "Paid",
     refunded: "Refunded",
   },

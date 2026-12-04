@@ -116,11 +116,27 @@ export const whatsappConfigSchema = z.object({
     product: waMessage, // {product}, {size}, {url}
     productOrder: waMessage, // {qty}, {product}, {size}, {total}, {url}
     share: waMessage, // {product}, {url}
-    orderPlaced: waMessage, // {orderCode}, {total}
+    orderConfirm: z.object({
+      intro: waMessage,
+      orderId: waMessage.includes("{orderCode}"),
+      name: waMessage.includes("{name}"),
+      item: waMessage
+        .includes("{n}")
+        .includes("{product}")
+        .includes("{qty}")
+        .includes("{total}"), // {n}, {product}, {size}, {qty}, {total}
+      more: waMessage.includes("{count}"),
+      subtotal: waMessage.includes("{amount}"),
+      courier: waMessage.includes("{fee}"), // {city}, {district}, {fee}
+      free: waMessage,
+      flash: waMessage,
+      payment: waMessage.includes("{method}"),
+      paymentSlip: waMessage.includes("{method}"),
+      total: waMessage.includes("{total}"),
+    }),
     orderHelp: waMessage, // {orderCode}
     notifyStock: waMessage, // {product}, {url}
     search: waMessage, // {query}
-    bankSlip: waMessage, // {orderCode}, {total}
     invoice: waMessage.includes("{url}"), // {name}, {orderCode}, {total}, {url}, {days}
     receipt: waMessage.includes("{url}"), // {name}, {orderCode}, {url}, {days}
     customerChat: waMessage, // {name}, {orderCode}
@@ -161,6 +177,8 @@ export const navigationConfigSchema = z.object({
   footer: z.object({
     blurb: z.string().min(1),
     groups: z.array(linkGroup).min(1).readonly(),
+    // Small links in the bottom row (Terms, Privacy).
+    legal: z.array(link).readonly(),
   }),
   bottomNav: z
     .array(
@@ -665,17 +683,15 @@ export const checkoutConfigSchema = z.object({
     payment: z.string().min(1),
     items: z.string().min(1),
     saveNote: z.string().min(1),
-    codNote: z.string().includes("{total}"),
-    bank: z.object({
+    delivery: z.string().min(1),
+    flash: z.string().min(1),
+    confirm: z.object({
       title: z.string().min(1),
-      text: z.string().includes("{total}").includes("{orderCode}"),
-      bankName: z.string().min(1),
-      accountName: z.string().min(1),
-      accountNumber: z.string().min(1),
-      branch: z.string().min(1),
+      text: z.string().min(1),
+      button: z.string().min(1),
     }),
-    confirmWhatsapp: z.string().min(1),
-    sendSlip: z.string().min(1),
+    verifyNote: z.string().min(1),
+    help: z.string().min(1),
     invoice: z.string().min(1),
     track: z.string().min(1),
     continue: z.string().min(1),
@@ -765,6 +781,11 @@ export const trackConfigSchema = z.object({
     cancelled: z.string().min(1),
     returned: z.string().min(1),
   }),
+  deliveryMethods: z.object({
+    courier: z.string().includes("{city}"),
+    flash: z.string().min(1),
+    pickup: z.string().min(1),
+  }),
   paymentStatuses: z.object({
     unpaid: z.string().min(1),
     codUnpaid: z.string().min(1),
@@ -789,7 +810,13 @@ export const documentsConfigSchema = z.object({
   }),
   subtotal: z.string().min(1),
   delivery: z.string().min(1),
+  deliveryMethods: z.object({
+    courier: z.string().min(1),
+    flash: z.string().min(1),
+    pickup: z.string().min(1),
+  }),
   free: z.string().min(1),
+  flashFee: z.string().min(1),
   total: z.string().min(1),
   payment: z.string().min(1),
   paidStamp: z.string().min(1),
@@ -1383,6 +1410,35 @@ export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 export type DeliveryMethod = z.infer<typeof deliveryMethodSchema>;
 
+const legalSection = z.object({
+  id: z.string().regex(/^[a-z-]+$/),
+  title: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).readonly(),
+  list: z.array(z.string().min(1)).readonly().optional(),
+  /** Shown after the list. */
+  note: z.string().min(1).optional(),
+});
+
+const legalPage = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  intro: z.string().min(1),
+  sections: z.array(legalSection).min(1).readonly(),
+});
+
+export const legalConfigSchema = z.object({
+  // A "TODO" here blocks the production build until the client approves.
+  review: z.string().optional(),
+  updated: z.iso.date(),
+  eyebrow: z.string().min(1),
+  updatedLabel: z.string().min(1),
+  contents: z.string().min(1),
+  terms: legalPage,
+  privacy: legalPage,
+});
+
+export type LegalConfig = z.infer<typeof legalConfigSchema>;
+
 // --- Placeholder detection -------------------------------------------------
 
 /**
@@ -1433,6 +1489,7 @@ type ConfigBundle = {
   track: unknown;
   documents: unknown;
   admin: unknown;
+  legal: unknown;
 };
 
 const schemas = {
@@ -1451,6 +1508,7 @@ const schemas = {
   track: trackConfigSchema,
   documents: documentsConfigSchema,
   admin: adminConfigSchema,
+  legal: legalConfigSchema,
 } as const;
 
 /**

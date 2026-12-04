@@ -10,12 +10,9 @@ export const navigationConfig = {
         short: "Islandwide Delivery",
         icon: "truck",
       },
-      { label: "Cash on Delivery", icon: "cash" },
+      { label: "Pay by Bank Transfer", short: "Bank Transfer", icon: "bank" },
     ],
-    center: [
-      { label: "100% Authentic Oils", icon: "shield" },
-      { label: "Bank Transfer", icon: "bank" },
-    ],
+    center: [{ label: "100% Authentic Oils", icon: "shield" }],
   },
 
   whatsappCta: {
@@ -117,6 +114,10 @@ export const navigationConfig = {
           { label: "Authenticity", href: "/about#authenticity" },
         ],
       },
+    ],
+    legal: [
+      { label: "Terms & Conditions", href: "/terms" },
+      { label: "Privacy Policy", href: "/privacy" },
     ],
   },
 

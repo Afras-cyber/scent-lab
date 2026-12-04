@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { PaymentMethod } from "@/config";
+import type { DeliveryMethod, PaymentMethod } from "@/config";
 import { normalizeOrderCode } from "@/lib/order-code";
 import { normalizeLkPhone } from "@/lib/phone";
 import type { Database } from "@/types/database.types";
@@ -52,6 +52,7 @@ export type TrackedOrder = {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
+  deliveryMethod: DeliveryMethod;
   city: string;
   total: number;
   placedAt: string;

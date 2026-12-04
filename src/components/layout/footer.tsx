@@ -5,13 +5,13 @@ import type { ComponentType, SVGProps } from "react";
 
 import { FacebookIcon, InstagramIcon } from "@/components/common/brand-icons";
 import { Logo } from "@/components/layout/logo";
-import { commerceConfig, navigationConfig, siteConfig } from "@/config";
+import {
+  checkoutConfig,
+  commerceConfig,
+  navigationConfig,
+  siteConfig,
+} from "@/config";
 import { waLink } from "@/lib/whatsapp/link";
-
-const paymentLabels = {
-  cod: "Cash on Delivery",
-  bank_transfer: "Bank Transfer",
-} as const;
 
 function instagramHandle(url: string) {
   return url.replace(/\/+$/, "").split("/").pop();
@@ -132,17 +132,31 @@ export function Footer() {
 
       <div className="container-page">
         <div className="flex flex-col gap-4 border-t border-white/15 py-7 lg:flex-row lg:items-center lg:justify-between">
-          <p className="text-sm text-brand-foreground/70">
-            © <CurrentYear /> {siteConfig.name} · {siteConfig.domain} · All
-            rights reserved.
-          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+            <p className="text-sm text-brand-foreground/70">
+              © <CurrentYear /> {siteConfig.name} · {siteConfig.domain} · All
+              rights reserved.
+            </p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {navigationConfig.footer.legal.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-brand-foreground/70 underline-offset-2 hover:text-brand-foreground hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           <ul className="flex flex-wrap gap-2" aria-label="Payment methods">
             {commerceConfig.paymentMethods.map((method) => (
               <li
                 key={method}
                 className="rounded-md border border-white/30 px-2.5 py-1 text-[13px]"
               >
-                {paymentLabels[method]}
+                {checkoutConfig.paymentOptions[method].label}
               </li>
             ))}
           </ul>

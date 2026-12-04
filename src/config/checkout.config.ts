@@ -178,19 +178,16 @@ export const checkoutConfig = {
     items: "Items",
     saveNote:
       "Save your Order ID. You need it with your phone number to track the order.",
-    // {total}
-    codNote: "Please keep {total} ready when your order arrives.",
-    bank: {
-      title: "Bank transfer details",
-      // {total}, {orderCode}
-      text: "Transfer {total} and send the slip on WhatsApp with your Order ID {orderCode}. We dispatch once it is verified.",
-      bankName: "Bank",
-      accountName: "Account name",
-      accountNumber: "Account number",
-      branch: "Branch",
+    delivery: "Delivery",
+    flash: "Flash · you arrange the pickup",
+    confirm: {
+      title: "One last step",
+      text: "Send your order to us on WhatsApp so we can confirm it. The message is ready, just tap send.",
+      button: "Confirm order on WhatsApp",
     },
-    confirmWhatsapp: "Confirm on WhatsApp",
-    sendSlip: "Send slip on WhatsApp",
+    verifyNote:
+      "We'll confirm your order on WhatsApp and dispatch it once your bank transfer is verified.",
+    help: "Ask us on WhatsApp",
     invoice: "Download invoice",
     track: "Track order",
     continue: "Continue shopping",

@@ -5,6 +5,7 @@ export { commerceConfig } from "./commerce.config";
 export { documentsConfig } from "./documents.config";
 export { featuresConfig } from "./features.config";
 export { homeConfig } from "./home.config";
+export { legalConfig } from "./legal.config";
 export { navigationConfig } from "./navigation.config";
 export { productConfig } from "./product.config";
 export { searchConfig } from "./search.config";
@@ -22,6 +23,7 @@ export type {
   DocumentsConfig,
   FeaturesConfig,
   HomeConfig,
+  LegalConfig,
   NavigationConfig,
   PaymentMethod,
   ProductConfig,
