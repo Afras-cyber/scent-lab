@@ -104,6 +104,12 @@ export function PackingSlip({ order }: { order: AdminOrder }) {
           </tbody>
         </table>
 
+        {order.deliveryMethod === "flash" && (
+          <p className="rounded-2xl border border-neutral-900 px-5 py-3 font-semibold">
+            {copy.slip.flash}
+          </p>
+        )}
+
         <div className="flex items-center justify-between gap-4 rounded-2xl border-2 border-neutral-900 px-5 py-4">
           <span className="font-semibold">
             {collect ? copy.slip.collect : copy.slip.prepaid}

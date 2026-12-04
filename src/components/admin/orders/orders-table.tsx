@@ -4,6 +4,7 @@ import Link from "next/link";
 import { adminConfig } from "@/config";
 import type { OrderListRow } from "@/features/orders/admin-queries";
 import { formatDateTime, formatLKR } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { fillMessage } from "@/lib/whatsapp/link";
 
 import { OrderStatusBadge, PaymentBadge } from "./order-badges";
@@ -41,7 +42,8 @@ export function OrdersTable({ rows }: { rows: OrderListRow[] }) {
                   {o.customerName}
                 </span>
                 <span className="truncate text-muted-foreground">
-                  {o.city}, {o.district} · {itemCount(o.itemCount)}
+                  {o.city}, {o.district} · {itemCount(o.itemCount)} ·{" "}
+                  {copy.deliveryMethods[o.deliveryMethod]}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
@@ -104,8 +106,20 @@ export function OrdersTable({ rows }: { rows: OrderListRow[] }) {
                   <div className="truncate font-medium text-heading">
                     {o.customerName}
                   </div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    {o.city}, {o.district}
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 font-semibold",
+                        o.deliveryMethod === "flash"
+                          ? "bg-gold/15 text-gold-ink"
+                          : "bg-muted text-heading",
+                      )}
+                    >
+                      {copy.deliveryMethods[o.deliveryMethod]}
+                    </span>
+                    <span className="truncate">
+                      {o.city}, {o.district}
+                    </span>
                   </div>
                 </td>
                 <td className="px-5 py-4 whitespace-nowrap text-muted-foreground">

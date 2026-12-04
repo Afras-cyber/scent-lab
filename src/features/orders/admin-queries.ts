@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { DeliveryMethod } from "@/config";
 import { availableDocuments } from "@/features/invoices/queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { documentUrl } from "@/lib/invoice-token";
@@ -20,6 +21,7 @@ export type OrderListRow = {
   city: string;
   district: string;
   paymentMethod: "cod" | "bank_transfer";
+  deliveryMethod: DeliveryMethod;
   paymentStatus: "unpaid" | "awaiting_verification" | "paid" | "refunded";
   status: OrderStatus;
   total: number;
@@ -44,7 +46,8 @@ export async function listOrders(
     .from("orders")
     .select(
       `id, code, customer_name, phone_e164, city, district, payment_method,
-       payment_status, status, total_lkr, created_at, order_items (quantity)`,
+       delivery_method, payment_status, status, total_lkr, created_at,
+       order_items (quantity)`,
       { count: "exact" },
     );
 
@@ -82,6 +85,7 @@ export async function listOrders(
       city: o.city,
       district: o.district,
       paymentMethod: o.payment_method,
+      deliveryMethod: o.delivery_method,
       paymentStatus: o.payment_status,
       status: o.status,
       total: o.total_lkr,
@@ -126,14 +130,25 @@ export async function getOrderCounts(): Promise<OrderCounts> {
   };
 }
 
+/** New (pending) orders, for the badge on Orders in the admin menu. Live. */
+export async function getNewOrderCount(): Promise<number> {
+  await requireAdmin("orders");
+  const { count, error } = await createSupabaseAdminClient()
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending");
+  if (error) throw new Error(`New order count failed: ${error.code}`);
+  return count ?? 0;
+}
+
 /** Everything the order page shows, or null. Staff see the full address and phone. */
 export async function getAdminOrder(code: string) {
   await requireAdmin("orders");
   const { data, error } = await createSupabaseAdminClient()
     .from("orders")
     .select(
-      `id, code, customer_name, phone_e164, email, address_line, city, district, notes,
-       payment_method, payment_status, status, subtotal_lkr, delivery_fee_lkr, total_lkr,
+      `id, code, customer_name, phone_e164, whatsapp_e164, email, address_line, city,
+       district, notes, payment_method, payment_slip_path, delivery_method, payment_status, status, subtotal_lkr, delivery_fee_lkr, total_lkr,
        created_at, updated_at,
        order_items (id, product_name, variant_label, sku, quantity, unit_price_lkr, line_total_lkr),
        order_events (id, status, note, created_at, admin_users (name)),
@@ -156,10 +171,19 @@ export async function getAdminOrder(code: string) {
     status: data.status,
     paymentStatus: data.payment_status,
     paymentMethod: data.payment_method,
+    deliveryMethod: data.delivery_method,
+    /** The bank slip uploaded at checkout (served by the payment-slip route). */
+    slip: !data.payment_slip_path
+      ? null
+      : data.payment_slip_path.endsWith(".pdf")
+        ? ("pdf" as const)
+        : ("image" as const),
     placedAt: data.created_at,
     customer: {
       name: data.customer_name,
       phone: data.phone_e164,
+      /** Stored only when it differs from the phone. */
+      whatsapp: data.whatsapp_e164 ?? data.phone_e164,
       email: data.email,
       address: data.address_line,
       city: data.city,
