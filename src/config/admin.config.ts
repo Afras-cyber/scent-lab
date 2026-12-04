@@ -40,35 +40,30 @@ export const adminConfig = {
       href: "/admin/products",
       icon: "products",
       area: "catalog",
-      soon: true,
     },
     {
       label: "Collections",
       href: "/admin/collections",
       icon: "collections",
       area: "catalog",
-      soon: true,
     },
     {
       label: "Banners",
       href: "/admin/banners",
       icon: "banners",
       area: "catalog",
-      soon: true,
     },
     {
       label: "Settings",
       href: "/admin/settings",
       icon: "settings",
       area: "settings",
-      soon: true,
     },
     {
       label: "Staff",
       href: "/admin/staff",
       icon: "staff",
       area: "staff",
-      soon: true,
     },
   ],
   soon: "Soon",
@@ -211,6 +206,347 @@ export const adminConfig = {
     },
   },
 
+  products: {
+    title: "Products",
+    text: "Everything in the shop. Archived products are hidden from customers but keep their orders and reviews.",
+    add: "New product",
+    search: { label: "Search products", placeholder: "Search by name" },
+    all: "All",
+    active: "Active",
+    archived: "Archived",
+    featured: "Featured",
+    columns: {
+      product: "Product",
+      price: "Price",
+      stock: "Stock",
+      status: "Status",
+    },
+    // {count}
+    sizes: { one: "1 size", other: "{count} sizes" },
+    soldOut: "Sold out",
+    lowStock: "Low stock",
+    noPrice: "No active size",
+    empty: "No products yet.",
+    emptyFiltered: "No products match.",
+
+    form: {
+      newTitle: "New product",
+      back: "All products",
+      viewInStore: "View in store",
+      save: "Save product",
+      create: "Create product",
+      saving: "Saving…",
+      saved: "Saved. The shop shows the changes now.",
+      unsaved: "You have unsaved changes.",
+      basics: "Basics",
+      name: "Name",
+      slug: "URL name",
+      // {url}
+      slugHint: "The product page address: {url}",
+      shortDescription: "Short description",
+      shortDescriptionHint:
+        "One or two lines on the product card and under the name.",
+      description: "Full description",
+      sizes: "Sizes and prices",
+      sizesHint:
+        "Customers pick one of these. Stock goes down with every order.",
+      variant: {
+        label: "Size",
+        labelPlaceholder: "e.g. 12ml attar",
+        sku: "SKU",
+        price: "Price (Rs)",
+        compareAt: "Was (Rs)",
+        compareAtHint: "Optional; shows as a sale price.",
+        stock: "Stock",
+        active: "On sale",
+        add: "Add size",
+        remove: "Remove size",
+        moveUp: "Move up",
+        moveDown: "Move down",
+      },
+      organise: "Visibility and collections",
+      isActive: "Active",
+      isActiveHint: "Shown in the shop. Turn off to archive.",
+      isFeatured: "Featured",
+      isFeaturedHint: "Shown in Trending on the home page.",
+      gender: "For",
+      genderNone: "Not set",
+      genders: { men: "Men", women: "Women", unisex: "Unisex" },
+      collections: "Collections",
+      hiddenCollection: "hidden",
+      occasions: "Occasions",
+      occasionLabels: {
+        everyday: "Everyday",
+        office: "Office",
+        party: "Party",
+        wedding: "Wedding",
+        "date-night": "Date night",
+        festive: "Eid & festivals",
+      },
+      scent: "Scent profile",
+      notes: "Notes",
+      notesHint:
+        "In order of importance. Top, heart and base notes build the pyramid on the product page.",
+      notePick: "Add a note…",
+      noteNew: "New note name",
+      noteCreate: "Add",
+      noteTier: "Tier",
+      noteNoTier: "No tier",
+      noteRemove: "Remove note",
+      tiers: { top: "Top", heart: "Heart", base: "Base" },
+      concentration: "Concentration",
+      concentrationPlaceholder: "e.g. Attar oil",
+      longevity: "Longevity",
+      longevityPlaceholder: "e.g. 8–12 hours",
+      projection: "Projection",
+      sweetness: "Sweetness",
+      freshness: "Freshness",
+      levelNone: "Not shown",
+      seasons: "Seasons",
+      seasonLabels: {
+        spring: "Spring",
+        summer: "Summer",
+        autumn: "Autumn",
+        winter: "Winter",
+      },
+      scentStory: "Scent story",
+      scentStoryHint: "The paragraph under the notes pyramid.",
+    },
+
+    images: {
+      title: "Photos",
+      hint: "The first photo is the main one. JPG, PNG, WebP or AVIF, up to 5 MB; stored as WebP.",
+      saveFirst: "Save the product first, then add photos.",
+      upload: "Add photos",
+      uploading: "Uploading…",
+      alt: "Description (for screen readers and Google)",
+      moveUp: "Move earlier",
+      moveDown: "Move later",
+      remove: "Delete photo",
+      confirmRemove: "Delete this photo?",
+      empty: "No photos yet. The shop shows a placeholder bottle.",
+    },
+
+    delete: {
+      button: "Delete product",
+      confirm: "Delete this product for good? This can't be undone.",
+      inUse:
+        "This product has orders or reviews, so it can't be deleted. Turn off Active to archive it instead.",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      PRODUCT_NOT_FOUND: "This product no longer exists.",
+      SLUG_TAKEN: "Another product already uses this URL name.",
+      SKU_TAKEN: "Another size already uses one of these SKUs.",
+      STOCK_CONFLICT:
+        "Orders came in while you edited, and stock would go below zero. Reload the page and try again.",
+      PRODUCT_IN_USE:
+        "This product has orders or reviews, so it can't be deleted. Archive it instead.",
+      IMAGE_INVALID:
+        "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
+      IMAGE_LIMIT: "A product can have up to 10 photos.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  collections: {
+    title: "Collections",
+    text: "Groups of products in the shop menu, on the home page and at /collections. The order here is the order customers see.",
+    add: "New collection",
+    active: "Shown",
+    hidden: "Hidden",
+    // {count}
+    products: {
+      zero: "No products",
+      one: "1 product",
+      other: "{count} products",
+    },
+    moveUp: "Move up",
+    moveDown: "Move down",
+    empty: "No collections yet.",
+
+    form: {
+      newTitle: "New collection",
+      back: "All collections",
+      viewInStore: "View in store",
+      save: "Save collection",
+      create: "Create collection",
+      saving: "Saving…",
+      saved: "Saved. The shop shows the changes now.",
+      unsaved: "You have unsaved changes.",
+      details: "Details",
+      name: "Name",
+      slug: "URL name",
+      // {url}
+      slugHint: "The collection page address: {url}",
+      description: "Description",
+      descriptionHint:
+        "One line under the name on the collection page and cards.",
+      isActive: "Shown in the shop",
+      isActiveHint: "Turn off to hide the collection and its page.",
+    },
+
+    image: {
+      title: "Image",
+      hint: "Shown on collection cards and at the top of the collection page. JPG, PNG, WebP or AVIF, up to 5 MB; stored as WebP.",
+      saveFirst: "Save the collection first, then add an image.",
+      upload: "Upload image",
+      replace: "Replace image",
+      uploading: "Uploading…",
+      remove: "Remove image",
+      confirmRemove:
+        "Remove this image? The shop shows the default bottle instead.",
+      empty: "No image yet. The shop shows the default bottle.",
+    },
+
+    productList: {
+      title: "Products in this collection",
+      hint: "Add or remove products from each product's page, under Visibility and collections.",
+      empty: "No products yet.",
+      archived: "Archived",
+    },
+
+    delete: {
+      button: "Delete collection",
+      confirm:
+        "Delete this collection for good? Its products stay in the shop; only the grouping goes.",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      COLLECTION_NOT_FOUND: "This collection no longer exists.",
+      SLUG_TAKEN: "Another collection already uses this URL name.",
+      IMAGE_INVALID:
+        "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  banners: {
+    title: "Banners",
+    text: "The big banner at the top of the home page. It shows the first live banner in this list, so schedule a sale banner and move it to the top.",
+    add: "New banner",
+    statuses: {
+      live: "Live",
+      scheduled: "Scheduled",
+      ended: "Ended",
+      off: "Off",
+    },
+    showing: "Showing now",
+    // {date}
+    from: "From {date}",
+    until: "Until {date}",
+    endedOn: "Ended {date}",
+    moveUp: "Move up",
+    moveDown: "Move down",
+    empty: "No banners yet. The home page starts with the collections.",
+
+    form: {
+      newTitle: "New banner",
+      back: "All banners",
+      save: "Save banner",
+      create: "Create banner",
+      saving: "Saving…",
+      saved: "Saved. The home page shows the changes now.",
+      unsaved: "You have unsaved changes.",
+      artwork: "Artwork",
+      artworkHint:
+        "The artwork carries its own text, so put the words in the image. JPG, PNG, WebP or AVIF, up to 5 MB each; stored as WebP.",
+      desktop: "Desktop image",
+      desktopHint: "1440 × 548 shape; upload 2880 × 1096 for sharp screens.",
+      mobile: "Phone image (optional)",
+      mobileHint:
+        "390 × 172 shape; upload 1170 × 516. Without it, phones get the desktop image.",
+      choose: "Choose image",
+      change: "Change image",
+      removeMobile: "Remove phone image",
+      confirmRemoveMobile:
+        "Remove the phone image? Phones then show the desktop image.",
+      details: "Details",
+      title: "Name",
+      titleHint: "For your list, and read out by screen readers.",
+      alt: "Image description",
+      altHint: "What the banner says and shows, for screen readers and Google.",
+      ctaHref: "Link (optional)",
+      ctaHrefHint:
+        "Where a tap goes, e.g. /shop?sale=true or /collections/oud. Leave empty for no link.",
+      schedule: "Schedule",
+      scheduleHint:
+        "Sri Lanka time. Leave empty to start now or never end. Scheduled changes reach the home page within a few minutes.",
+      isActive: "On",
+      isActiveHint: "Turn off to take the banner down whatever the dates.",
+      startsAt: "Starts",
+      endsAt: "Ends",
+      uploadFailed:
+        "The banner was saved, but the phone image didn't upload. Try it again here.",
+    },
+
+    delete: {
+      button: "Delete banner",
+      confirm: "Delete this banner and its images for good?",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      BANNER_NOT_FOUND: "This banner no longer exists.",
+      IMAGE_REQUIRED: "Add the desktop image.",
+      IMAGE_INVALID:
+        "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  settings: {
+    title: "Settings",
+    text: "Delivery charges and bank details. Changes reach the shop as soon as you save.",
+    // {date}, {name}
+    changed: "Last changed {date} by {name}",
+    // {date}
+    changedNoName: "Last changed {date}",
+    neverChanged: "Using the defaults from setup.",
+    saving: "Saving…",
+    saved: "Saved.",
+    unsaved: "You have unsaved changes.",
+
+    delivery: {
+      title: "Delivery",
+      text: "Checkout adds the district's fee, or nothing once the order reaches the free delivery amount.",
+      freeThreshold: "Free delivery from (Rs)",
+      freeThresholdHint:
+        "Orders at or above this subtotal deliver free. Use 0 to make every delivery free.",
+      zones: "Districts",
+      zonesHint:
+        "Customers can only pick districts that are on. The delivery time shows in the product page checker.",
+      district: "District",
+      fee: "Fee (Rs)",
+      estimatedDays: "Delivery time",
+      estimatedDaysPlaceholder: "e.g. 2–4 days",
+      isActive: "Deliver here",
+      // {on}, {total}
+      activeCount: "{on} of {total} districts on",
+      save: "Save delivery settings",
+    },
+
+    bank: {
+      title: "Bank transfer details",
+      text: "Shown to customers who choose bank transfer, after they place the order. Leave a field empty to use the value from setup (shown in grey).",
+      bankName: "Bank",
+      accountName: "Account name",
+      accountNumber: "Account number",
+      branch: "Branch",
+      save: "Save bank details",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      ZONE_NOT_FOUND:
+        "The district list changed. Reload the page and try again.",
+      NO_ACTIVE_ZONE: "Keep at least one district on, or nobody can check out.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
   reviews: {
     title: "Reviews",
     text: "Customers review delivered orders from Track Order. Nothing shows on the site until you approve it.",
@@ -238,6 +574,79 @@ export const adminConfig = {
     errors: {
       INVALID_INPUT: "That didn't work. Refresh the page and try again.",
       NOT_FOUND: "This review no longer exists.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+  staff: {
+    title: "Staff",
+    text: "Everyone who can sign in here. Staff handle orders and reviews; admins can also change products, banners, settings and accounts.",
+    add: "New account",
+    you: "You",
+    inactive: "Switched off",
+    locked: "Locked",
+    // {date}
+    lastLogin: "Last signed in {date}",
+    neverSignedIn: "Never signed in",
+    empty: "No accounts yet.",
+
+    form: {
+      newTitle: "New account",
+      back: "All staff",
+      details: "Account",
+      name: "Name",
+      email: "Email",
+      emailHint: "They sign in with this address.",
+      role: "Role",
+      roleHints: {
+        staff: "Orders and reviews only.",
+        admin: "Everything, including products, settings and staff accounts.",
+      },
+      isActive: "Can sign in",
+      isActiveHint:
+        "Turn off when someone leaves. They are signed out at once; their name stays on past changes.",
+      selfHint: "You can't remove your own admin role or switch yourself off.",
+      password: "Password",
+      confirm: "Repeat password",
+      passwordHint: "At least 12 characters.",
+      passwordText:
+        "Choose their first password and give it to them in person, not over chat.",
+      save: "Save account",
+      create: "Create account",
+      saving: "Saving…",
+      saved: "Saved.",
+      unsaved: "You have unsaved changes.",
+    },
+
+    password: {
+      title: "Password",
+      text: "Set a new password when someone forgets theirs. It ends the lockout and signs them out on every device.",
+      selfText:
+        "Change your password. You'll be signed out everywhere, this browser included, and sign in again with the new one.",
+      // {date}
+      changed: "Last changed {date}",
+      save: "Set new password",
+      saved: "Password changed. They can sign in with it now.",
+    },
+
+    signIn: {
+      title: "Sign-in",
+      created: "Account created",
+      lastLogin: "Last signed in",
+      never: "Never",
+      // {date}
+      lockedText:
+        "Locked after 5 wrong passwords until {date}. Unlock it if you know it's them.",
+      unlock: "Unlock now",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      NOT_FOUND: "This account no longer exists.",
+      EMAIL_TAKEN: "Another account already uses this email.",
+      SELF_CHANGE:
+        "You can't remove your own admin role or switch yourself off.",
+      LAST_ADMIN:
+        "The shop needs at least one active admin. Make someone else an admin first.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

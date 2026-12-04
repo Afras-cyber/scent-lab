@@ -7,12 +7,17 @@ declare module "next-auth" {
     role: AdminRole;
   }
   interface Session {
-    user: { id: string; role: AdminRole } & DefaultSession["user"];
+    user: {
+      id: string;
+      role: AdminRole;
+      authAt: number;
+    } & DefaultSession["user"];
   }
 }
 
 declare module "@auth/core/jwt" {
   interface JWT {
     role?: AdminRole;
+    authAt?: number;
   }
 }

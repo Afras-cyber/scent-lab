@@ -117,6 +117,7 @@ export function ProductCard({
           name={product.name}
           href={href}
           variantId={product.defaultVariantId}
+          variantIds={product.variantIds}
           multiVariant={product.variantCount > 1}
           className="relative z-10 w-full max-lg:h-10 max-lg:text-[13px]"
         />

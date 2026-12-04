@@ -82,6 +82,12 @@ describe("resolveImagePath", () => {
     );
     expect(resolveImagePath(null)).toBe("/images/products/product_image.png");
   });
+
+  it("reads banner artwork from the banners bucket", () => {
+    expect(resolveImagePath("abc/x.webp", "banners")).toBe(
+      "http://127.0.0.1:54321/storage/v1/object/public/banners/abc/x.webp",
+    );
+  });
 });
 
 describe("toProductCard", () => {

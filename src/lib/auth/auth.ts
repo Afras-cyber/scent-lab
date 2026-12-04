@@ -48,12 +48,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user?.id) {
         token.sub = user.id;
         token.role = user.role;
+        // Sign-in time (ms), kept as the token refreshes: `requireAdmin`
+        // refuses sessions older than the account's last password change.
+        token.authAt = Date.now();
       }
       return token;
     },
     session({ session, token }) {
       if (token.sub) session.user.id = token.sub;
       if (token.role) session.user.role = token.role;
+      session.user.authAt = token.authAt ?? 0;
       return session;
     },
   },

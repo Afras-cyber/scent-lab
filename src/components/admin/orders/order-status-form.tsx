@@ -17,7 +17,7 @@ import {
 import { nextStatuses, type OrderStatus } from "@/features/orders/status";
 import { cn } from "@/lib/utils";
 
-import { inputClass, labelClass } from "./form-styles";
+import { inputClass, labelClass } from "@/components/admin/form-styles";
 
 const copy = adminConfig.orders;
 

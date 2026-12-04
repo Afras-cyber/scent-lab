@@ -117,6 +117,7 @@ export function toProductCard(row: ProductRow): ProductCardData | null {
     price: cheapest.price,
     compareAt: cheapest.compareAt,
     variantCount: variants.length,
+    variantIds: variants.map((v) => v.id),
     onSale: variants.some((v) => v.compareAt !== null && v.compareAt > v.price),
     inStock,
     lowStock:

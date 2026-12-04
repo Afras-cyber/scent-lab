@@ -1,17 +1,16 @@
 import "server-only";
 
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+import { createHash } from "node:crypto";
 
-import { env } from "@/lib/env";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-import { createMemoryLimiter, type RateLimitResult } from "./rate-limit-core";
+import type { RateLimitResult } from "./rate-limit-core";
 
 export { getClientIp } from "./rate-limit-core";
 
-// Rate limits (spec §15). Upstash Redis when configured, otherwise an
-// in-memory fallback so local dev needs no account. Limits are generous:
-// Sri Lankan mobile carriers put many customers behind one IP (CGNAT).
+// Rate limits (spec §15), counted in Postgres (`rate_limits`, fixed window per
+// key) so every server instance shares them. Limits are generous: Sri Lankan
+// mobile carriers put many customers behind one IP (CGNAT).
 const POLICIES = {
   checkout: { limit: 10, windowSec: 10 * 60 },
   // Every Track Order request, including the 30-second status refresh.
@@ -28,73 +27,12 @@ const POLICIES = {
 
 export type RateLimitPolicy = keyof typeof POLICIES;
 
-type Limiter = {
-  limit: (key: string) => Promise<RateLimitResult>;
-  remaining: (key: string) => Promise<number>;
-  reset: (key: string) => Promise<void>;
-};
+// If the database is slow or down, let the request through: checkout matters more.
+const TIMEOUT_MS = 1000;
 
-const limiters = new Map<RateLimitPolicy, Limiter>();
-let warnedMemory = false;
-
-function buildLimiter(policy: RateLimitPolicy): Limiter {
-  const { limit, windowSec } = POLICIES[policy];
-
-  if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) {
-    const ratelimit = new Ratelimit({
-      redis: new Redis({
-        url: env.UPSTASH_REDIS_REST_URL,
-        token: env.UPSTASH_REDIS_REST_TOKEN,
-      }),
-      limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`),
-      prefix: `ayad:rl:${policy}`,
-      // If Redis is slow or down, let the request through: checkout matters more.
-      timeout: 1000,
-      analytics: false,
-    });
-    return {
-      limit: async (key) => {
-        try {
-          const { success, reset } = await ratelimit.limit(key);
-          return { ok: success, reset };
-        } catch {
-          console.error("Rate limit check failed", policy);
-          return { ok: true, reset: Date.now() };
-        }
-      },
-      remaining: async (key) => {
-        try {
-          return (await ratelimit.getRemaining(key)).remaining;
-        } catch {
-          console.error("Rate limit check failed", policy);
-          return limit;
-        }
-      },
-      reset: async (key) => {
-        await ratelimit.resetUsedTokens(key).catch(() => {});
-      },
-    };
-  }
-
-  if (process.env.NODE_ENV === "production" && !warnedMemory) {
-    warnedMemory = true;
-    console.warn("Rate limiting is in memory only: set the Upstash variables");
-  }
-  const memory = createMemoryLimiter(limit, windowSec * 1000);
-  return {
-    limit: async (key) => memory.limit(key),
-    remaining: async (key) => memory.remaining(key),
-    reset: async (key) => memory.reset(key),
-  };
-}
-
-function limiterFor(policy: RateLimitPolicy): Limiter {
-  let limiter = limiters.get(policy);
-  if (!limiter) {
-    limiter = buildLimiter(policy);
-    limiters.set(policy, limiter);
-  }
-  return limiter;
+/** Hashed so the table never holds raw IPs. */
+function keyFor(policy: RateLimitPolicy, identifier: string): string {
+  return createHash("sha256").update(`${policy}:${identifier}`).digest("hex");
 }
 
 /** Counts one attempt for `identifier` (e.g. an IP) under `policy`. Never log the identifier. */
@@ -102,7 +40,20 @@ export async function rateLimit(
   policy: RateLimitPolicy,
   identifier: string,
 ): Promise<RateLimitResult> {
-  return limiterFor(policy).limit(identifier);
+  const { limit, windowSec } = POLICIES[policy];
+  const { data, error } = await createSupabaseAdminClient()
+    .rpc("rate_limit_hit", {
+      p_key: keyFor(policy, identifier),
+      p_limit: limit,
+      p_window_sec: windowSec,
+    })
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
+    .single();
+  if (error || !data) {
+    console.error("Rate limit check failed", policy);
+    return { ok: true, reset: Date.now() };
+  }
+  return { ok: data.ok, reset: new Date(data.reset_at).getTime() };
 }
 
 /** How much of `policy` the identifier has used, without counting an attempt. */
@@ -110,8 +61,18 @@ export async function rateLimitUsage(
   policy: RateLimitPolicy,
   identifier: string,
 ): Promise<{ used: number; remaining: number }> {
-  const remaining = await limiterFor(policy).remaining(identifier);
-  return { used: POLICIES[policy].limit - remaining, remaining };
+  const { limit } = POLICIES[policy];
+  const { data, error } = await createSupabaseAdminClient()
+    .rpc("rate_limit_remaining", {
+      p_key: keyFor(policy, identifier),
+      p_limit: limit,
+    })
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+  if (error || data === null) {
+    console.error("Rate limit check failed", policy);
+    return { used: 0, remaining: limit };
+  }
+  return { used: limit - data, remaining: data };
 }
 
 /** Clears the identifier's count under `policy`. */
@@ -119,5 +80,8 @@ export async function resetRateLimit(
   policy: RateLimitPolicy,
   identifier: string,
 ): Promise<void> {
-  await limiterFor(policy).reset(identifier);
+  const { error } = await createSupabaseAdminClient()
+    .rpc("rate_limit_reset", { p_key: keyFor(policy, identifier) })
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+  if (error) console.error("Rate limit reset failed", policy);
 }

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "admin_users": {
                   Row: {
-                    "created_at": string,"email": string,"failed_login_count": number,"id": string,"is_active": boolean,"last_login_at": string | null,"locked_until": string | null,"name": string,"password_hash": string,"role": Database["public"]['Enums']["admin_role"],"updated_at": string
+                    "created_at": string,"email": string,"failed_login_count": number,"id": string,"is_active": boolean,"last_login_at": string | null,"locked_until": string | null,"name": string,"password_changed_at": string,"password_hash": string,"role": Database["public"]['Enums']["admin_role"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email": string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name": string,"password_hash": string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
+                    "created_at"?: string,"email": string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name": string,"password_changed_at"?: string,"password_hash": string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name"?: string,"password_hash"?: string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
+                    "created_at"?: string,"email"?: string,"failed_login_count"?: number,"id"?: string,"is_active"?: boolean,"last_login_at"?: string | null,"locked_until"?: string | null,"name"?: string,"password_changed_at"?: string,"password_hash"?: string,"role"?: Database["public"]['Enums']["admin_role"],"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -287,6 +287,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "count": number,"key": string,"window_end": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count": number,"key": string,"window_end": string
+                  }
+                  Update: {
+                    "count"?: number,"key"?: string,"window_end"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"reviews": {
                   Row: {
                     "approved_at": string | null,"body": string,"created_at": string,"customer_name": string,"id": string,"is_verified": boolean,"location": string | null,"moderated_at": string | null,"moderated_by": string | null,"order_id": string | null,"product_id": string,"rating": number,"status": Database["public"]['Enums']["review_status"],"title": string | null
@@ -348,11 +362,31 @@ isOneToOne: false
             "create_order":
 { Args: { "p_address_line": string,"p_city": string,"p_customer_name": string,"p_district": string,"p_email"?: string,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_phone_e164": string }; Returns: Json
                            },
+"delete_product":
+{ Args: { "p_product_id": string }; Returns: Json
+                           },
+"rate_limit_hit":
+{ Args: { "p_key": string,"p_limit": number,"p_window_sec": number }; Returns: {
+              "ok": boolean,"reset_at": string
+            }[]
+                           },
+"rate_limit_remaining":
+{ Args: { "p_key": string,"p_limit": number }; Returns: number
+                           },
+"rate_limit_reset":
+{ Args: { "p_key": string }; Returns: undefined
+                           },
 "record_admin_login":
 { Args: { "p_admin_id": string,"p_success": boolean }; Returns: undefined
                            },
 "record_payment":
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
+                           },
+"save_delivery_settings":
+{ Args: { "p_admin_id": string,"p_free_threshold_lkr": number,"p_zones": Json }; Returns: undefined
+                           },
+"save_product":
+{ Args: { "p_collection_ids": (string)[],"p_notes": Json,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: Json
                            },
 "submit_review":
 { Args: { "p_body": string,"p_customer_name": string,"p_location"?: string,"p_order_id": string,"p_product_id": string,"p_rating": number,"p_title"?: string }; Returns: Json
