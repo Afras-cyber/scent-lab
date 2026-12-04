@@ -1,15 +1,9 @@
-import {
-  getDeliverySettings,
-  getDeliveryZones,
-} from "@/features/catalog/queries";
+import { getDeliverySettings } from "@/features/catalog/queries";
 
 import { CartDrawer } from "./cart-drawer";
 
-/** Loads the (cached) delivery zones and delivery settings for the drawer. */
+/** Loads the (cached) free-delivery threshold for the drawer's progress bar. */
 export async function CartDrawerLoader() {
-  const [zones, delivery] = await Promise.all([
-    getDeliveryZones(),
-    getDeliverySettings(),
-  ]);
-  return <CartDrawer settings={{ zones, ...delivery }} />;
+  const { freeDeliveryThreshold } = await getDeliverySettings();
+  return <CartDrawer freeDeliveryThreshold={freeDeliveryThreshold} />;
 }

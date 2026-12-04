@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { commerceConfig } from "@/config";
+import { paymentMethodSchema } from "@/config/schema";
 
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "./status";
 
@@ -46,7 +46,8 @@ export const recordPaymentSchema = z.object({
     .number({ error: "Enter the amount received" })
     .int("Whole rupees only")
     .min(1, "Enter the amount received"),
-  method: z.enum(commerceConfig.paymentMethods),
+  // Every method, not just the ones checkout offers: staff also record cash.
+  method: paymentMethodSchema,
   reference: z.string().trim().max(100, "Use at most 100 characters"),
 });
 

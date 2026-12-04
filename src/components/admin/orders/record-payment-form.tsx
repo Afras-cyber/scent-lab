@@ -6,7 +6,8 @@ import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { adminConfig, commerceConfig, type PaymentMethod } from "@/config";
+import { adminConfig, type PaymentMethod } from "@/config";
+import { paymentMethodSchema } from "@/config/schema";
 import { recordPayment } from "@/features/orders/admin-actions";
 import {
   recordPaymentSchema,
@@ -86,7 +87,7 @@ export function RecordPaymentForm({
             {...register("method")}
             className={inputClass}
           >
-            {commerceConfig.paymentMethods.map((m) => (
+            {paymentMethodSchema.options.map((m) => (
               <option key={m} value={m}>
                 {copy.paymentMethods[m]}
               </option>

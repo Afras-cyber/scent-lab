@@ -18,6 +18,7 @@ export type {
   CheckoutConfig,
   CollectionsConfig,
   CommerceConfig,
+  DeliveryMethod,
   DocumentsConfig,
   FeaturesConfig,
   HomeConfig,

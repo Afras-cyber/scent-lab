@@ -19,10 +19,13 @@ const copy = checkoutConfig.drawer;
 export function CartLine({
   row,
   highlight = false,
+  compact = false,
 }: {
   row: CartRow;
   /** The last order attempt failed on this line. */
   highlight?: boolean;
+  /** Tighter layout for the checkout order summary. */
+  compact?: boolean;
 }) {
   const setQuantity = useCartStore((s) => s.setQuantity);
   const remove = useCartStore((s) => s.remove);
@@ -31,8 +34,13 @@ export function CartLine({
 
   if (loading) {
     return (
-      <li className="flex gap-4 py-4" aria-busy>
-        <span className="size-16 shrink-0 animate-pulse rounded-xl bg-muted" />
+      <li className={cn("flex gap-4", compact ? "py-3" : "py-4")} aria-busy>
+        <span
+          className={cn(
+            "shrink-0 animate-pulse rounded-xl bg-muted",
+            compact ? "size-14" : "size-16",
+          )}
+        />
         <span className="flex flex-1 flex-col gap-2 pt-1">
           <span className="h-3 w-24 animate-pulse rounded bg-muted" />
           <span className="h-4 w-36 animate-pulse rounded bg-muted" />
@@ -55,11 +63,17 @@ export function CartLine({
   return (
     <li
       className={cn(
-        "flex gap-4 py-4",
+        "flex",
+        compact ? "gap-3 py-3" : "gap-4 py-4",
         highlight && "-mx-3 rounded-2xl bg-destructive/5 px-3",
       )}
     >
-      <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+      <span
+        className={cn(
+          "relative shrink-0 overflow-hidden rounded-xl bg-muted",
+          compact ? "size-14" : "size-16",
+        )}
+      >
         {item && (
           <Image
             src={item.product.image.src}
@@ -77,7 +91,12 @@ export function CartLine({
             {item.product.notes.join(" · ")}
           </p>
         )}
-        <p className="font-serif text-[17px] leading-snug text-heading">
+        <p
+          className={cn(
+            "font-serif leading-snug text-heading",
+            compact ? "text-sm" : "text-[15px] sm:text-base",
+          )}
+        >
           {item ? (
             <Link
               href={productHref(item.product.slug)}
@@ -96,19 +115,22 @@ export function CartLine({
           <div
             role="group"
             aria-label={`Quantity of ${item.product.name}`}
-            className="mt-1 flex h-9 w-fit items-center gap-1 rounded-full border bg-card px-1"
+            className={cn(
+              "mt-1 flex w-fit items-center gap-1 rounded-full border bg-card px-1",
+              compact ? "h-7" : "h-8",
+            )}
           >
             <button
               type="button"
               onClick={() => setQuantity(row.variantId, quantity - 1)}
               disabled={quantity <= 1}
               aria-label="Decrease quantity"
-              className="inline-flex size-7 items-center justify-center rounded-full text-heading transition-colors hover:bg-muted disabled:opacity-40"
+              className="inline-flex size-6 items-center justify-center rounded-full text-heading transition-colors hover:bg-muted disabled:opacity-40"
             >
-              <Minus className="size-3.5" aria-hidden />
+              <Minus className="size-3" aria-hidden />
             </button>
             <output
-              className="w-6 text-center text-sm font-semibold text-heading"
+              className="w-6 text-center text-[13px] font-semibold text-heading"
               aria-live="polite"
             >
               {quantity}
@@ -118,9 +140,9 @@ export function CartLine({
               onClick={() => setQuantity(row.variantId, quantity + 1)}
               disabled={quantity >= max}
               aria-label="Increase quantity"
-              className="inline-flex size-7 items-center justify-center rounded-full text-heading transition-colors hover:bg-muted disabled:opacity-40"
+              className="inline-flex size-6 items-center justify-center rounded-full text-heading transition-colors hover:bg-muted disabled:opacity-40"
             >
-              <Plus className="size-3.5" aria-hidden />
+              <Plus className="size-3" aria-hidden />
             </button>
           </div>
         )}
@@ -134,7 +156,12 @@ export function CartLine({
 
       <div className="flex shrink-0 flex-col items-end gap-1">
         {item && (
-          <p className="font-bold text-heading">
+          <p
+            className={cn(
+              "font-bold text-heading",
+              compact ? "text-sm" : "text-sm sm:text-[15px]",
+            )}
+          >
             {formatLKR(item.price * quantity)}
           </p>
         )}

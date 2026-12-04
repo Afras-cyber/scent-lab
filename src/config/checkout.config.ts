@@ -1,7 +1,6 @@
 import type { CheckoutConfig } from "./schema";
 
-// Cart drawer, quick checkout and order success copy (labels from the Figma
-// "Cart drawer — quick checkout (no account)" export). Nothing is sent to the
+// Cart drawer, checkout page and order success copy. Nothing is sent to the
 // customer automatically, so no copy may promise an SMS or WhatsApp message.
 export const checkoutConfig = {
   drawer: {
@@ -15,6 +14,10 @@ export const checkoutConfig = {
     onlyLeft: "Only {count} left. Lower the quantity to continue.",
     loadError: "We couldn't load your cart.",
     retry: "Try again",
+    subtotal: "Subtotal",
+    deliveryAtCheckout: "Delivery and payment are chosen at checkout.",
+    checkout: { label: "Checkout", href: "/checkout" },
+    continue: "Continue shopping",
     empty: {
       title: "Your cart is empty",
       text: "Find a scent you love and it will wait for you here.",
@@ -28,40 +31,120 @@ export const checkoutConfig = {
     unlocked: "You unlocked FREE islandwide delivery!",
   },
 
+  page: {
+    title: "Checkout",
+    description: "Delivery details, delivery method and bank transfer.",
+    breadcrumb: { cart: "Cart", details: "Details" },
+    secure: "Secure checkout",
+    empty: {
+      title: "Your cart is empty",
+      text: "Add a scent to your cart, then come back here to check out.",
+      cta: { label: "Shop all perfumes", href: "/shop" },
+    },
+  },
+
   form: {
-    title: "Delivery details — no account needed",
+    contact: {
+      title: "Contact information",
+      text: "No account needed. We'll contact you about this order on WhatsApp.",
+    },
     name: { label: "Full name", placeholder: "Your full name" },
-    phone: { label: "Phone number", placeholder: "07X XXX XXXX" },
+    phone: { label: "Phone number", placeholder: "77 123 4567" },
+    whatsappSame: "My WhatsApp number is the same as my phone number",
+    whatsapp: { label: "WhatsApp number", placeholder: "77 123 4567" },
+    email: { label: "Email (optional)", placeholder: "you@example.com" },
+    address: { title: "Delivery address" },
     district: { label: "District", placeholder: "Select district" },
     city: { label: "City / town", placeholder: "e.g. Dehiwala" },
-    address: { label: "Delivery address", placeholder: "House no, street" },
+    street: { label: "Address", placeholder: "House no, street" },
     notes: {
       label: "Order notes (optional)",
       placeholder: "Landmark, best time to deliver…",
     },
-    payment: "Payment",
-  },
-
-  paymentOptions: {
-    cod: { label: "Cash on Delivery", text: "Pay when your order arrives" },
-    bank_transfer: {
-      label: "Bank Transfer",
-      text: "Share your slip on WhatsApp",
+    delivery: { title: "Delivery method" },
+    payment: { title: "Payment method" },
+    terms: {
+      text: "I have read and agree to the",
+      terms: { label: "Terms & Conditions", href: "/terms" },
+      and: "and",
+      privacy: { label: "Privacy Policy", href: "/privacy" },
+      required: "Please accept the terms to place your order",
     },
   },
 
+  deliveryOptions: {
+    courier: {
+      label: "Courier delivery",
+      // {days}
+      text: "Island-wide delivery in {days}",
+      textNoDistrict: "Island-wide delivery to your door",
+    },
+    flash: {
+      label: "Flash delivery",
+      badge: "Instant",
+      // {hours}, {pickupArea}
+      text: "Available {hours} · You book an Uber or PickMe to collect it from {pickupArea}",
+      fee: "You pay the rider",
+      // {district}
+      unavailable: "Not available in {district}",
+      pickDistrict: "Select your district to check",
+    },
+    pickup: {
+      label: "Store pickup",
+      badge: "Coming soon",
+      text: "Collect your order from our store",
+    },
+  },
+
+  // One entry per payment method (also used on the success page, Track Order
+  // and the invoice PDF).
+  paymentOptions: {
+    cod: { label: "Cash on Delivery", text: "Pay when your order arrives" },
+    bank_transfer: {
+      label: "Direct bank transfer",
+      text: "Transfer the total to our account, then upload the slip below.",
+    },
+  },
+
+  bank: {
+    bankName: "Bank",
+    accountName: "Account name",
+    accountNumber: "Account number",
+    branch: "Branch",
+    copy: "Copy",
+    copied: "Copied",
+    note: "We dispatch your order once the transfer is verified.",
+  },
+
+  slip: {
+    label: "Payment slip",
+    drop: "Upload your payment slip",
+    hint: "Photo or screenshot (JPG, PNG, WebP) or PDF, up to 5 MB",
+    change: "Change",
+    remove: "Remove",
+    preparing: "Preparing your slip…",
+    required: "Upload your payment slip",
+    invalid: "Use a JPG, PNG, WebP or PDF file",
+    tooLarge: "This file is over 5 MB. Try a screenshot or a smaller photo.",
+  },
+
   summary: {
+    title: "Order summary",
+    show: "Show order summary",
+    hide: "Hide order summary",
     subtotal: "Subtotal",
     delivery: "Delivery",
     deliveryPending: "Select district",
+    flash: "You arrange pickup",
     free: "FREE",
     total: "Total",
   },
 
-  // {method}
-  placeOrder: "Place Order — {method}",
+  // {total}
+  confirm: "Confirm order · {total}",
   placing: "Placing your order…",
   verifying: "Checking your browser…",
+  backToCart: "Back to cart",
   footnote:
     "Your Order ID appears on the next page. Track it anytime with your phone number — no login.",
 
@@ -73,6 +156,11 @@ export const checkoutConfig = {
       "We don't have enough stock for an item. Lower the quantity to continue.",
     UNKNOWN_DISTRICT:
       "We can't deliver to that district online yet. Please order on WhatsApp.",
+    DELIVERY_METHOD_UNAVAILABLE:
+      "That delivery method isn't available for your district right now. Please choose another.",
+    SLIP_REQUIRED: "Upload your payment slip to place the order.",
+    SLIP_INVALID:
+      "We couldn't read your payment slip. Upload a JPG, PNG, WebP or PDF up to 5 MB.",
     RATE_LIMITED:
       "Too many attempts. Please wait a few minutes and try again, or order on WhatsApp.",
     BOT_CHECK_FAILED:

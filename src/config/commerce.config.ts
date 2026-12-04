@@ -14,7 +14,16 @@ export const commerceConfig = {
   freeDeliveryThresholdLkr: 5000,
   lowStockThreshold: 5, // "Only 3 left" below this
   productsPerPage: 12,
-  paymentMethods: ["cod", "bank_transfer"],
+  // Offered at checkout. Cash on Delivery stays in the database for old
+  // orders and staff-recorded payments, but customers can't choose it.
+  paymentMethods: ["bank_transfer"],
+  // Shown at checkout in this order; pickup is listed as "Coming soon".
+  deliveryMethods: ["courier", "flash", "pickup"],
+  // Bank slip upload (the "payment-slips" bucket has the same limits).
+  slip: {
+    maxBytes: 5 * 1024 * 1024,
+    types: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
+  },
   bankTransfer: {
     bankName: "Commercial Bank",
     accountName: "M.A.A Mohammed",

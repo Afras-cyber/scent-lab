@@ -68,6 +68,7 @@ export const siteConfigSchema = z.object({
 });
 
 export const paymentMethodSchema = z.enum(["cod", "bank_transfer"]);
+export const deliveryMethodSchema = z.enum(["courier", "flash", "pickup"]);
 
 export const commerceConfigSchema = z.object({
   orderCodePrefix: z.string().regex(/^[A-Z]{2,5}$/),
@@ -80,6 +81,19 @@ export const commerceConfigSchema = z.object({
   lowStockThreshold: z.int().min(1),
   productsPerPage: z.int().min(4).max(48),
   paymentMethods: z.array(paymentMethodSchema).min(1).readonly(),
+  deliveryMethods: z.array(deliveryMethodSchema).min(1).readonly(),
+  slip: z.object({
+    maxBytes: z
+      .int()
+      .min(1)
+      .max(5 * 1024 * 1024),
+    types: z
+      .array(
+        z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
+      )
+      .min(1)
+      .readonly(),
+  }),
   bankTransfer: z.object({
     bankName: z.string(),
     accountName: z.string(),
@@ -523,6 +537,10 @@ export const checkoutConfigSchema = z.object({
     onlyLeft: z.string().includes("{count}"),
     loadError: z.string().min(1),
     retry: z.string().min(1),
+    subtotal: z.string().min(1),
+    deliveryAtCheckout: z.string().min(1),
+    checkout: link,
+    continue: z.string().min(1),
     empty: z.object({
       title: z.string().min(1),
       text: z.string().min(1),
@@ -533,34 +551,108 @@ export const checkoutConfigSchema = z.object({
     remaining: z.string().includes("{amount}"),
     unlocked: z.string().min(1),
   }),
-  form: z.object({
+  page: z.object({
     title: z.string().min(1),
+    description: z.string().min(1),
+    breadcrumb: z.object({
+      cart: z.string().min(1),
+      details: z.string().min(1),
+    }),
+    secure: z.string().min(1),
+    empty: z.object({
+      title: z.string().min(1),
+      text: z.string().min(1),
+      cta: link,
+    }),
+  }),
+  form: z.object({
+    contact: z.object({ title: z.string().min(1), text: z.string().min(1) }),
     name: fieldCopy,
     phone: fieldCopy,
+    whatsappSame: z.string().min(1),
+    whatsapp: fieldCopy,
+    email: fieldCopy,
+    address: z.object({ title: z.string().min(1) }),
     district: fieldCopy,
     city: fieldCopy,
-    address: fieldCopy,
+    street: fieldCopy,
     notes: fieldCopy,
-    payment: z.string().min(1),
+    delivery: z.object({ title: z.string().min(1) }),
+    payment: z.object({ title: z.string().min(1) }),
+    terms: z.object({
+      text: z.string().min(1),
+      terms: link,
+      and: z.string().min(1),
+      privacy: link,
+      required: z.string().min(1),
+    }),
+  }),
+  deliveryOptions: z.object({
+    courier: z.object({
+      label: z.string().min(1),
+      text: z.string().includes("{days}"),
+      textNoDistrict: z.string().min(1),
+    }),
+    flash: z.object({
+      label: z.string().min(1),
+      badge: z.string().min(1),
+      text: z.string().includes("{hours}").includes("{pickupArea}"),
+      fee: z.string().min(1),
+      unavailable: z.string().includes("{district}"),
+      pickDistrict: z.string().min(1),
+    }),
+    pickup: z.object({
+      label: z.string().min(1),
+      badge: z.string().min(1),
+      text: z.string().min(1),
+    }),
   }),
   // One entry per payment method.
   paymentOptions: z.record(paymentMethodSchema, paymentOptionCopy),
+  bank: z.object({
+    bankName: z.string().min(1),
+    accountName: z.string().min(1),
+    accountNumber: z.string().min(1),
+    branch: z.string().min(1),
+    copy: z.string().min(1),
+    copied: z.string().min(1),
+    note: z.string().min(1),
+  }),
+  slip: z.object({
+    label: z.string().min(1),
+    drop: z.string().min(1),
+    hint: z.string().min(1),
+    change: z.string().min(1),
+    remove: z.string().min(1),
+    preparing: z.string().min(1),
+    required: z.string().min(1),
+    invalid: z.string().min(1),
+    tooLarge: z.string().min(1),
+  }),
   summary: z.object({
+    title: z.string().min(1),
+    show: z.string().min(1),
+    hide: z.string().min(1),
     subtotal: z.string().min(1),
     delivery: z.string().min(1),
     deliveryPending: z.string().min(1),
+    flash: z.string().min(1),
     free: z.string().min(1),
     total: z.string().min(1),
   }),
-  placeOrder: z.string().includes("{method}"),
+  confirm: z.string().includes("{total}"),
   placing: z.string().min(1),
   verifying: z.string().min(1),
+  backToCart: z.string().min(1),
   footnote: z.string().min(1),
   errors: z.object({
     INVALID_INPUT: z.string().min(1),
     VARIANT_UNAVAILABLE: z.string().min(1),
     INSUFFICIENT_STOCK: z.string().min(1),
     UNKNOWN_DISTRICT: z.string().min(1),
+    DELIVERY_METHOD_UNAVAILABLE: z.string().min(1),
+    SLIP_REQUIRED: z.string().min(1),
+    SLIP_INVALID: z.string().min(1),
     RATE_LIMITED: z.string().min(1),
     BOT_CHECK_FAILED: z.string().min(1),
     SERVER_ERROR: z.string().min(1),
@@ -1247,6 +1339,7 @@ export type TrackConfig = z.infer<typeof trackConfigSchema>;
 export type DocumentsConfig = z.infer<typeof documentsConfigSchema>;
 export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+export type DeliveryMethod = z.infer<typeof deliveryMethodSchema>;
 
 // --- Placeholder detection -------------------------------------------------
 
