@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/admin/page-header";
 import { AdminPagination } from "@/components/admin/pagination";
 import { ReviewList, ReviewTabs } from "@/components/admin/reviews/review-list";
 import { adminConfig } from "@/config";
@@ -21,10 +22,7 @@ export default function AdminReviewsPage({
 }: PageProps<"/admin/reviews">) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold lg:text-4xl">{copy.title}</h1>
-        <p className="max-w-2xl text-muted-foreground">{copy.text}</p>
-      </div>
+      <PageHeader title={copy.title} text={copy.text} />
       <Suspense fallback={<ReviewsSkeleton />}>
         <Reviews searchParams={searchParams} />
       </Suspense>

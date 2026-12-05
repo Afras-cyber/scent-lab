@@ -41,7 +41,7 @@ export function PaymentSlipDialog({
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[20px] bg-card shadow-2xl outline-none data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in">
           <div className="flex items-start justify-between gap-4 border-b px-5 py-4">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <Dialog.Title className="font-serif text-lg font-semibold text-heading">
+              <Dialog.Title className="font-display text-lg font-semibold text-heading">
                 {copy.slipTitle} · {orderCode}
               </Dialog.Title>
               <Dialog.Description className="text-xs text-muted-foreground">

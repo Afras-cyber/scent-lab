@@ -896,6 +896,12 @@ export const adminConfigSchema = z.object({
       ordersToday: z.string().min(1),
       pendingReviews: z.string().min(1),
     }),
+    actions: z.object({
+      pendingOrders: z.string().min(1),
+      awaitingPayment: z.string().min(1),
+      ordersToday: z.string().min(1),
+      pendingReviews: z.string().min(1),
+    }),
   }),
   orders: z.object({
     title: z.string().min(1),

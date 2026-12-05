@@ -59,7 +59,7 @@ export function CollectionImage({
   return (
     <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-serif text-lg font-semibold text-heading">
+        <h2 className="font-display text-lg font-semibold text-heading">
           {copy.image.title}
         </h2>
         <p className="text-sm text-muted-foreground">{copy.image.hint}</p>

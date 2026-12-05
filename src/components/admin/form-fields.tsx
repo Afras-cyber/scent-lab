@@ -20,9 +20,7 @@ export function Section({
   return (
     <section className="flex flex-col gap-5 rounded-[20px] border bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-serif text-lg font-semibold text-heading">
-          {title}
-        </h2>
+        <h2 className="text-lg font-semibold text-heading">{title}</h2>
         {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       </div>
       {children}

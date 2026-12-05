@@ -23,9 +23,7 @@ export default function NewCollectionPage() {
           <ArrowLeft className="size-4" aria-hidden />
           {copy.form.back}
         </Link>
-        <h1 className="text-3xl font-semibold lg:text-4xl">
-          {copy.form.newTitle}
-        </h1>
+        <h1 className="admin-page-title">{copy.form.newTitle}</h1>
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Suspense

@@ -35,7 +35,7 @@ function Card({
   return (
     <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 lg:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-lg font-semibold text-heading">
+        <h2 className="font-display text-lg font-semibold text-heading">
           {title}
         </h2>
         {action}
@@ -95,9 +95,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-semibold lg:text-4xl">
-                {order.code}
-              </h1>
+              <h1 className="admin-page-title">{order.code}</h1>
               <OrderStatusBadge status={order.status} />
               <PaymentBadge status={order.paymentStatus} />
             </div>

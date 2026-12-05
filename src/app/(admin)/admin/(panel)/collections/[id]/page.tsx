@@ -60,9 +60,7 @@ async function EditCollection({
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-semibold lg:text-4xl">
-              {collection.values.name}
-            </h1>
+            <h1 className="admin-page-title">{collection.values.name}</h1>
             {!collection.values.isActive && (
               <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
                 {copy.hidden}
@@ -112,7 +110,7 @@ function CollectionProducts({
   return (
     <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-serif text-lg font-semibold text-heading">
+        <h2 className="font-display text-lg font-semibold text-heading">
           {copy.productList.title}
         </h2>
         <p className="text-sm text-muted-foreground">{copy.productList.hint}</p>

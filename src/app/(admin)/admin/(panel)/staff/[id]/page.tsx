@@ -62,7 +62,7 @@ async function EditStaff({
           {copy.form.back}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold lg:text-4xl">{member.name}</h1>
+          <h1 className="admin-page-title">{member.name}</h1>
           {isSelf && (
             <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold">
               {copy.you}

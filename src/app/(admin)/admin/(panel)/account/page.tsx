@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/admin/page-header";
 import { ChangePasswordForm } from "@/components/admin/account/change-password-form";
 import { Section } from "@/components/admin/form-fields";
 import { adminConfig } from "@/config";
@@ -15,10 +16,7 @@ export const metadata: Metadata = { title: copy.title };
 export default function AdminAccountPage() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold lg:text-4xl">{copy.title}</h1>
-        <p className="max-w-2xl text-muted-foreground">{copy.text}</p>
-      </div>
+      <PageHeader title={copy.title} text={copy.text} />
       <Suspense
         fallback={
           <div className="h-[520px] max-w-2xl animate-pulse rounded-[20px] bg-muted" />

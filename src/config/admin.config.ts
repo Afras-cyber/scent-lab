@@ -97,6 +97,12 @@ export const adminConfig = {
       ordersToday: "Orders today",
       pendingReviews: "Reviews to moderate",
     },
+    actions: {
+      pendingOrders: "Review now",
+      awaitingPayment: "Verify now",
+      ordersToday: "View all",
+      pendingReviews: "Moderate",
+    },
   },
 
   orders: {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/admin/page-header";
 import { AdminPagination } from "@/components/admin/pagination";
 import { AutoRefresh } from "@/components/admin/orders/auto-refresh";
 import { ordersHref } from "@/components/admin/orders/orders-href";
@@ -24,10 +25,7 @@ export default function AdminOrdersPage({
 }: PageProps<"/admin/orders">) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold lg:text-4xl">{copy.title}</h1>
-        <p className="text-muted-foreground">{copy.text}</p>
-      </div>
+      <PageHeader title={copy.title} text={copy.text} />
       <Suspense fallback={<OrdersSkeleton />}>
         <Orders searchParams={searchParams} />
       </Suspense>
