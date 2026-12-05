@@ -39,16 +39,18 @@ export async function Hero() {
   return (
     // Edge to edge on desktop; a rounded card inside the gutters on mobile.
     <section aria-label={banner.title}>
-      <div className="max-md:container-page max-md:pt-4">
+      <div className="">
         {banner.ctaHref ? (
           <Link
             href={banner.ctaHref}
-            className="block overflow-hidden max-md:rounded-2xl"
+            className="max-md:rounded-bottom-2xl block overflow-hidden"
           >
             {picture}
           </Link>
         ) : (
-          <div className="overflow-hidden max-md:rounded-2xl">{picture}</div>
+          <div className="max-md:rounded-bottom-2xl overflow-hidden">
+            {picture}
+          </div>
         )}
       </div>
     </section>
