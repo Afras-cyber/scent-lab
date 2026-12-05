@@ -4,9 +4,6 @@ import type { LegalConfig } from "./schema";
 // drafts written for the client to check; they aren't legal advice.
 // {business}, {site} and {whatsapp} are filled in from `site.config.ts`.
 export const legalConfig = {
-  // Delete this line once the client has approved both texts. Until then it
-  // blocks the production build (and `npm run check:config`).
-  review: "TODO: client review of the Terms and Privacy texts",
   // Shown as "Last updated"; change it whenever the text changes.
   updated: "2026-12-04",
   eyebrow: "Legal",
