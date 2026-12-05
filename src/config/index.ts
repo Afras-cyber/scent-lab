@@ -3,6 +3,7 @@ export { checkoutConfig } from "./checkout.config";
 export { collectionsConfig } from "./collections.config";
 export { commerceConfig } from "./commerce.config";
 export { documentsConfig } from "./documents.config";
+export { errorsConfig } from "./errors.config";
 export { featuresConfig } from "./features.config";
 export { homeConfig } from "./home.config";
 export { legalConfig } from "./legal.config";
@@ -22,6 +23,7 @@ export type {
   CommerceConfig,
   DeliveryMethod,
   DocumentsConfig,
+  ErrorsConfig,
   FeaturesConfig,
   HomeConfig,
   LegalConfig,

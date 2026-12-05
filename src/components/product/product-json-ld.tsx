@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/common/json-ld";
 import { siteConfig } from "@/config";
 import type { ProductDetail } from "@/features/catalog/types";
 
@@ -36,13 +37,5 @@ export function ProductJsonLd({ product }: { product: ProductDetail }) {
         : undefined,
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      // Escape "<" so product text can't close the script tag.
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
-      }}
-    />
-  );
+  return <JsonLd data={data} />;
 }

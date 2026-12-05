@@ -18,14 +18,11 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     locale: siteConfig.locale.replace("-", "_"),
     url: "/",
-    images: [
-      {
-        url: seoConfig.ogImage.path,
-        width: seoConfig.ogImage.width,
-        height: seoConfig.ogImage.height,
-        alt: seoConfig.ogImage.alt,
-      },
-    ],
+    // The image comes from app/opengraph-image.tsx.
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: seoConfig.twitterHandle || undefined,
   },
 };
 

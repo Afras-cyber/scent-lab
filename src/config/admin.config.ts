@@ -906,6 +906,20 @@ export const adminConfig = {
     },
   },
 
+  // Panel pages that don't exist or failed to load.
+  notFound: {
+    title: "Not found",
+    heading: "This page doesn't exist",
+    text: "It may have been deleted, or the link is wrong.",
+    back: "Back to dashboard",
+  },
+  error: {
+    heading: "This page didn't load",
+    text: "Something went wrong on our side. Try again; if it keeps failing, note the time and tell the developer.",
+    retry: "Try again",
+    back: "Back to dashboard",
+  },
+
   account: {
     title: "My account",
     text: "Your sign-in details. Ask an admin to change your name, email or role.",
