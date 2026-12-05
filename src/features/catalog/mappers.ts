@@ -1,4 +1,12 @@
 import { commerceConfig } from "@/config";
+import {
+  bestOfferPrice,
+  offerApply,
+  offerCovers,
+  toAppliedOffer,
+  wasPrice,
+} from "@/features/offers/pricing";
+import type { LiveOffer } from "@/features/offers/types";
 import { resolveImagePath } from "@/lib/images";
 
 import type {
@@ -78,20 +86,36 @@ function toImages(row: ProductRow): CatalogImage[] {
       ];
 }
 
-/**
- * Maps a product row to card data. Returns null for products with no active
- * variant: they cannot be bought, so the storefront hides them.
- */
-export function toProductCard(row: ProductRow): ProductCardData | null {
-  const variants: ProductVariant[] = [...row.product_variants]
-    .sort(bySortOrder)
-    .map((v) => ({
+/** Active variants in display order, priced with the best live offer. */
+function toVariants(
+  row: ProductRow,
+  offers: readonly LiveOffer[],
+): ProductVariant[] {
+  return [...row.product_variants].sort(bySortOrder).map((v) => {
+    const best = bestOfferPrice(v.price_lkr, row.id, offers);
+    return {
       id: v.id,
       label: v.label,
-      price: v.price_lkr,
-      compareAt: v.compare_at_lkr,
+      price: best.price,
+      compareAt: best.offer
+        ? wasPrice(v.price_lkr, v.compare_at_lkr, best.price)
+        : v.compare_at_lkr,
       stock: v.stock,
-    }));
+      offer: best.offer ? toAppliedOffer(best.offer) : null,
+    };
+  });
+}
+
+/**
+ * Maps a product row to card data, priced with the live offers. Returns null
+ * for products with no active variant: they cannot be bought, so the
+ * storefront hides them.
+ */
+export function toProductCard(
+  row: ProductRow,
+  offers: readonly LiveOffer[] = [],
+): ProductCardData | null {
+  const variants = toVariants(row, offers);
   if (variants.length === 0) return null;
 
   const buyable = variants.filter((v) => v.stock > 0);
@@ -119,6 +143,14 @@ export function toProductCard(row: ProductRow): ProductCardData | null {
     variantCount: variants.length,
     variantIds: variants.map((v) => v.id),
     onSale: variants.some((v) => v.compareAt !== null && v.compareAt > v.price),
+    offer: cheapest.offer ?? variants.find((v) => v.offer)?.offer ?? null,
+    offerSlugs: offers
+      .filter(
+        (o) =>
+          offerCovers(o, row.id) &&
+          row.product_variants.some((v) => offerApply(o, v.price_lkr) !== null),
+      )
+      .map((o) => o.slug),
     inStock,
     lowStock:
       inStock &&
@@ -135,19 +167,16 @@ export function toProductCard(row: ProductRow): ProductCardData | null {
   };
 }
 
-export function toProductDetail(row: ProductRow): ProductDetail | null {
-  const card = toProductCard(row);
+export function toProductDetail(
+  row: ProductRow,
+  offers: readonly LiveOffer[] = [],
+): ProductDetail | null {
+  const card = toProductCard(row, offers);
   if (!card) return null;
   return {
     ...card,
     description: row.description ?? null,
-    variants: [...row.product_variants].sort(bySortOrder).map((v) => ({
-      id: v.id,
-      label: v.label,
-      price: v.price_lkr,
-      compareAt: v.compare_at_lkr,
-      stock: v.stock,
-    })),
+    variants: toVariants(row, offers),
     images: toImages(row),
     collections: row.product_collections.flatMap((c) =>
       c.collections ? [c.collections] : [],

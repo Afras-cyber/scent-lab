@@ -1,3 +1,5 @@
+import type { AppliedOffer } from "@/features/offers/types";
+
 export type Gender = "men" | "women" | "unisex";
 
 export type CatalogImage = {
@@ -20,9 +22,12 @@ export type CatalogCollection = {
 export type ProductVariant = {
   id: string;
   label: string;
+  /** What it costs now: the best live offer applied. */
   price: number;
+  /** Struck-through "was" price: the list price under an offer, else compare-at. */
   compareAt: number | null;
   stock: number;
+  offer: AppliedOffer | null;
 };
 
 /** Everything a product card, filter or search needs. Prices in whole rupees. */
@@ -46,6 +51,10 @@ export type ProductCardData = {
   /** Every active variant, so a card can tell when any size is in the cart. */
   variantIds: string[];
   onSale: boolean;
+  /** The offer behind the card's price, else any offer on another size. */
+  offer: AppliedOffer | null;
+  /** Every live offer that lowers a price of this product (`?offer=`). */
+  offerSlugs: string[];
   inStock: boolean;
   /** In stock, but every variant is under `commerceConfig.lowStockThreshold`. */
   lowStock: boolean;

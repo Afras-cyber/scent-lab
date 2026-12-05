@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 
 import { commerceConfig } from "@/config";
+import { getLiveOffers, OFFERS_TAG } from "@/features/offers/queries";
 import { resolveImagePath } from "@/lib/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -32,6 +33,7 @@ export const CATALOG_TAGS = {
   reviews: "reviews",
   deliveryZones: "delivery-zones",
   settings: "settings",
+  offers: OFFERS_TAG,
 } as const;
 
 const PRODUCT_COLUMNS = `
@@ -58,8 +60,12 @@ const DETAIL_COLUMNS = `
 const REVIEW_COLUMNS =
   "id, customer_name, location, rating, title, body, is_verified, created_at";
 
-/** Every active, buyable product as card data. */
-export async function getCatalog(): Promise<ProductCardData[]> {
+// Products are cached for hours, offers only until the next start or end.
+// Offers are applied here, outside the products cache: an outer "use cache"
+// keeps its own lifetime, so applying them inside would keep ended offers
+// for hours.
+
+async function getProductRows(): Promise<ProductRow[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAGS.products);
@@ -70,7 +76,16 @@ export async function getCatalog(): Promise<ProductCardData[]> {
     .order("created_at", { ascending: false })
     .overrideTypes<ProductRow[], { merge: false }>();
   if (error) throw new Error(`getCatalog: ${error.message}`);
-  return data.flatMap((row) => toProductCard(row) ?? []);
+  return data;
+}
+
+/** Every active, buyable product as card data, priced with live offers. */
+export async function getCatalog(): Promise<ProductCardData[]> {
+  const [rows, { offers }] = await Promise.all([
+    getProductRows(),
+    getLiveOffers(),
+  ]);
+  return rows.flatMap((row) => toProductCard(row, offers) ?? []);
 }
 
 export async function listProducts(filters: ShopFilters) {
@@ -82,9 +97,7 @@ export async function getFeaturedProducts(limit = 8) {
   return products.slice(0, limit);
 }
 
-export async function getProductBySlug(
-  slug: string,
-): Promise<ProductDetail | null> {
+async function getProductRow(slug: string): Promise<ProductRow | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAGS.products, `product:${slug}`);
@@ -96,7 +109,17 @@ export async function getProductBySlug(
     .maybeSingle()
     .overrideTypes<ProductRow | null, { merge: false }>();
   if (error) throw new Error(`getProductBySlug: ${error.message}`);
-  return data ? toProductDetail(data) : null;
+  return data;
+}
+
+export async function getProductBySlug(
+  slug: string,
+): Promise<ProductDetail | null> {
+  const [row, { offers }] = await Promise.all([
+    getProductRow(slug),
+    getLiveOffers(),
+  ]);
+  return row ? toProductDetail(row, offers) : null;
 }
 
 /** Products sharing a collection or note with `product`, best matches first. */

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { wasPrice } from "@/features/offers/pricing";
 import { resolveImagePath } from "@/lib/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -24,31 +25,44 @@ const bySortOrder = (a: { sort_order: number }, b: { sort_order: number }) =>
 
 /**
  * Cart lines with live price and stock. Not cached: the drawer must show
- * current stock. RLS hides inactive variants and products, so those simply
- * drop out and the drawer marks them unavailable.
+ * current stock, and prices come from `offer_prices`, the function
+ * `create_order` charges with, so the cart and the order agree to the second.
+ * RLS hides inactive variants and products, so those simply drop out and the
+ * drawer marks them unavailable.
  */
 export async function getCartItems(variantIds: string[]): Promise<CartItem[]> {
-  const { data, error } = await createSupabaseServerClient()
-    .from("product_variants")
-    .select(
-      `id, label, price_lkr, compare_at_lkr, stock,
-       products!inner (slug, name,
-         product_images (path, alt, sort_order),
-         product_notes (sort_order, notes (name)))`,
-    )
-    .in("id", variantIds)
-    .overrideTypes<VariantRow[], { merge: false }>();
-  if (error) throw new Error(`getCartItems: ${error.message}`);
+  const db = createSupabaseServerClient();
+  const [variants, prices] = await Promise.all([
+    db
+      .from("product_variants")
+      .select(
+        `id, label, price_lkr, compare_at_lkr, stock,
+         products!inner (slug, name,
+           product_images (path, alt, sort_order),
+           product_notes (sort_order, notes (name)))`,
+      )
+      .in("id", variantIds)
+      .overrideTypes<VariantRow[], { merge: false }>(),
+    db.rpc("offer_prices", { p_variant_ids: variantIds }),
+  ]);
+  if (variants.error)
+    throw new Error(`getCartItems: ${variants.error.message}`);
+  if (prices.error) throw new Error(`getCartItems: ${prices.error.message}`);
+  const priceOf = new Map(prices.data.map((p) => [p.variant_id, p]));
 
-  return data.flatMap((row) => {
+  return variants.data.flatMap((row) => {
     const product = row.products;
-    if (!product) return [];
+    const live = priceOf.get(row.id);
+    if (!product || !live) return [];
     const image = [...product.product_images].sort(bySortOrder)[0];
     return {
       variantId: row.id,
       label: row.label,
-      price: row.price_lkr,
-      compareAt: row.compare_at_lkr,
+      price: live.price_lkr,
+      compareAt: live.offer_id
+        ? wasPrice(live.list_price_lkr, row.compare_at_lkr, live.price_lkr)
+        : row.compare_at_lkr,
+      offerTitle: live.offer_title,
       stock: row.stock,
       product: {
         slug: product.slug,

@@ -36,6 +36,8 @@ const SCALAR_FIELDS = {
   minPrice: rupees,
   maxPrice: rupees,
   sale: flag,
+  // Products a live offer lowers (the offer bar links here).
+  offer: slug,
   inStock: flag,
   sort: z.enum(SHOP_SORTS),
   page: z.coerce.number().int().min(1).max(1000),
@@ -115,6 +117,7 @@ export function countActiveFilters(filters: ShopFilters): number {
     count += 1;
   }
   if (filters.sale) count += 1;
+  if (filters.offer) count += 1;
   if (filters.inStock) count += 1;
   if (filters.occasion) count += 1;
   if (filters.q) count += 1;
