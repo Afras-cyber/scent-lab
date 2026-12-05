@@ -12,13 +12,12 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { adminConfig } from "@/config";
 import { cn } from "@/lib/utils";
 import { fillMessage } from "@/lib/whatsapp/link";
 
-const icons = {
+export const navIcons = {
   dashboard: LayoutDashboard,
   orders: ShoppingBag,
   reviews: Star,
@@ -30,87 +29,123 @@ const icons = {
   staff: Users,
 } as const;
 
-type NavItem = (typeof adminConfig.nav)[number];
+type ConfigGroup = (typeof adminConfig.navGroups)[number];
+export type NavItem = ConfigGroup["items"][number];
+/** A menu group after filtering by role. */
+export type NavGroup = { label: string; items: NavItem[] };
+/** Pending orders and reviews, shown as badges. */
+export type NavCounts = { orders: number; reviews: number };
+
+export function isActivePath(pathname: string, href: string) {
+  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+}
+
+/** The badge count for a menu item, with its screen reader text. */
+export function navBadge(item: NavItem, counts: NavCounts) {
+  if (item.icon === "orders" && counts.orders > 0) {
+    return {
+      count: counts.orders,
+      label: fillMessage(adminConfig.newOrders, { count: counts.orders }),
+    };
+  }
+  if (item.icon === "reviews" && counts.reviews > 0) {
+    return {
+      count: counts.reviews,
+      label: fillMessage(adminConfig.newReviews, { count: counts.reviews }),
+    };
+  }
+  return null;
+}
+
+export function CountBubble({
+  count,
+  label,
+  className,
+}: {
+  count: number;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-bold text-white tabular-nums dark:text-brand-deep",
+        className,
+      )}
+    >
+      <span aria-hidden>{count > 99 ? "99+" : count}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
 
 /**
- * Sidebar links on desktop, a scrolling row on mobile. Orders shows the
- * number of new orders.
+ * The grouped menu, on the dark sidebar and in the phone drawer. Collapsed,
+ * it shows icons only, with the labels as tooltips.
  */
-export function AdminNav({
-  items,
-  newOrders = 0,
+export function NavGroups({
+  groups,
+  counts,
+  pathname,
+  collapsed = false,
+  onNavigate,
 }: {
-  items: readonly NavItem[];
-  newOrders?: number;
+  groups: NavGroup[];
+  counts: NavCounts;
+  pathname: string;
+  collapsed?: boolean;
+  onNavigate?: () => void;
 }) {
-  const pathname = usePathname();
-
   return (
-    <nav aria-label="Admin">
-      <ul className="flex gap-1 overflow-x-auto max-lg:-mx-4 max-lg:px-4 max-lg:pb-3 lg:flex-col">
-        {items.map((item) => {
-          const Icon = icons[item.icon];
-          const active =
-            item.href === "/admin"
-              ? pathname === "/admin"
-              : pathname.startsWith(item.href);
-          const soon = "soon" in item && item.soon;
-          const badge = item.icon === "orders" ? newOrders : 0;
-          const body = (
-            <>
-              <Icon className="size-4 shrink-0" aria-hidden />
-              {item.label}
-              {badge > 0 && (
-                <span
-                  className={cn(
-                    "ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums",
-                    active
-                      ? "bg-brand-deep text-gold"
-                      : "bg-gold text-brand-deep",
-                  )}
-                >
-                  <span aria-hidden>{badge > 99 ? "99+" : badge}</span>
-                  <span className="sr-only">
-                    {fillMessage(adminConfig.newOrders, { count: badge })}
-                  </span>
-                </span>
-              )}
-              {soon && (
-                <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-wide uppercase max-lg:hidden">
-                  {adminConfig.soon}
-                </span>
-              )}
-            </>
-          );
-          const base =
-            "flex items-center gap-2.5 rounded-full px-4 py-2 text-sm whitespace-nowrap";
-          return (
-            <li key={item.href} className="shrink-0">
-              {soon ? (
-                <span
-                  aria-disabled
-                  className={cn(base, "text-brand-foreground/40")}
-                >
-                  {body}
-                </span>
-              ) : (
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    base,
-                    active
-                      ? "bg-gold font-semibold text-brand-deep"
-                      : "text-brand-foreground/80 hover:bg-white/10 hover:text-brand-foreground",
-                  )}
-                >
-                  {body}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-label={adminConfig.title} className="flex flex-col gap-4">
+      {groups.map((group) => (
+        <div key={group.label} className="flex flex-col gap-1">
+          {collapsed ? (
+            <span aria-hidden className="mx-auto mb-1 h-px w-8 bg-white/15" />
+          ) : (
+            <span className="px-4 pb-0.5 text-[11px] font-semibold tracking-[0.18em] text-brand-foreground/50 uppercase">
+              {group.label}
+            </span>
+          )}
+          <ul className="flex flex-col gap-1">
+            {group.items.map((item) => {
+              const Icon = navIcons[item.icon];
+              const active = isActivePath(pathname, item.href);
+              const badge = navBadge(item, counts);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={cn(
+                      "relative flex h-11 items-center gap-3 rounded-2xl text-sm transition-colors",
+                      collapsed ? "justify-center" : "px-4",
+                      active
+                        ? "bg-gold font-semibold text-brand-deep"
+                        : "text-brand-foreground/85 hover:bg-white/10 hover:text-brand-foreground",
+                    )}
+                  >
+                    <Icon className="size-5 shrink-0" aria-hidden />
+                    <span className={cn(collapsed && "sr-only")}>
+                      {item.label}
+                    </span>
+                    {badge && (
+                      <CountBubble
+                        {...badge}
+                        className={
+                          collapsed ? "absolute top-1 right-1.5" : "ml-auto"
+                        }
+                      />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }

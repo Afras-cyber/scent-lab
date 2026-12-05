@@ -23,6 +23,8 @@ const POLICIES = {
   review: { limit: 10, windowSec: 60 * 60 },
   // Admin sign-in attempts. Each account also locks after 5 failures.
   adminLogin: { limit: 10, windowSec: 15 * 60 },
+  // Changing your own password, per account (each try checks the current one).
+  passwordChange: { limit: 5, windowSec: 15 * 60 },
 } as const satisfies Record<string, { limit: number; windowSec: number }>;
 
 export type RateLimitPolicy = keyof typeof POLICIES;

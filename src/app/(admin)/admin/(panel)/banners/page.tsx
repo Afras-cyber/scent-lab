@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/admin/page-header";
 import { BannersList } from "@/components/admin/banners/banners-list";
 import { Button } from "@/components/ui/button";
 import { adminConfig } from "@/config";
@@ -16,18 +17,18 @@ export const metadata: Metadata = { title: copy.title };
 export default function AdminBannersPage() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-semibold lg:text-4xl">{copy.title}</h1>
-          <p className="max-w-2xl text-muted-foreground">{copy.text}</p>
-        </div>
-        <Button asChild variant="gold">
-          <Link href="/admin/banners/new">
-            <Plus aria-hidden />
-            {copy.add}
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title={copy.title}
+        text={copy.text}
+        actions={
+          <Button asChild variant="gold">
+            <Link href="/admin/banners/new">
+              <Plus aria-hidden />
+              {copy.add}
+            </Link>
+          </Button>
+        }
+      />
       <Suspense
         fallback={
           <div className="h-96 animate-pulse rounded-[20px] bg-muted" />

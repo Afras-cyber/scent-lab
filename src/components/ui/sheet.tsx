@@ -28,14 +28,21 @@ function SheetContent({
   children,
   side = "right",
   showClose = true,
+  overlayClassName,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: keyof typeof sideClasses;
   showClose?: boolean;
+  overlayClassName?: string;
 }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-brand-darkest/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+      <SheetPrimitive.Overlay
+        className={cn(
+          "fixed inset-0 z-50 bg-brand-darkest/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in",
+          overlayClassName,
+        )}
+      />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(

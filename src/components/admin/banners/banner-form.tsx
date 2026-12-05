@@ -14,6 +14,7 @@ import {
 } from "react";
 import { useForm } from "react-hook-form";
 
+import { SaveBar } from "@/components/admin/save-bar";
 import { Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass, labelClass } from "@/components/admin/form-styles";
 import { Button } from "@/components/ui/button";
@@ -361,7 +362,7 @@ export function BannerForm({
         </div>
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t bg-background/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <SaveBar>
         {error && (
           <p
             role="alert"
@@ -384,7 +385,7 @@ export function BannerForm({
             {isSubmitting ? form.saving : bannerId ? form.save : form.create}
           </Button>
         </div>
-      </div>
+      </SaveBar>
     </form>
   );
 }

@@ -82,7 +82,7 @@ export function ReviewList({
                 <Link
                   href={`/product/${r.product.slug}`}
                   target="_blank"
-                  className="font-serif text-lg font-semibold text-heading hover:underline"
+                  className="font-display text-lg font-semibold text-heading hover:underline"
                 >
                   {r.product.name}
                 </Link>

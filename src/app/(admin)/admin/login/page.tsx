@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
             <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-secondary-foreground uppercase">
               {copy.eyebrow}
             </span>
-            <h1 className="text-3xl font-semibold">{copy.title}</h1>
+            <h1 className="admin-page-title">{copy.title}</h1>
           </div>
           {/* Reads ?next= from the URL, so it renders in the browser. */}
           <Suspense>

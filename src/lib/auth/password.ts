@@ -19,6 +19,21 @@ export async function verifyPassword(
   }
 }
 
+/**
+ * `admin_users` columns for a new password. The time comes from the server,
+ * so it shares a clock with the session sign-in time: `requireAdmin` refuses
+ * older sessions, which signs the account out everywhere. It also ends a
+ * lockout.
+ */
+export async function newPasswordColumns(password: string) {
+  return {
+    password_hash: await hashPassword(password),
+    password_changed_at: new Date().toISOString(),
+    failed_login_count: 0,
+    locked_until: null,
+  };
+}
+
 let dummyHash: Promise<string> | undefined;
 
 /** Spends the same time as a real check, so unknown emails can't be told apart by timing. */

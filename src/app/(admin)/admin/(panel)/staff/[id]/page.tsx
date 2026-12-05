@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,7 +62,7 @@ async function EditStaff({
           {copy.form.back}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold lg:text-4xl">{member.name}</h1>
+          <h1 className="admin-page-title">{member.name}</h1>
           {isSelf && (
             <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold">
               {copy.you}
@@ -84,13 +84,24 @@ async function EditStaff({
         />
         <div className="flex flex-col gap-6">
           <SignInDetails member={member} />
-          <PasswordForm
-            staffId={member.id}
-            isSelf={isSelf}
-            changed={fillMessage(copy.password.changed, {
-              date: formatDateTime(member.passwordChangedAt),
-            })}
-          />
+          {isSelf ? (
+            <Section title={copy.password.title} hint={copy.password.selfText}>
+              <Link
+                href="/admin/account"
+                className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-heading hover:underline"
+              >
+                {copy.password.selfLink}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </Section>
+          ) : (
+            <PasswordForm
+              staffId={member.id}
+              changed={fillMessage(copy.password.changed, {
+                date: formatDateTime(member.passwordChangedAt),
+              })}
+            />
+          )}
         </div>
       </div>
     </div>

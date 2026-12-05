@@ -56,9 +56,7 @@ async function EditBanner({
           <ArrowLeft className="size-4" aria-hidden />
           {copy.form.back}
         </Link>
-        <h1 className="text-3xl font-semibold lg:text-4xl">
-          {banner.values.title}
-        </h1>
+        <h1 className="admin-page-title">{banner.values.title}</h1>
       </div>
       <BannerForm
         bannerId={banner.id}

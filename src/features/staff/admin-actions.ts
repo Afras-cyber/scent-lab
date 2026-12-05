@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { requireAdmin } from "@/lib/auth/guards";
-import { hashPassword } from "@/lib/auth/password";
+import { newPasswordColumns } from "@/lib/auth/password";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import {
@@ -33,20 +33,6 @@ function dbError(
   return fail("SERVER_ERROR");
 }
 
-/**
- * A new password, set by the server so it shares a clock with the session
- * sign-in time. It also clears a lockout and signs out the account's
- * sessions (`requireAdmin` compares the two).
- */
-async function passwordColumns(password: string) {
-  return {
-    password_hash: await hashPassword(password),
-    password_changed_at: new Date().toISOString(),
-    failed_login_count: 0,
-    locked_until: null,
-  };
-}
-
 /** Creates an account. The admin passes the first password on in person. */
 export async function createStaff(
   input: NewStaffValues,
@@ -63,7 +49,7 @@ export async function createStaff(
       email: v.email,
       role: v.role,
       is_active: v.isActive,
-      ...(await passwordColumns(v.password)),
+      ...(await newPasswordColumns(v.password)),
     })
     .select("id")
     .single();
@@ -117,7 +103,7 @@ export async function setStaffPassword(
 
   const { data, error } = await createSupabaseAdminClient()
     .from("admin_users")
-    .update(await passwordColumns(parsed.data.password))
+    .update(await newPasswordColumns(parsed.data.password))
     .eq("id", id)
     .select("id")
     .maybeSingle();

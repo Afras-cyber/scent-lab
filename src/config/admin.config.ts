@@ -1,7 +1,6 @@
 import type { AdminConfig } from "./schema";
 
-// Copy and navigation for the staff area (/admin). Items marked `soon` are
-// shown disabled until their page ships.
+// Copy and navigation for the staff area (/admin).
 export const adminConfig = {
   title: "Admin",
 
@@ -21,60 +20,104 @@ export const adminConfig = {
     },
   },
 
-  nav: [
-    { label: "Dashboard", href: "/admin", icon: "dashboard" },
+  // Sidebar and drawer menu, in groups. Items with an `area` show only to
+  // roles that can open it (`canAccess`); empty groups are hidden.
+  navGroups: [
     {
-      label: "Orders",
-      href: "/admin/orders",
-      icon: "orders",
-      area: "orders",
+      label: "Operations",
+      items: [
+        { label: "Dashboard", href: "/admin", icon: "dashboard" },
+        {
+          label: "Orders",
+          href: "/admin/orders",
+          icon: "orders",
+          area: "orders",
+        },
+      ],
     },
     {
-      label: "Reviews",
-      href: "/admin/reviews",
-      icon: "reviews",
-      area: "reviews",
+      label: "Catalog",
+      items: [
+        {
+          label: "Products",
+          href: "/admin/products",
+          icon: "products",
+          area: "catalog",
+        },
+        {
+          label: "Collections",
+          href: "/admin/collections",
+          icon: "collections",
+          area: "catalog",
+        },
+        {
+          label: "Banners",
+          href: "/admin/banners",
+          icon: "banners",
+          area: "catalog",
+        },
+      ],
     },
     {
-      label: "Products",
-      href: "/admin/products",
-      icon: "products",
-      area: "catalog",
+      label: "Customers",
+      items: [
+        {
+          label: "Reviews",
+          href: "/admin/reviews",
+          icon: "reviews",
+          area: "reviews",
+        },
+      ],
     },
     {
-      label: "Collections",
-      href: "/admin/collections",
-      icon: "collections",
-      area: "catalog",
-    },
-    {
-      label: "Banners",
-      href: "/admin/banners",
-      icon: "banners",
-      area: "catalog",
-    },
-    {
-      label: "Delivery",
-      href: "/admin/delivery",
-      icon: "delivery",
-      area: "settings",
-    },
-    {
-      label: "Settings",
-      href: "/admin/settings",
-      icon: "settings",
-      area: "settings",
-    },
-    {
-      label: "Staff",
-      href: "/admin/staff",
-      icon: "staff",
-      area: "staff",
+      label: "Admin",
+      items: [
+        {
+          label: "Delivery",
+          href: "/admin/delivery",
+          icon: "delivery",
+          area: "settings",
+        },
+        {
+          label: "Settings",
+          href: "/admin/settings",
+          icon: "settings",
+          area: "settings",
+        },
+        { label: "Staff", href: "/admin/staff", icon: "staff", area: "staff" },
+      ],
     },
   ],
-  soon: "Soon",
-  // {count}: pending orders, shown as a badge on Orders in the menu.
+  // Phone tab bar: Home, Orders, the search button, Products (Reviews for
+  // roles without the catalog) and More, which opens the menu.
+  bottomNav: { home: "Home", more: "More" },
+  menu: {
+    open: "Open menu",
+    close: "Close menu",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
+    account: "My account",
+  },
+  search: {
+    placeholder: "Find an order…",
+    pagePlaceholder: "Search orders by ID, name or phone…",
+    label: "Search orders",
+    cancel: "Cancel",
+    help: "Order ID (10482), phone (077 123 4567) or customer name.",
+    quick: "Quick filters",
+    newOrders: "New orders",
+    toVerify: "Bank transfers to verify",
+    // The popup's results. {query}
+    results: "Matching orders",
+    noResults: "No orders match “{query}”.",
+    seeAll: "See all results for “{query}”",
+    error: "Search isn't working right now. Please try again.",
+    clear: "Clear search",
+    keys: { move: "to move", open: "to open", close: "to close" },
+  },
+  // {count}: pending orders / reviews, shown as badges in the menu.
   newOrders: "{count} new orders",
+  newReviews: "{count} reviews to moderate",
 
   roles: { admin: "Admin", staff: "Staff" },
   pagination: {
@@ -87,14 +130,50 @@ export const adminConfig = {
   viewStore: "View store",
 
   dashboard: {
-    // {name}
-    greeting: "Hello, {name}",
+    // By the hour in Sri Lanka. {name}
+    greetings: {
+      morning: "Good morning, {name}",
+      afternoon: "Good afternoon, {name}",
+      evening: "Good evening, {name}",
+    },
     text: "Here is what needs attention today.",
     stats: {
       pendingOrders: "New orders to confirm",
       awaitingPayment: "Bank transfers to verify",
       ordersToday: "Orders today",
       pendingReviews: "Reviews to moderate",
+    },
+    actions: {
+      pendingOrders: "Review now",
+      awaitingPayment: "Verify now",
+      ordersToday: "View all",
+      pendingReviews: "Moderate",
+    },
+    attention: {
+      title: "Needs attention",
+      viewAll: "View all orders",
+      empty: "All caught up. New orders and transfers to check show up here.",
+      newOrder: "New order",
+      verifyTransfer: "Verify transfer",
+      confirm: "Confirm",
+      confirmAgain: "Tap again",
+      confirmed: "Confirmed",
+      verify: "Verify",
+      slip: "Slip",
+      // In the slip window: payments are recorded on the order page.
+      recordPayment: "Open order to record the payment",
+    },
+    recent: {
+      title: "Recent orders",
+      empty: "No other orders yet.",
+    },
+    today: {
+      title: "Today",
+      revenue: "Revenue",
+      orders: "Orders",
+      pendingPayments: "Pending payments",
+      lowStock: "Low stock items",
+      viewOrders: "View all orders",
     },
   },
 
@@ -116,7 +195,6 @@ export const adminConfig = {
     search: {
       label: "Search orders",
       placeholder: "Order ID, phone or name",
-      submit: "Search",
       clear: "Clear search",
     },
     columns: {
@@ -168,6 +246,15 @@ export const adminConfig = {
       payments: "Payments",
       noPayments: "No payments recorded yet.",
       printSlip: "Print slip",
+      summary: "Summary",
+      // Phone action bar above the tab bar.
+      bar: {
+        label: "Order actions",
+        call: "Call",
+        whatsapp: "WhatsApp",
+        status: "Update status",
+        payment: "Record payment",
+      },
       status: {
         title: "Update status",
         to: "New status",
@@ -251,6 +338,8 @@ export const adminConfig = {
     sizes: { one: "1 size", other: "{count} sizes" },
     soldOut: "Sold out",
     lowStock: "Low stock",
+    // {count}: units across sizes, on the phone cards.
+    inStock: "{count} in stock",
     noPrice: "No active size",
     empty: "No products yet.",
     emptyFiltered: "No products match.",
@@ -675,7 +764,8 @@ export const adminConfig = {
       title: "Password",
       text: "Set a new password when someone forgets theirs. It ends the lockout and signs them out on every device.",
       selfText:
-        "Change your password. You'll be signed out everywhere, this browser included, and sign in again with the new one.",
+        "Change your own password on My account, with your current one.",
+      selfLink: "Go to My account",
       // {date}
       changed: "Last changed {date}",
       save: "Set new password",
@@ -701,6 +791,33 @@ export const adminConfig = {
         "You can't remove your own admin role or switch yourself off.",
       LAST_ADMIN:
         "The shop needs at least one active admin. Make someone else an admin first.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  account: {
+    title: "My account",
+    text: "Your sign-in details. Ask an admin to change your name, email or role.",
+    details: "Account",
+    name: "Name",
+    email: "Email",
+    role: "Role",
+    password: {
+      title: "Change password",
+      text: "You'll be signed out everywhere, this browser included, and sign in again with the new password.",
+      current: "Current password",
+      new: "New password",
+      newHint: "At least 12 characters.",
+      confirm: "Repeat new password",
+      // {date}
+      changed: "Last changed {date}",
+      save: "Change password",
+      saving: "Changing…",
+    },
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      WRONG_PASSWORD: "Your current password is wrong.",
+      RATE_LIMITED: "Too many tries. Please wait 15 minutes and try again.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

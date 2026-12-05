@@ -5,9 +5,9 @@ import { availableDocuments } from "@/features/invoices/queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { documentUrl } from "@/lib/invoice-token";
 import { normalizeOrderCode } from "@/lib/order-code";
-import { normalizeLkPhone } from "@/lib/phone";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
+import { parseOrderQuery } from "./quick-search";
 import type { OrderListParams } from "./schemas";
 import { ORDER_STATUSES, type OrderStatus } from "./status";
 
@@ -35,8 +35,8 @@ function likePattern(text: string): string {
 }
 
 /**
- * One page of orders, newest first. `q` finds a phone number (any local
- * format), an order code (`10482`, `ayd 10482`) or part of a name. Live.
+ * One page of orders, newest first. `q` finds orders whose number or phone
+ * contains it (`12`, `ayd 104`, `0771`) or part of a name. Live.
  */
 export async function listOrders(
   params: OrderListParams,
@@ -59,11 +59,17 @@ export async function listOrders(
       query = query.not("status", "in", "(cancelled,returned)");
   }
   if (params.q) {
-    const phone = normalizeLkPhone(params.q);
-    const code = phone ? null : normalizeOrderCode(params.q);
-    if (phone) query = query.eq("phone_e164", phone);
-    else if (code) query = query.eq("code", code);
-    else query = query.ilike("customer_name", likePattern(params.q));
+    // Same matching as the search popup: part of the number or phone
+    // (digits only, so safe inside `or`), or part of the name.
+    const { codeDigits, phoneDigits, name } = parseOrderQuery(params.q);
+    const numbers = [
+      codeDigits && `code.ilike.%${codeDigits}%`,
+      phoneDigits && `phone_e164.ilike.%${phoneDigits}%`,
+    ].filter(Boolean);
+    if (numbers.length) query = query.or(numbers.join(","));
+    else if (name) query = query.ilike("customer_name", likePattern(name));
+    // Nothing searchable (only punctuation): no matches.
+    else query = query.eq("id", "00000000-0000-0000-0000-000000000000");
   }
 
   const from = (params.page - 1) * ORDERS_PER_PAGE;
@@ -93,6 +99,75 @@ export async function listOrders(
       placedAt: o.created_at,
     })),
   };
+}
+
+export type QuickSearchRow = {
+  id: string;
+  code: string;
+  customerName: string;
+  phone: string;
+  status: OrderStatus;
+  placedAt: string;
+};
+
+const QUICK_SEARCH_LIMIT = 8;
+
+/**
+ * The order search popup: up to 8 orders whose number, phone or name
+ * contains the query, an exact order number first, then newest. Live.
+ */
+export async function quickSearchOrders(q: string): Promise<QuickSearchRow[]> {
+  await requireAdmin("orders");
+  const { codeDigits, phoneDigits, name } = parseOrderQuery(q);
+  const db = createSupabaseAdminClient();
+  const columns = "id, code, customer_name, phone_e164, status, created_at";
+  const recent = { ascending: false } as const;
+
+  // Digits only, so they are safe inside the `or` filter.
+  const numbers = [
+    codeDigits && `code.ilike.%${codeDigits}%`,
+    phoneDigits && `phone_e164.ilike.%${phoneDigits}%`,
+  ].filter(Boolean);
+  const [byNumber, byName] = await Promise.all([
+    numbers.length
+      ? db
+          .from("orders")
+          .select(columns)
+          .or(numbers.join(","))
+          .order("created_at", recent)
+          .limit(QUICK_SEARCH_LIMIT)
+      : null,
+    name
+      ? db
+          .from("orders")
+          .select(columns)
+          .ilike("customer_name", likePattern(name))
+          .order("created_at", recent)
+          .limit(QUICK_SEARCH_LIMIT)
+      : null,
+  ]);
+  const failed = [byNumber, byName].find((r) => r?.error);
+  if (failed?.error)
+    throw new Error(`Order search failed: ${failed.error.code}`);
+
+  const exact = codeDigits && normalizeOrderCode(codeDigits);
+  const seen = new Set<string>();
+  return [...(byNumber?.data ?? []), ...(byName?.data ?? [])]
+    .filter((o) => !seen.has(o.id) && seen.add(o.id))
+    .sort(
+      (a, b) =>
+        Number(b.code === exact) - Number(a.code === exact) ||
+        b.created_at.localeCompare(a.created_at),
+    )
+    .slice(0, QUICK_SEARCH_LIMIT)
+    .map((o) => ({
+      id: o.id,
+      code: o.code,
+      customerName: o.customer_name,
+      phone: o.phone_e164,
+      status: o.status,
+      placedAt: o.created_at,
+    }));
 }
 
 export type OrderCounts = Record<OrderStatus, number> & {

@@ -34,7 +34,7 @@ export function AdminPagination({
       </p>
       <div className="flex gap-2">
         {page > 1 && (
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline">
             <Link href={hrefFor(page - 1)}>
               <ChevronLeft aria-hidden />
               {copy.previous}
@@ -42,7 +42,7 @@ export function AdminPagination({
           </Button>
         )}
         {page < pages && (
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline">
             <Link href={hrefFor(page + 1)}>
               {copy.next}
               <ChevronRight aria-hidden />

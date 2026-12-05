@@ -853,31 +853,65 @@ export const adminConfigSchema = z.object({
       SERVER_ERROR: z.string().min(1),
     }),
   }),
-  nav: z
+  navGroups: z
     .array(
       z.object({
         label: z.string().min(1),
-        href: z.string().startsWith("/admin"),
-        icon: z.enum([
-          "dashboard",
-          "orders",
-          "reviews",
-          "products",
-          "collections",
-          "banners",
-          "delivery",
-          "settings",
-          "staff",
-        ]),
-        area: z
-          .enum(["orders", "reviews", "catalog", "settings", "staff"])
-          .optional(),
-        soon: z.boolean().optional(),
+        items: z
+          .array(
+            z.object({
+              label: z.string().min(1),
+              href: z.string().startsWith("/admin"),
+              icon: z.enum([
+                "dashboard",
+                "orders",
+                "reviews",
+                "products",
+                "collections",
+                "banners",
+                "delivery",
+                "settings",
+                "staff",
+              ]),
+              area: z
+                .enum(["orders", "reviews", "catalog", "settings", "staff"])
+                .optional(),
+            }),
+          )
+          .min(1),
       }),
     )
     .min(1),
-  soon: z.string().min(1),
+  bottomNav: z.object({ home: z.string().min(1), more: z.string().min(1) }),
+  menu: z.object({
+    open: z.string().min(1),
+    close: z.string().min(1),
+    collapse: z.string().min(1),
+    expand: z.string().min(1),
+    account: z.string().min(1),
+  }),
+  search: z.object({
+    placeholder: z.string().min(1),
+    pagePlaceholder: z.string().min(1),
+    label: z.string().min(1),
+    cancel: z.string().min(1),
+    help: z.string().min(1),
+    quick: z.string().min(1),
+    newOrders: z.string().min(1),
+    toVerify: z.string().min(1),
+    results: z.string().min(1),
+    noResults: z.string().includes("{query}"),
+    seeAll: z.string().includes("{query}"),
+    error: z.string().min(1),
+    clear: z.string().min(1),
+    keys: z.object({
+      move: z.string().min(1),
+      open: z.string().min(1),
+      close: z.string().min(1),
+    }),
+  }),
   newOrders: z.string().includes("{count}"),
+  newReviews: z.string().includes("{count}"),
   roles: z.object({ admin: z.string().min(1), staff: z.string().min(1) }),
   pagination: z.object({
     previous: z.string().min(1),
@@ -887,13 +921,45 @@ export const adminConfigSchema = z.object({
   signOut: z.string().min(1),
   viewStore: z.string().min(1),
   dashboard: z.object({
-    greeting: z.string().includes("{name}"),
+    greetings: z.object({
+      morning: z.string().includes("{name}"),
+      afternoon: z.string().includes("{name}"),
+      evening: z.string().includes("{name}"),
+    }),
     text: z.string().min(1),
     stats: z.object({
       pendingOrders: z.string().min(1),
       awaitingPayment: z.string().min(1),
       ordersToday: z.string().min(1),
       pendingReviews: z.string().min(1),
+    }),
+    actions: z.object({
+      pendingOrders: z.string().min(1),
+      awaitingPayment: z.string().min(1),
+      ordersToday: z.string().min(1),
+      pendingReviews: z.string().min(1),
+    }),
+    attention: z.object({
+      title: z.string().min(1),
+      viewAll: z.string().min(1),
+      empty: z.string().min(1),
+      newOrder: z.string().min(1),
+      verifyTransfer: z.string().min(1),
+      confirm: z.string().min(1),
+      confirmAgain: z.string().min(1),
+      confirmed: z.string().min(1),
+      verify: z.string().min(1),
+      slip: z.string().min(1),
+      recordPayment: z.string().min(1),
+    }),
+    recent: z.object({ title: z.string().min(1), empty: z.string().min(1) }),
+    today: z.object({
+      title: z.string().min(1),
+      revenue: z.string().min(1),
+      orders: z.string().min(1),
+      pendingPayments: z.string().min(1),
+      lowStock: z.string().min(1),
+      viewOrders: z.string().min(1),
     }),
   }),
   orders: z.object({
@@ -905,7 +971,7 @@ export const adminConfigSchema = z.object({
     search: z.object({
       label: z.string().min(1),
       placeholder: z.string().min(1),
-      submit: z.string().min(1),
+
       clear: z.string().min(1),
     }),
     columns: z.object({
@@ -960,6 +1026,14 @@ export const adminConfigSchema = z.object({
       payments: z.string().min(1),
       noPayments: z.string().min(1),
       printSlip: z.string().min(1),
+      summary: s,
+      bar: z.object({
+        label: s,
+        call: s,
+        whatsapp: s,
+        status: s,
+        payment: s,
+      }),
       status: z.object({
         title: z.string().min(1),
         to: z.string().min(1),
@@ -1030,6 +1104,7 @@ export const adminConfigSchema = z.object({
     sizes: z.object({ one: s, other: z.string().includes("{count}") }),
     soldOut: s,
     lowStock: s,
+    inStock: z.string().includes("{count}"),
     noPrice: s,
     empty: s,
     emptyFiltered: s,
@@ -1369,6 +1444,7 @@ export const adminConfigSchema = z.object({
       title: s,
       text: s,
       selfText: s,
+      selfLink: s,
       changed: z.string().includes("{date}"),
       save: s,
       saved: s,
@@ -1387,6 +1463,31 @@ export const adminConfigSchema = z.object({
       EMAIL_TAKEN: s,
       SELF_CHANGE: s,
       LAST_ADMIN: s,
+      SERVER_ERROR: s,
+    }),
+  }),
+  account: z.object({
+    title: s,
+    text: s,
+    details: s,
+    name: s,
+    email: s,
+    role: s,
+    password: z.object({
+      title: s,
+      text: s,
+      current: s,
+      new: s,
+      newHint: s,
+      confirm: s,
+      changed: z.string().includes("{date}"),
+      save: s,
+      saving: s,
+    }),
+    errors: z.object({
+      INVALID_INPUT: s,
+      WRONG_PASSWORD: s,
+      RATE_LIMITED: s,
       SERVER_ERROR: s,
     }),
   }),

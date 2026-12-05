@@ -63,9 +63,7 @@ async function EditProduct({
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-semibold lg:text-4xl">
-              {product.values.name}
-            </h1>
+            <h1 className="admin-page-title">{product.values.name}</h1>
             {!product.values.isActive && (
               <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
                 {copy.archived}

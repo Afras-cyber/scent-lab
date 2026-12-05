@@ -20,14 +20,15 @@ import {
 const copy = adminConfig.staff;
 const t = copy.password;
 
-/** Sets a new password; changing your own signs you out. */
+/**
+ * Sets someone else's new password. Your own is changed on My account, with
+ * the current one; the staff page links there instead.
+ */
 export function PasswordForm({
   staffId,
-  isSelf,
   changed,
 }: {
   staffId: string;
-  isSelf: boolean;
   changed: string;
 }) {
   const id = useId();
@@ -60,7 +61,7 @@ export function PasswordForm({
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <Section title={t.title} hint={isSelf ? t.selfText : t.text}>
+      <Section title={t.title} hint={t.text}>
         {saved && (
           <p
             role="status"

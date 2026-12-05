@@ -1,5 +1,4 @@
-import { Banknote, Search, X } from "lucide-react";
-import Form from "next/form";
+import { Banknote } from "lucide-react";
 import Link from "next/link";
 
 import { adminConfig } from "@/config";
@@ -9,11 +8,12 @@ import { ORDER_STATUSES } from "@/features/orders/status";
 import { cn } from "@/lib/utils";
 
 import { ordersHref } from "./orders-href";
+import { OrdersSearchBox } from "./orders-search-box";
 
 const copy = adminConfig.orders;
 
 const pill =
-  "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap transition-colors";
+  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap transition-colors";
 
 /** Status tabs with counts, the bank transfer filter and search. All in the URL. */
 export function OrdersFilters({
@@ -36,7 +36,7 @@ export function OrdersFilters({
   return (
     <div className="flex flex-col gap-4">
       <nav aria-label={copy.columns.status}>
-        <ul className="flex gap-2 overflow-x-auto max-sm:-mx-4 max-sm:px-4 sm:flex-wrap">
+        <ul className="flex [scrollbar-width:none] gap-2 overflow-x-auto max-sm:-mx-4 max-sm:px-4 sm:flex-wrap">
           {tabs.map((tab) => {
             const active = params.status === tab.status;
             return (
@@ -70,48 +70,7 @@ export function OrdersFilters({
       </nav>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Form
-          action="/admin/orders"
-          role="search"
-          className="relative flex-1 sm:max-w-md"
-        >
-          {params.status && (
-            <input type="hidden" name="status" value={params.status} />
-          )}
-          {params.payment && (
-            <input type="hidden" name="payment" value={params.payment} />
-          )}
-          <label htmlFor="orders-q" className="sr-only">
-            {copy.search.label}
-          </label>
-          <Search
-            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <input
-            key={params.q ?? ""}
-            id="orders-q"
-            name="q"
-            type="search"
-            defaultValue={params.q}
-            placeholder={copy.search.placeholder}
-            maxLength={100}
-            className="h-11 w-full rounded-full border border-input bg-card pr-12 pl-11 text-sm text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {params.q ? (
-            <Link
-              href={ordersHref(params, { q: undefined })}
-              aria-label={copy.search.clear}
-              className="absolute top-1/2 right-1.5 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-heading"
-            >
-              <X className="size-4" aria-hidden />
-            </Link>
-          ) : (
-            <button type="submit" className="sr-only">
-              {copy.search.submit}
-            </button>
-          )}
-        </Form>
+        <OrdersSearchBox params={params} />
 
         <Link
           href={ordersHref(params, {
@@ -120,7 +79,7 @@ export function OrdersFilters({
           aria-pressed={awaiting}
           className={cn(
             pill,
-            "h-11 w-fit",
+            "h-11 w-fit max-sm:w-full max-sm:justify-center",
             awaiting
               ? "bg-gold font-semibold text-brand-deep"
               : "border bg-card text-heading hover:bg-muted",

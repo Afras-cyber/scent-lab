@@ -31,3 +31,29 @@ const date = new Intl.DateTimeFormat("en-LK", {
 export function formatDate(iso: string): string {
   return date.format(new Date(iso));
 }
+
+const relative = new Intl.RelativeTimeFormat("en", {
+  numeric: "auto",
+  style: "short",
+});
+
+/**
+ * How long ago, for lists staff scan: `now`, `5 min ago`, `3 hr ago`,
+ * `yesterday`. Past a week it falls back to the date.
+ */
+export function formatTimeAgo(iso: string, now = Date.now()): string {
+  const minutes = Math.round((now - new Date(iso).getTime()) / 60_000);
+  const hours = Math.round(minutes / 60);
+  const days = Math.round(hours / 24);
+  if (days >= 7) return formatDate(iso);
+  const text =
+    minutes < 1
+      ? relative.format(0, "second")
+      : minutes < 60
+        ? relative.format(-minutes, "minute")
+        : hours < 24
+          ? relative.format(-hours, "hour")
+          : relative.format(-days, "day");
+  // "5 min. ago" → "5 min ago"
+  return text.replaceAll(".", "");
+}

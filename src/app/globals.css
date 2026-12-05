@@ -38,6 +38,12 @@
   --whatsapp: #16a34a;
   --whatsapp-soft: #e8f8ee;
 
+  /* Admin accents: stat card top bars and soft status pills. */
+  --stat-amber: #d99a2b;
+  --stat-blue: #2f4fd8;
+  --stat-olive: #a8903a;
+  --stat-violet: #7c3aed;
+
   --radius: 1rem;
 }
 
@@ -60,6 +66,10 @@
   --destructive: #f97066;
   --destructive-foreground: #081b1a;
   --gold-ink: #d4bb5c;
+  --stat-amber: #f0b54a;
+  --stat-blue: #8da2ff;
+  --stat-olive: #d4bb5c;
+  --stat-violet: #b794ff;
 }
 
 @theme inline {
@@ -91,9 +101,16 @@
   --color-gold-ink: var(--gold-ink);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-soft: var(--whatsapp-soft);
+  --color-stat-amber: var(--stat-amber);
+  --color-stat-blue: var(--stat-blue);
+  --color-stat-olive: var(--stat-olive);
+  --color-stat-violet: var(--stat-violet);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  /* Admin only: --font-poppins is set by the admin layout. */
+  --font-display:
+    var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 4px);
@@ -199,6 +216,31 @@
     @apply font-serif text-heading;
   }
 
+  /* The admin panel's headings are Poppins, not the storefront serif. */
+  .admin-root :is(h1, h2, h3, h4) {
+    @apply font-display;
+  }
+
+  /* Admin density: a 15px root makes text, spacing and controls about 6%
+     smaller together, so more fits on a screen. */
+  html:has(.admin-root) {
+    font-size: 93.75%;
+  }
+
+  /* The phone tab bar's height: the page and sticky save bars stay above it. */
+  .admin-root {
+    --admin-tabbar-h: calc(3.5rem + env(safe-area-inset-bottom));
+    @media (width >= 64rem) {
+      --admin-tabbar-h: 0px;
+    }
+  }
+
+  /* A page with its own phone action bar (the order page) takes the tab
+     bar's place. */
+  .admin-root:has([data-page-actions]) [data-admin-tabbar] {
+    display: none;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
@@ -211,5 +253,23 @@
       transition-duration: 1ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Admin page titles: about 22px on phones, 28px on large screens. */
+@utility admin-page-title {
+  @apply font-display text-2xl leading-tight font-semibold text-heading lg:text-3xl;
+}
+
+/* Phone fields stay at 16px despite the smaller admin root: iOS zooms into
+   anything smaller on focus. Unlayered, so it wins over text utilities. */
+@media (width < 40rem) {
+  .admin-root
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
   }
 }
