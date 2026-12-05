@@ -111,6 +111,9 @@ export const adminConfig = {
     results: "Matching orders",
     noResults: "No orders match “{query}”.",
     seeAll: "See all results for “{query}”",
+    // The phone sheet's bottom button.
+    seeAllShort: "See all results",
+    browse: "View all orders",
     error: "Search isn't working right now. Please try again.",
     clear: "Clear search",
     keys: { move: "to move", open: "to open", close: "to close" },

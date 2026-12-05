@@ -902,6 +902,8 @@ export const adminConfigSchema = z.object({
     results: z.string().min(1),
     noResults: z.string().includes("{query}"),
     seeAll: z.string().includes("{query}"),
+    seeAllShort: z.string().min(1),
+    browse: z.string().min(1),
     error: z.string().min(1),
     clear: z.string().min(1),
     keys: z.object({
