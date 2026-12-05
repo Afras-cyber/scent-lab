@@ -69,7 +69,11 @@ export const homeConfig = {
         text: "Rich, concentrated, real notes",
       },
       { icon: "clock", title: "Long Lasting", text: "8–12 hours on skin" },
-      { icon: "cash", title: "Cash on Delivery", text: "Pay when it arrives" },
+      {
+        icon: "cash",
+        title: "Easy Bank Transfer",
+        text: "Upload your slip at checkout",
+      },
       {
         icon: "truck",
         title: "Islandwide Delivery",
@@ -91,8 +95,8 @@ export const homeConfig = {
         text: "Just your name, phone and address. No sign-up.",
       },
       {
-        title: "Pay on delivery",
-        text: "Cash on Delivery islandwide, or pay by bank transfer.",
+        title: "Pay by bank transfer",
+        text: "Transfer the total, upload the slip, and we confirm on WhatsApp.",
       },
     ],
   },

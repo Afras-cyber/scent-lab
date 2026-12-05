@@ -1,6 +1,6 @@
 -- create_order and record_payment run as the server (service_role).
 begin;
-select plan(18);
+select plan(29);
 
 set local role service_role;
 
@@ -76,7 +76,9 @@ select 'small', public.create_order(
   p_city => 'Colombo 03',
   p_district => 'Colombo',
   p_payment_method => 'bank_transfer',
-  p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'white-musk-attar'), 'quantity', 1))
+  p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'white-musk-attar'), 'quantity', 1)),
+  p_slip_path => 'slips/00000000-0000-4000-8000-000000000002/slip.webp',
+  p_whatsapp_e164 => '+94771234568'
 );
 select is((select (body ->> 'delivery_fee_lkr')::int from t_result where name = 'small'), 350, 'Colombo fee applies under the threshold');
 select is(
@@ -84,6 +86,97 @@ select is(
   'awaiting_verification',
   'bank transfer orders await verification'
 );
+
+select is(
+  (select delivery_method::text from public.orders where id = (select (body ->> 'order_id')::uuid from t_result where name = 'small')),
+  'courier', 'courier is the default delivery method'
+);
+select is(
+  (select whatsapp_e164 from public.orders where id = (select (body ->> 'order_id')::uuid from t_result where name = 'small')),
+  null, 'a WhatsApp number equal to the phone is not stored twice'
+);
+select is(
+  (select product_slug from public.order_items where order_id = (select (body ->> 'order_id')::uuid from t_result where name = 'small')),
+  'white-musk-attar', 'items keep a snapshot of the product slug'
+);
+
+-- Bank transfers need the slip.
+select throws_ok(
+  format(
+    $$select public.create_order('test-key-0000000007', 'No Slip', '+94771234569', '1 Main Street', 'Galle', 'Galle', 'bank_transfer', '[{"variant_id": "%s", "quantity": 1}]')$$,
+    (select id from t_variants where slug = 'white-musk-attar')
+  ),
+  'P0001', 'INVALID_INPUT', 'bank transfer without a slip is rejected'
+);
+select throws_ok(
+  format(
+    $$select public.create_order('test-key-0000000008', 'Bad Slip', '+94771234569', '1 Main Street', 'Galle', 'Galle', 'bank_transfer', '[{"variant_id": "%s", "quantity": 1}]', p_slip_path => '../other/slip.webp')$$,
+    (select id from t_variants where slug = 'white-musk-attar')
+  ),
+  'P0001', 'INVALID_INPUT', 'a slip path outside slips/ is rejected'
+);
+
+-- Store pickup is not offered.
+select throws_ok(
+  format(
+    $$select public.create_order('test-key-0000000009', 'Pickup', '+94771234569', '1 Main Street', 'Galle', 'Galle', 'cod', '[{"variant_id": "%s", "quantity": 1}]', p_delivery_method => 'pickup')$$,
+    (select id from t_variants where slug = 'white-musk-attar')
+  ),
+  'P0001', 'DELIVERY_METHOD_UNAVAILABLE', 'store pickup is refused'
+);
+
+-- Flash: refused while off, and in districts without Flash.
+select throws_ok(
+  format(
+    $$select public.create_order('test-key-0000000010', 'Flash Off', '+94771234569', '1 Main Street', 'Kegalle', 'Kegalle', 'cod', '[{"variant_id": "%s", "quantity": 1}]', p_delivery_method => 'flash')$$,
+    (select id from t_variants where slug = 'white-musk-attar')
+  ),
+  'P0001', 'DELIVERY_METHOD_UNAVAILABLE', 'flash is refused while it is switched off'
+);
+
+update public.site_settings set value = '{"enabled": true, "hours": "11 AM – 6:30 PM", "pickupArea": "Mawanella"}' where key = 'flash_delivery';
+update public.delivery_zones set flash_available = true where district = 'Kegalle';
+
+select throws_ok(
+  format(
+    $$select public.create_order('test-key-0000000011', 'Flash Far', '+94771234569', '1 Main Street', 'Galle', 'Galle', 'cod', '[{"variant_id": "%s", "quantity": 1}]', p_delivery_method => 'flash')$$,
+    (select id from t_variants where slug = 'white-musk-attar')
+  ),
+  'P0001', 'DELIVERY_METHOD_UNAVAILABLE', 'flash is refused in a district without it'
+);
+
+insert into t_result
+select 'flash', public.create_order(
+  p_idempotency_key => 'test-key-0000000012',
+  p_customer_name => 'Flash Order',
+  p_phone_e164 => '+94771234570',
+  p_address_line => '3 Main Street',
+  p_city => 'Mawanella',
+  p_district => 'Kegalle',
+  p_payment_method => 'cod',
+  p_delivery_method => 'flash',
+  p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'white-musk-attar'), 'quantity', 1))
+);
+select is((select (body ->> 'delivery_fee_lkr')::int from t_result where name = 'flash'), 0, 'flash delivery has no fee');
+select is(
+  (select delivery_method::text from public.orders where id = (select (body ->> 'order_id')::uuid from t_result where name = 'flash')),
+  'flash', 'the delivery method is stored'
+);
+
+-- Free delivery switched off: the courier fee applies over the threshold too.
+update public.site_settings set value = 'false' where key = 'free_delivery_enabled';
+insert into t_result
+select 'no-free', public.create_order(
+  p_idempotency_key => 'test-key-0000000013',
+  p_customer_name => 'No Free',
+  p_phone_e164 => '+94771234571',
+  p_address_line => '12 Temple Road',
+  p_city => 'Kandy',
+  p_district => 'Kandy',
+  p_payment_method => 'cod',
+  p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'oud-royale'), 'quantity', 3))
+);
+select is((select (body ->> 'delivery_fee_lkr')::int from t_result where name = 'no-free'), 450, 'with free delivery off the district fee applies');
 
 -- Rejections.
 select throws_ok(

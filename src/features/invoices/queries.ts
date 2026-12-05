@@ -1,6 +1,10 @@
 import "server-only";
 
-import { commerceConfig, type PaymentMethod } from "@/config";
+import {
+  commerceConfig,
+  type DeliveryMethod,
+  type PaymentMethod,
+} from "@/config";
 import type { DocumentKind } from "@/lib/invoice-token";
 import { orderNumber } from "@/lib/order-code";
 import { maskLkPhone } from "@/lib/phone";
@@ -31,6 +35,7 @@ export type OrderDocument = {
   deliveryFee: number;
   total: number;
   paymentMethod: PaymentMethod;
+  deliveryMethod: DeliveryMethod;
   /** Receipts only: what was received. */
   paid: { amount: number; at: string } | null;
 };
@@ -54,7 +59,7 @@ export async function getOrderDocument(
   const { data, error } = await createSupabaseAdminClient()
     .from("orders")
     .select(
-      `code, customer_name, phone_e164, city, district, payment_method,
+      `code, customer_name, phone_e164, city, district, payment_method, delivery_method,
        payment_status, status, subtotal_lkr, delivery_fee_lkr, total_lkr, created_at,
        order_items (product_name, variant_label, quantity, unit_price_lkr, line_total_lkr),
        payments (amount_lkr, received_at)`,
@@ -106,6 +111,7 @@ export async function getOrderDocument(
     deliveryFee: data.delivery_fee_lkr,
     total: data.total_lkr,
     paymentMethod: data.payment_method,
+    deliveryMethod: data.delivery_method,
     paid,
   };
 }

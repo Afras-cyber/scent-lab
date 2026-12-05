@@ -1,15 +1,9 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ShoppingBag } from "lucide-react";
+import { ArrowRight, ShoppingBag } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect } from "react";
 
-import {
-  CheckoutForm,
-  type PlaceOrderFailure,
-} from "@/components/checkout/checkout-form";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,11 +15,7 @@ import { checkoutConfig } from "@/config";
 import { useCartDrawerStore } from "@/features/cart/drawer-store";
 import { useCart } from "@/features/cart/hooks";
 import { useCartStore } from "@/features/cart/store";
-import type { CheckoutSettings } from "@/features/cart/types";
-import {
-  checkoutFormSchema,
-  type CheckoutFormValues,
-} from "@/features/checkout/schemas";
+import { formatLKR } from "@/lib/format";
 import { fillMessage } from "@/lib/whatsapp/link";
 
 import { CartLine } from "./cart-line";
@@ -34,15 +24,20 @@ import { FreeDeliveryBar } from "./free-delivery-bar";
 const copy = checkoutConfig.drawer;
 
 /**
- * Cart drawer with quick checkout (Figma "Cart drawer — quick checkout (no
- * account)"). Mounted once in the storefront layout; opened from the header,
- * the bottom nav and every Add to Cart button.
+ * Cart drawer (Figma "Cart drawer"): the lines, free-delivery progress and a
+ * Checkout button to `/checkout`, where delivery and payment are chosen.
+ * Mounted once in the storefront layout; opened from the header, the bottom
+ * nav and every Add to Cart button.
  */
-export function CartDrawer({ settings }: { settings: CheckoutSettings }) {
+export function CartDrawer({
+  freeDeliveryThreshold,
+}: {
+  /** Server value used until `/api/cart` answers; `null` when switched off. */
+  freeDeliveryThreshold: number | null;
+}) {
   const open = useCartDrawerStore((s) => s.open);
   const setOpen = useCartDrawerStore((s) => s.setOpen);
   const cart = useCart();
-  const [failure, setFailure] = useState<PlaceOrderFailure | null>(null);
 
   // The cart is persisted with skipHydration: load it after the first render
   // so server and client HTML match.
@@ -50,24 +45,12 @@ export function CartDrawer({ settings }: { settings: CheckoutSettings }) {
     void useCartStore.persist.rehydrate();
   }, []);
 
-  // Kept here, not in the form, so typed details survive closing the drawer.
-  const form = useForm<CheckoutFormValues>({
-    resolver: zodResolver(checkoutFormSchema),
-    mode: "onTouched",
-    defaultValues: {
-      name: "",
-      phone: "",
-      district: "",
-      city: "",
-      address: "",
-      notes: "",
-      paymentMethod: "cod",
-    },
-  });
-
   const threshold =
-    cart.freeDeliveryThreshold ?? settings.freeDeliveryThreshold;
+    cart.freeDeliveryThreshold !== undefined
+      ? cart.freeDeliveryThreshold
+      : freeDeliveryThreshold;
   const empty = cart.rows.length === 0;
+  const close = () => setOpen(false);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -89,29 +72,18 @@ export function CartDrawer({ settings }: { settings: CheckoutSettings }) {
           )}
         </div>
         <SheetDescription className="sr-only">
-          Your cart items and quick checkout. No account needed.
+          Your cart items. Delivery and payment are chosen at checkout.
         </SheetDescription>
 
         {empty ? (
-          <EmptyCart onClose={() => setOpen(false)} />
+          <EmptyCart onClose={close} />
         ) : (
           <>
-            <FreeDeliveryBar subtotal={cart.subtotal} threshold={threshold} />
-            <CheckoutForm
-              form={form}
-              settings={settings}
-              subtotal={cart.subtotal}
-              blocked={cart.blocked}
-              onPlaced={() => {
-                setFailure(null);
-                setOpen(false);
-              }}
-              onFailed={(f) => {
-                setFailure(f);
-                // Stock or availability changed: show the live numbers.
-                if (f.variantId) void cart.refetch();
-              }}
-            >
+            {threshold !== null && (
+              <FreeDeliveryBar subtotal={cart.subtotal} threshold={threshold} />
+            )}
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {cart.isError && !cart.loaded ? (
                 <div className="flex flex-col items-start gap-3 px-5 py-6 text-sm sm:px-6">
                   <p className="text-destructive">{copy.loadError}</p>
@@ -127,15 +99,48 @@ export function CartDrawer({ settings }: { settings: CheckoutSettings }) {
               ) : (
                 <ul className="divide-y px-5 sm:px-6">
                   {cart.rows.map((row) => (
-                    <CartLine
-                      key={row.variantId}
-                      row={row}
-                      highlight={failure?.variantId === row.variantId}
-                    />
+                    <CartLine key={row.variantId} row={row} />
                   ))}
                 </ul>
               )}
-            </CheckoutForm>
+            </div>
+
+            <div className="flex flex-col gap-3 border-t bg-card px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">
+              <dl className="flex items-baseline justify-between">
+                <dt className="text-base font-bold text-heading">
+                  {copy.subtotal}
+                </dt>
+                <dd className="text-2xl font-bold text-heading">
+                  {formatLKR(cart.subtotal)}
+                </dd>
+              </dl>
+              <p className="-mt-2 text-xs text-muted-foreground">
+                {copy.deliveryAtCheckout}
+              </p>
+
+              {cart.blocked ? (
+                // A line needs attention or is still loading; the line itself
+                // says what to fix.
+                <Button size="lg" disabled className="h-14 w-full text-base">
+                  {copy.checkout.label}
+                  <ArrowRight aria-hidden />
+                </Button>
+              ) : (
+                <Button asChild size="lg" className="h-14 w-full text-base">
+                  <Link href={copy.checkout.href} onClick={close}>
+                    {copy.checkout.label}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+              )}
+              <button
+                type="button"
+                onClick={close}
+                className="mx-auto w-fit text-sm font-medium text-muted-foreground underline-offset-2 hover:text-heading hover:underline"
+              >
+                {copy.continue}
+              </button>
+            </div>
           </>
         )}
       </SheetContent>

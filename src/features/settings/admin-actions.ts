@@ -15,7 +15,10 @@ import {
   type SettingsActionResult,
 } from "./schemas";
 
-/** Saves the free-delivery threshold and every district's fee and state. */
+/**
+ * Saves the free-delivery switch and threshold, the Flash delivery settings
+ * and every district's fee, state and Flash availability.
+ */
 export async function saveDeliverySettings(
   input: DeliverySettingsValues,
 ): Promise<SettingsActionResult> {
@@ -26,12 +29,15 @@ export async function saveDeliverySettings(
   const { error } = await createSupabaseAdminClient().rpc(
     "save_delivery_settings",
     {
+      p_free_enabled: parsed.data.freeEnabled,
       p_free_threshold_lkr: parsed.data.freeThreshold,
+      p_flash: parsed.data.flash,
       p_zones: parsed.data.zones.map((z) => ({
         id: z.id,
         fee_lkr: z.fee,
         estimated_days: z.estimatedDays,
         is_active: z.isActive,
+        flash_available: z.flashAvailable,
       })),
       p_admin_id: admin.id,
     },

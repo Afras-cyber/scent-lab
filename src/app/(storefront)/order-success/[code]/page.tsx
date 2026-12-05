@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { OrderSuccess } from "@/components/checkout/order-success";
 import { checkoutConfig } from "@/config";
 import { getLastOrder } from "@/features/checkout/last-order";
-import { getBankDetails } from "@/features/settings/queries";
 import { ORDER_CODE_PATTERN } from "@/lib/order-code";
 
 export const metadata: Metadata = {
@@ -35,9 +34,6 @@ async function OrderSuccessContent({
 }: Pick<PageProps<"/order-success/[code]">, "params">) {
   const { code } = await params;
   if (!ORDER_CODE_PATTERN.test(code)) notFound();
-  const [order, bank] = await Promise.all([
-    getLastOrder(code),
-    getBankDetails(),
-  ]);
-  return <OrderSuccess code={code} order={order} bank={bank} />;
+  const order = await getLastOrder(code);
+  return <OrderSuccess code={code} order={order} />;
 }

@@ -17,7 +17,8 @@ export function DeliveryChecker({
   freeThreshold,
 }: {
   zones: DeliveryZone[];
-  freeThreshold: number;
+  /** `null` when free delivery is switched off. */
+  freeThreshold: number | null;
 }) {
   const [district, setDistrict] = useState("");
   const [checked, setChecked] = useState<DeliveryZone | null>(null);
@@ -79,10 +80,12 @@ export function DeliveryChecker({
           </span>
         ) : (
           <>
-            Colombo {colombo} · Other districts {other} ·{" "}
+            Colombo {colombo} · Other districts {other}
+            {freeThreshold !== null && " · "}
           </>
         )}
-        {fillMessage(copy.free, { threshold: formatLKR(freeThreshold) })}
+        {freeThreshold !== null &&
+          fillMessage(copy.free, { threshold: formatLKR(freeThreshold) })}
       </p>
     </form>
   );

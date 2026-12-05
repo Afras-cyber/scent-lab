@@ -4,8 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 
-import { Field, Section } from "@/components/admin/form-fields";
+import { Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass } from "@/components/admin/form-styles";
+import { SettingsFooter } from "@/components/admin/settings/settings-footer";
 import { adminConfig } from "@/config";
 import { saveDeliverySettings } from "@/features/settings/admin-actions";
 import {
@@ -16,13 +17,14 @@ import {
 import { cn } from "@/lib/utils";
 import { fillMessage } from "@/lib/whatsapp/link";
 
-import { SettingsFooter } from "./settings-footer";
+const t = adminConfig.delivery;
 
-const copy = adminConfig.settings;
-const t = copy.delivery;
-
-/** Free-delivery amount and every district's fee, time and on/off. */
-export function DeliverySettingsForm({
+/**
+ * Everything about delivery in one form, saved together by
+ * `save_delivery_settings`: free delivery, Flash, store pickup (shown only)
+ * and every district's fee, time, on/off and Flash.
+ */
+export function DeliveryForm({
   defaultValues,
   change,
 }: {
@@ -44,8 +46,14 @@ export function DeliverySettingsForm({
     defaultValues,
   });
   const { fields } = useFieldArray({ control, name: "zones" });
-  const zones = useWatch({ control, name: "zones" });
+  const [zones, freeEnabled, flashEnabled] = useWatch({
+    control,
+    name: ["zones", "freeEnabled", "flash.enabled"],
+  });
   const on = zones.filter((z) => z.isActive).length;
+  const flashDistricts = zones.filter(
+    (z) => z.isActive && z.flashAvailable,
+  ).length;
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
@@ -59,37 +67,107 @@ export function DeliverySettingsForm({
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate>
-      <Section title={t.title} hint={t.text}>
-        <Field
-          id={`${id}-free`}
-          label={t.freeThreshold}
-          hint={t.freeThresholdHint}
-          error={errors.freeThreshold}
-          className="max-w-xs"
-        >
-          <input
-            id={`${id}-free`}
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
-            {...register("freeThreshold", { valueAsNumber: true })}
-            aria-invalid={errors.freeThreshold ? true : undefined}
-            className={inputClass}
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <Section title={t.free.title} hint={t.free.text}>
+          <Toggle
+            label={t.free.enabled}
+            hint={t.free.enabledHint}
+            {...register("freeEnabled")}
           />
-        </Field>
+          <Field
+            id={`${id}-free`}
+            label={t.free.threshold}
+            hint={t.free.thresholdHint}
+            error={errors.freeThreshold}
+          >
+            <input
+              id={`${id}-free`}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              // Kept (and saved) while off, so switching back on restores it.
+              readOnly={!freeEnabled}
+              {...register("freeThreshold", { valueAsNumber: true })}
+              aria-invalid={errors.freeThreshold ? true : undefined}
+              className={cn(inputClass, !freeEnabled && "opacity-50")}
+            />
+          </Field>
+        </Section>
 
+        <Section title={t.flash.title} hint={t.flash.text}>
+          <Toggle
+            label={t.flash.enabled}
+            hint={t.flash.enabledHint}
+            {...register("flash.enabled")}
+          />
+          {/* Read-only while off: kept (and saved) for switching back on. */}
+          <div
+            className={cn("flex flex-col gap-4", !flashEnabled && "opacity-50")}
+          >
+            <Field
+              id={`${id}-hours`}
+              label={t.flash.hours}
+              error={errors.flash?.hours}
+            >
+              <input
+                id={`${id}-hours`}
+                readOnly={!flashEnabled}
+                {...register("flash.hours")}
+                placeholder={t.flash.hoursPlaceholder}
+                maxLength={60}
+                aria-invalid={errors.flash?.hours ? true : undefined}
+                className={inputClass}
+              />
+            </Field>
+            <Field
+              id={`${id}-area`}
+              label={t.flash.pickupArea}
+              hint={t.flash.pickupAreaHint}
+              error={errors.flash?.pickupArea}
+            >
+              <input
+                id={`${id}-area`}
+                readOnly={!flashEnabled}
+                {...register("flash.pickupArea")}
+                placeholder={t.flash.pickupAreaPlaceholder}
+                maxLength={80}
+                aria-invalid={errors.flash?.pickupArea ? true : undefined}
+                className={inputClass}
+              />
+            </Field>
+            <p
+              className={cn(
+                "text-xs font-medium",
+                flashDistricts === 0 ? "text-destructive" : "text-gold-ink",
+              )}
+            >
+              {flashDistricts === 0
+                ? t.flash.noDistricts
+                : fillMessage(
+                    flashDistricts === 1
+                      ? t.flash.districtsOn.one
+                      : t.flash.districtsOn.other,
+                    { count: flashDistricts },
+                  )}
+            </p>
+          </div>
+        </Section>
+
+        <Section title={t.pickup.title} hint={t.pickup.text}>
+          <span className="w-fit rounded-full bg-gold/15 px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-gold-ink uppercase">
+            {t.pickup.badge}
+          </span>
+        </Section>
+      </div>
+
+      <Section title={t.zones} hint={t.zonesHint}>
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 flex w-full flex-wrap items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold text-heading">
-              {t.zones}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {fillMessage(t.activeCount, { on, total: zones.length })}
-            </span>
-          </legend>
-          <p className="text-xs text-muted-foreground">{t.zonesHint}</p>
+          <legend className="sr-only">{t.zones}</legend>
+          <p className="text-xs text-muted-foreground">
+            {fillMessage(t.activeCount, { on, total: zones.length })}
+          </p>
           {errors.zones?.root?.message && (
             <p className="text-xs text-destructive">
               {errors.zones.root.message}
@@ -97,10 +175,11 @@ export function DeliverySettingsForm({
           )}
 
           <div className="overflow-hidden rounded-2xl border">
-            <div className="grid grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)_6rem] gap-3 border-b bg-muted/50 px-4 py-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase max-md:hidden">
+            <div className="grid grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)_5rem_6rem] gap-3 border-b bg-muted/50 px-4 py-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase max-md:hidden">
               <span>{t.district}</span>
               <span>{t.fee}</span>
               <span>{t.estimatedDays}</span>
+              <span className="text-center">{t.flashColumn}</span>
               <span className="text-right">{t.isActive}</span>
             </div>
             <ul className="divide-y">
@@ -111,7 +190,7 @@ export function DeliverySettingsForm({
                   <li
                     key={field.id}
                     className={cn(
-                      "grid grid-cols-2 items-start gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)_6rem] md:items-center",
+                      "grid grid-cols-2 items-start gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)_5rem_6rem] md:items-center",
                       !active && "bg-muted/40",
                     )}
                   >
@@ -178,6 +257,20 @@ export function DeliverySettingsForm({
                         </p>
                       )}
                     </div>
+                    <label
+                      className={cn(
+                        "flex cursor-pointer items-center gap-2 text-sm max-md:col-span-2 md:justify-center",
+                        !flashEnabled && "opacity-50",
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        {...register(`zones.${i}.flashAvailable`)}
+                        aria-label={`${t.flashColumn}: ${field.district}`}
+                        className="size-5 accent-brand-deep"
+                      />
+                      <span className="md:sr-only">{t.flashColumn}</span>
+                    </label>
                   </li>
                 );
               })}

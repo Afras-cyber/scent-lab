@@ -17,6 +17,7 @@ import { fillMessage, waCustomerLink } from "@/lib/whatsapp/link";
 
 import { OrderStatusBadge, PaymentBadge } from "./order-badges";
 import { OrderStatusForm } from "./order-status-form";
+import { PaymentSlipDialog } from "./payment-slip-dialog";
 import { RecordPaymentForm } from "./record-payment-form";
 
 const copy = adminConfig.orders;
@@ -104,7 +105,8 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
               {fillMessage(detail.placed, {
                 date: formatDateTime(order.placedAt),
               })}{" "}
-              · {copy.paymentMethods[order.paymentMethod]}
+              · {copy.paymentMethods[order.paymentMethod]} ·{" "}
+              {copy.deliveryMethods[order.deliveryMethod]}
             </p>
           </div>
           <Button asChild variant="outline">
@@ -247,6 +249,19 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 >
                   {order.customer.phone}
                 </a>
+                {order.customer.whatsapp !== order.customer.phone && (
+                  <span className="text-muted-foreground">
+                    {detail.whatsappNumber}:{" "}
+                    <a
+                      href={waCustomerLink(order.customer.whatsapp, "")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-gold-ink underline-offset-2 hover:underline"
+                    >
+                      {order.customer.whatsapp}
+                    </a>
+                  </span>
+                )}
                 {order.customer.email && (
                   <a
                     href={`mailto:${order.customer.email}`}
@@ -254,6 +269,19 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                   >
                     {order.customer.email}
                   </a>
+                )}
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  {detail.delivery}
+                </span>
+                <span className="font-medium text-heading">
+                  {copy.deliveryMethods[order.deliveryMethod]}
+                </span>
+                {order.deliveryMethod === "flash" && (
+                  <span className="text-xs text-muted-foreground">
+                    {detail.flashNote}
+                  </span>
                 )}
               </div>
               <div className="flex flex-col gap-0.5">
@@ -294,6 +322,15 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
           </Card>
 
           <Card title={detail.payment.title}>
+            {order.slip ? (
+              <PaymentSlipDialog orderCode={order.code} type={order.slip} />
+            ) : (
+              order.paymentMethod === "bank_transfer" && (
+                <p className="text-sm text-muted-foreground">
+                  {detail.payment.noSlip}
+                </p>
+              )
+            )}
             {order.status === "cancelled" ? (
               <p className="text-sm text-muted-foreground">
                 {detail.payment.cancelled}
@@ -321,7 +358,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                   size="sm"
                 >
                   <a
-                    href={waCustomerLink(order.customer.phone, text)}
+                    href={waCustomerLink(order.customer.whatsapp, text)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

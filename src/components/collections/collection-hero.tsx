@@ -1,4 +1,4 @@
-import { Banknote, Droplet, Tag } from "lucide-react";
+import { Droplet, Tag, Truck } from "lucide-react";
 import Image from "next/image";
 
 import { collectionsConfig } from "@/config";
@@ -26,7 +26,7 @@ export function CollectionHero({
       label: collectionCountLabel(collection.slug, stats.count),
     },
     stats && { icon: Tag, label: `From ${formatLKR(stats.minPrice)}` },
-    { icon: Banknote, label: "Cash on Delivery" },
+    { icon: Truck, label: "Islandwide Delivery" },
   ].filter((fact) => !!fact);
 
   return (

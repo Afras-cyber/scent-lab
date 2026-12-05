@@ -211,9 +211,15 @@ export function OrderDocument({ doc }: { doc: OrderDocumentData }) {
             <Text>{formatLKR(doc.subtotal)}</Text>
           </View>
           <View style={s.totalRow}>
-            <Text style={s.small}>{copy.delivery}</Text>
+            <Text style={s.small}>
+              {copy.delivery} · {copy.deliveryMethods[doc.deliveryMethod]}
+            </Text>
             <Text>
-              {doc.deliveryFee === 0 ? copy.free : formatLKR(doc.deliveryFee)}
+              {doc.deliveryMethod === "flash"
+                ? copy.flashFee
+                : doc.deliveryFee === 0
+                  ? copy.free
+                  : formatLKR(doc.deliveryFee)}
             </Text>
           </View>
           <View style={s.grandTotal}>

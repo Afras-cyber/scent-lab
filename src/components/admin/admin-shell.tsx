@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { adminConfig, siteConfig } from "@/config";
 import { logout } from "@/features/admin-auth/actions";
+import { getNewOrderCount } from "@/features/orders/admin-queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { canAccess } from "@/lib/auth/permissions";
 
@@ -18,6 +19,10 @@ export async function AdminShell({ children }: { children: ReactNode }) {
   const items = adminConfig.nav.filter(
     (item) => !("area" in item) || canAccess(admin.role, item.area),
   );
+  // Refreshed with the page (order pages refresh every 30 seconds).
+  const newOrders = canAccess(admin.role, "orders")
+    ? await getNewOrderCount()
+    : 0;
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
@@ -44,7 +49,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
           </form>
         </div>
 
-        <AdminNav items={items} />
+        <AdminNav items={items} newOrders={newOrders} />
 
         <div className="mt-auto flex flex-col gap-3 border-t border-white/10 px-4 pt-4 max-lg:hidden">
           <div className="flex flex-col">

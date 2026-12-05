@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -76,4 +77,16 @@ export const useCartStore = create<CartStore>()(
 /** Total number of items (sum of quantities). */
 export function useCartCount() {
   return useCartStore((s) => s.lines.reduce((n, l) => n + l.quantity, 0));
+}
+
+/**
+ * False until the saved cart is loaded from localStorage (after the first
+ * render), so pages can tell "empty" from "not loaded yet".
+ */
+export function useCartHydrated() {
+  return useSyncExternalStore(
+    (onChange) => useCartStore.persist.onFinishHydration(onChange),
+    () => useCartStore.persist.hasHydrated(),
+    () => false,
+  );
 }

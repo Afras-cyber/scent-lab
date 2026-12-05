@@ -8,29 +8,54 @@ const rupees = z
   .int("Whole rupees only")
   .min(0, "Can't be negative");
 
-export const deliverySettingsSchema = z.object({
-  freeThreshold: rupees.max(10_000_000),
-  zones: z
-    .array(
-      z.object({
-        id: z.uuid(),
-        /** Shown only; districts are fixed. */
-        district: z.string(),
-        fee: rupees.max(100_000),
-        estimatedDays: z
-          .string()
-          .trim()
-          .min(1, "Enter the delivery time")
-          .max(40, "Use at most 40 characters"),
-        isActive: z.boolean(),
-      }),
-    )
-    .min(1)
-    .max(100)
-    .refine((zones) => zones.some((z) => z.isActive), {
-      message: "Keep at least one district on, or nobody can check out.",
+export const deliverySettingsSchema = z
+  .object({
+    freeEnabled: z.boolean(),
+    freeThreshold: rupees.max(10_000_000),
+    flash: z.object({
+      enabled: z.boolean(),
+      hours: z.string().trim().max(60, "Use at most 60 characters"),
+      pickupArea: z.string().trim().max(80, "Use at most 80 characters"),
     }),
-});
+    zones: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          /** Shown only; districts are fixed. */
+          district: z.string(),
+          fee: rupees.max(100_000),
+          estimatedDays: z
+            .string()
+            .trim()
+            .min(1, "Enter the delivery time")
+            .max(40, "Use at most 40 characters"),
+          isActive: z.boolean(),
+          flashAvailable: z.boolean(),
+        }),
+      )
+      .min(1)
+      .max(100)
+      .refine((zones) => zones.some((z) => z.isActive), {
+        message: "Keep at least one district on, or nobody can check out.",
+      }),
+  })
+  .superRefine((v, ctx) => {
+    if (!v.flash.enabled) return;
+    if (!v.flash.hours) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["flash", "hours"],
+        message: "Enter the pickup hours",
+      });
+    }
+    if (!v.flash.pickupArea) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["flash", "pickupArea"],
+        message: "Enter where orders are collected",
+      });
+    }
+  });
 
 export type DeliverySettingsValues = z.infer<typeof deliverySettingsSchema>;
 

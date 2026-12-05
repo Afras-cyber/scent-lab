@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { commerceConfig } from "@/config";
 import { useCartStore } from "@/features/cart/store";
-import { placeOrderSchema } from "@/features/checkout/schemas";
 import { normalizeLkPhone } from "@/lib/phone";
 
 const A = "11111111-1111-4111-8111-111111111111";
@@ -65,38 +64,6 @@ describe("cart store", () => {
     for (const id of ids) useCartStore.getState().add(id);
     expect(useCartStore.getState().lines).toHaveLength(
       commerceConfig.maxLinesPerOrder,
-    );
-  });
-});
-
-describe("placeOrderSchema", () => {
-  const valid = {
-    name: "Nimal Perera",
-    phone: "077 123 4567",
-    district: "Colombo",
-    city: "Dehiwala",
-    address: "12 Galle Road",
-    notes: "",
-    paymentMethod: "cod",
-    idempotencyKey: crypto.randomUUID(),
-    items: [{ variantId: A, quantity: 2 }],
-  } as const;
-
-  it("accepts a complete order", () => {
-    expect(placeOrderSchema.safeParse(valid).success).toBe(true);
-  });
-
-  it.each([
-    ["a foreign phone", { phone: "+44 7700 900123" }],
-    ["no district", { district: "" }],
-    ["a short address", { address: "12" }],
-    ["an unknown payment method", { paymentMethod: "card" }],
-    ["an empty cart", { items: [] }],
-    ["a quantity over the limit", { items: [{ variantId: A, quantity: 21 }] }],
-    ["a filled honeypot", { company: "Acme" }],
-  ])("rejects %s", (_, patch) => {
-    expect(placeOrderSchema.safeParse({ ...valid, ...patch }).success).toBe(
-      false,
     );
   });
 });

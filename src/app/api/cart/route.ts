@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getFreeDeliveryThreshold } from "@/features/catalog/queries";
+import { getDeliverySettings } from "@/features/catalog/queries";
 import { getCartItems } from "@/features/cart/queries";
 import { cartIdsSchema } from "@/features/cart/schemas";
 import type { CartDetails } from "@/features/cart/types";
@@ -15,9 +15,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
   }
 
-  const [items, freeDeliveryThreshold] = await Promise.all([
+  const [items, { freeDeliveryThreshold }] = await Promise.all([
     getCartItems(parsed.data),
-    getFreeDeliveryThreshold(),
+    getDeliverySettings(),
   ]);
   return NextResponse.json(
     { items, freeDeliveryThreshold } satisfies CartDetails,

@@ -70,12 +70,26 @@ export async function recordPayment(
   if (!parsed.success) return { ok: false, error: "INVALID_INPUT" };
   const { orderId, amount, method, reference } = parsed.data;
 
-  const { error } = await createSupabaseAdminClient().rpc("record_payment", {
+  const db = createSupabaseAdminClient();
+  // A bank transfer points at the slip the customer uploaded at checkout.
+  let slipPath: string | undefined;
+  if (method === "bank_transfer") {
+    const { data, error } = await db
+      .from("orders")
+      .select("payment_slip_path")
+      .eq("id", orderId)
+      .maybeSingle();
+    if (error) return toActionError("record_payment", error);
+    slipPath = data?.payment_slip_path ?? undefined;
+  }
+
+  const { error } = await db.rpc("record_payment", {
     p_order_id: orderId,
     p_amount_lkr: amount,
     p_method: method,
     p_recorded_by: admin.id,
     p_reference: reference || undefined,
+    p_slip_path: slipPath,
   });
   if (error) return toActionError("record_payment", error);
 

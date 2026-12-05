@@ -8,6 +8,7 @@ import {
   Settings,
   ShoppingBag,
   Star,
+  Truck,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import { usePathname } from "next/navigation";
 
 import { adminConfig } from "@/config";
 import { cn } from "@/lib/utils";
+import { fillMessage } from "@/lib/whatsapp/link";
 
 const icons = {
   dashboard: LayoutDashboard,
@@ -23,14 +25,24 @@ const icons = {
   products: Package,
   collections: Layers,
   banners: Image,
+  delivery: Truck,
   settings: Settings,
   staff: Users,
 } as const;
 
 type NavItem = (typeof adminConfig.nav)[number];
 
-/** Sidebar links on desktop, a scrolling row on mobile. */
-export function AdminNav({ items }: { items: readonly NavItem[] }) {
+/**
+ * Sidebar links on desktop, a scrolling row on mobile. Orders shows the
+ * number of new orders.
+ */
+export function AdminNav({
+  items,
+  newOrders = 0,
+}: {
+  items: readonly NavItem[];
+  newOrders?: number;
+}) {
   const pathname = usePathname();
 
   return (
@@ -43,10 +55,26 @@ export function AdminNav({ items }: { items: readonly NavItem[] }) {
               ? pathname === "/admin"
               : pathname.startsWith(item.href);
           const soon = "soon" in item && item.soon;
+          const badge = item.icon === "orders" ? newOrders : 0;
           const body = (
             <>
               <Icon className="size-4 shrink-0" aria-hidden />
               {item.label}
+              {badge > 0 && (
+                <span
+                  className={cn(
+                    "ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums",
+                    active
+                      ? "bg-brand-deep text-gold"
+                      : "bg-gold text-brand-deep",
+                  )}
+                >
+                  <span aria-hidden>{badge > 99 ? "99+" : badge}</span>
+                  <span className="sr-only">
+                    {fillMessage(adminConfig.newOrders, { count: badge })}
+                  </span>
+                </span>
+              )}
               {soon && (
                 <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-wide uppercase max-lg:hidden">
                   {adminConfig.soon}

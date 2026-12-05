@@ -4,42 +4,32 @@ import {
   CircleCheck,
   FileText,
   MessageCircle,
-  Upload,
 } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { checkoutConfig, whatsappConfig } from "@/config";
 import type { OrderSummary } from "@/features/checkout/last-order";
-import type { BankDetails } from "@/features/settings/queries";
 import { formatLKR } from "@/lib/format";
 import { fillMessage, waLink } from "@/lib/whatsapp/link";
+import { buildOrderConfirmMessage } from "@/lib/whatsapp/order-message";
 
 const copy = checkoutConfig.success;
 
 /**
  * Order success page body. With `order` (this browser placed it) it shows the
- * items, totals and payment steps; without it, only the Order ID from the URL
- * and the next steps, so a guessed code reveals nothing.
+ * items and totals and asks the customer to send the order to the shop on
+ * WhatsApp (nothing is sent automatically). Without it, only the Order ID
+ * from the URL and the next steps, so a guessed code reveals nothing.
  */
 export function OrderSuccess({
   code,
   order,
-  bank,
 }: {
   code: string;
   order: OrderSummary | null;
-  bank: BankDetails;
 }) {
   const total = order ? formatLKR(order.total) : null;
-  const helpLink = waLink(
-    order
-      ? fillMessage(whatsappConfig.messages.orderPlaced, {
-          orderCode: code,
-          total: total!,
-        })
-      : fillMessage(whatsappConfig.messages.orderHelp, { orderCode: code }),
-  );
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -78,6 +68,30 @@ export function OrderSuccess({
 
       {order && (
         <>
+          <section className="flex flex-col items-center gap-4 rounded-[20px] border-2 border-whatsapp/40 bg-card p-5 text-center sm:p-7">
+            <span className="rounded-full bg-whatsapp-soft px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-whatsapp uppercase">
+              {copy.confirm.title}
+            </span>
+            <p className="max-w-md text-sm text-muted-foreground">
+              {copy.confirm.text}
+            </p>
+            <Button
+              asChild
+              variant="whatsapp"
+              size="lg"
+              className="h-14 w-full text-base sm:w-auto sm:px-10"
+            >
+              <a
+                href={waLink(buildOrderConfirmMessage(order))}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle className="size-5" aria-hidden />
+                {copy.confirm.button}
+              </a>
+            </Button>
+          </section>
+
           <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 sm:p-6">
             <h2 className="text-lg font-semibold">{copy.items}</h2>
             <ul className="divide-y">
@@ -105,18 +119,22 @@ export function OrderSuccess({
                   {formatLKR(order.subtotal)}
                 </dd>
               </div>
-              <div className="flex justify-between text-muted-foreground">
-                <dt>{checkoutConfig.summary.delivery}</dt>
+              <div className="flex justify-between gap-4 text-muted-foreground">
+                <dt>{copy.delivery}</dt>
                 <dd
                   className={
-                    order.deliveryFee === 0
-                      ? "font-semibold text-whatsapp"
-                      : "font-semibold text-heading"
+                    order.deliveryMethod === "flash"
+                      ? "text-right text-muted-foreground"
+                      : order.deliveryFee === 0
+                        ? "font-semibold text-whatsapp"
+                        : "font-semibold text-heading"
                   }
                 >
-                  {order.deliveryFee === 0
-                    ? checkoutConfig.summary.free
-                    : formatLKR(order.deliveryFee)}
+                  {order.deliveryMethod === "flash"
+                    ? copy.flash
+                    : order.deliveryFee === 0
+                      ? checkoutConfig.summary.free
+                      : formatLKR(order.deliveryFee)}
                 </dd>
               </div>
               <div className="flex items-baseline justify-between pt-1">
@@ -144,64 +162,28 @@ export function OrderSuccess({
             </Button>
           </section>
 
-          {order.paymentMethod === "bank_transfer" ? (
-            <section className="flex flex-col gap-4 rounded-[20px] border-2 border-gold/40 bg-card p-5 sm:p-6">
-              <h2 className="text-lg font-semibold">{copy.bank.title}</h2>
-              <p className="text-sm text-muted-foreground">
-                {fillMessage(copy.bank.text, {
-                  total: total!,
-                  orderCode: code,
-                })}
-              </p>
-              <dl className="grid gap-3 rounded-2xl bg-muted p-4 text-sm sm:grid-cols-2">
-                {(
-                  [
-                    ["bankName", bank.bankName],
-                    ["accountName", bank.accountName],
-                    ["accountNumber", bank.accountNumber],
-                    ["branch", bank.branch],
-                  ] as const
-                ).map(([key, value]) => (
-                  <div key={key} className="flex flex-col gap-0.5">
-                    <dt className="text-xs text-muted-foreground">
-                      {copy.bank[key]}
-                    </dt>
-                    <dd className="font-semibold text-heading select-all">
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <Button asChild variant="whatsapp" size="lg">
-                <a
-                  href={waLink(
-                    fillMessage(whatsappConfig.messages.bankSlip, {
-                      orderCode: code,
-                      total: total!,
-                    }),
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Upload aria-hidden />
-                  {copy.sendSlip}
-                </a>
-              </Button>
-            </section>
-          ) : (
+          {order.paymentMethod === "bank_transfer" && (
             <p className="rounded-2xl bg-muted px-5 py-4 text-center text-sm text-heading">
-              {fillMessage(copy.codNote, { total: total! })}
+              {copy.verifyNote}
             </p>
           )}
         </>
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        {order?.paymentMethod !== "bank_transfer" && (
+        {!order && (
           <Button asChild variant="whatsapp" size="lg" className="sm:flex-1">
-            <a href={helpLink} target="_blank" rel="noopener noreferrer">
+            <a
+              href={waLink(
+                fillMessage(whatsappConfig.messages.orderHelp, {
+                  orderCode: code,
+                }),
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <MessageCircle className="size-5" aria-hidden />
-              {copy.confirmWhatsapp}
+              {copy.help}
             </a>
           </Button>
         )}

@@ -16,7 +16,14 @@ export const documentsConfig = {
   },
   subtotal: "Subtotal",
   delivery: "Delivery",
+  deliveryMethods: {
+    courier: "Courier",
+    flash: "Flash pickup",
+    pickup: "Store pickup",
+  },
   free: "FREE",
+  // Flash: the customer pays the Uber/PickMe rider, not us.
+  flashFee: "Paid to your rider",
   total: "Total",
   payment: "Payment",
   paidStamp: "PAID",

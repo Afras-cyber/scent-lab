@@ -54,6 +54,12 @@ export const adminConfig = {
       area: "catalog",
     },
     {
+      label: "Delivery",
+      href: "/admin/delivery",
+      icon: "delivery",
+      area: "settings",
+    },
+    {
       label: "Settings",
       href: "/admin/settings",
       icon: "settings",
@@ -67,6 +73,8 @@ export const adminConfig = {
     },
   ],
   soon: "Soon",
+  // {count}: pending orders, shown as a badge on Orders in the menu.
+  newOrders: "{count} new orders",
 
   roles: { admin: "Admin", staff: "Staff" },
   pagination: {
@@ -129,12 +137,20 @@ export const adminConfig = {
       refunded: "Refunded",
     },
     paymentMethods: { cod: "Cash on delivery", bank_transfer: "Bank transfer" },
+    deliveryMethods: {
+      courier: "Courier",
+      flash: "Flash",
+      pickup: "Store pickup",
+    },
 
     detail: {
       back: "All orders",
       // {date}
       placed: "Placed {date}",
       customer: "Customer",
+      whatsappNumber: "WhatsApp",
+      delivery: "Delivery",
+      flashNote: "The customer books an Uber or PickMe rider to collect it.",
       address: "Delivery address",
       email: "Email",
       notes: "Customer note",
@@ -171,6 +187,15 @@ export const adminConfig = {
         referencePlaceholder: "Bank reference or receipt number",
         submit: "Record payment",
         paidInFull: "Paid in full.",
+        viewSlip: "View payment slip",
+        slipTitle: "Payment slip",
+        // {orderCode}
+        slipText: "Uploaded by the customer at checkout for {orderCode}.",
+        openSlip: "Open in new tab",
+        downloadSlip: "Download",
+        slipError:
+          "The slip couldn't be loaded. Refresh the page and try again.",
+        noSlip: "No payment slip was uploaded.",
         cancelled: "Cancelled orders take no payments.",
       },
       whatsapp: {
@@ -203,6 +228,7 @@ export const adminConfig = {
       deliverTo: "Deliver to",
       collect: "Collect on delivery",
       prepaid: "Paid. Nothing to collect.",
+      flash: "Flash: the customer's rider collects this order.",
     },
   },
 
@@ -497,9 +523,56 @@ export const adminConfig = {
     },
   },
 
+  delivery: {
+    title: "Delivery",
+    text: "How orders reach customers. Changes reach checkout as soon as you save.",
+    free: {
+      title: "Free delivery",
+      text: "Courier delivery is free once the order subtotal reaches the minimum.",
+      enabled: "Offer free delivery",
+      enabledHint: "When off, every courier order pays its district's fee.",
+      threshold: "Minimum order (Rs)",
+      thresholdHint: "Use 0 to make every courier delivery free.",
+    },
+    flash: {
+      title: "Flash delivery",
+      text: "The customer books an Uber or PickMe rider to collect the order from you, so checkout charges no delivery fee. It is offered only in the districts ticked under Flash below.",
+      enabled: "Offer Flash delivery",
+      enabledHint: "When off, checkout doesn't show Flash at all.",
+      hours: "Pickup hours",
+      hoursPlaceholder: "e.g. 11 AM – 6:30 PM",
+      pickupArea: "Pickup area",
+      pickupAreaPlaceholder: "e.g. Dehiwala",
+      pickupAreaHint: "Shown at checkout. Give the area, not the full address.",
+      // {count}
+      districtsOn: {
+        one: "Offered in {count} district",
+        other: "Offered in {count} districts",
+      },
+      noDistricts: "Tick at least one district under Flash below.",
+    },
+    pickup: {
+      title: "Store pickup",
+      text: 'Shown at checkout as "Coming soon". Customers can\'t choose it yet.',
+      badge: "Coming soon",
+    },
+    zones: "Districts",
+    zonesHint:
+      "Customers can only pick districts that are on. The delivery time shows at checkout and in the product page checker.",
+    district: "District",
+    fee: "Fee (Rs)",
+    estimatedDays: "Delivery time",
+    estimatedDaysPlaceholder: "e.g. 2–4 days",
+    isActive: "Deliver here",
+    flashColumn: "Flash",
+    // {on}, {total}
+    activeCount: "{on} of {total} districts on",
+    save: "Save delivery settings",
+  },
+
   settings: {
     title: "Settings",
-    text: "Delivery charges and bank details. Changes reach the shop as soon as you save.",
+    text: "Bank details for customers who pay by bank transfer. Delivery fees and methods are on the Delivery page.",
     // {date}, {name}
     changed: "Last changed {date} by {name}",
     // {date}
@@ -509,28 +582,9 @@ export const adminConfig = {
     saved: "Saved.",
     unsaved: "You have unsaved changes.",
 
-    delivery: {
-      title: "Delivery",
-      text: "Checkout adds the district's fee, or nothing once the order reaches the free delivery amount.",
-      freeThreshold: "Free delivery from (Rs)",
-      freeThresholdHint:
-        "Orders at or above this subtotal deliver free. Use 0 to make every delivery free.",
-      zones: "Districts",
-      zonesHint:
-        "Customers can only pick districts that are on. The delivery time shows in the product page checker.",
-      district: "District",
-      fee: "Fee (Rs)",
-      estimatedDays: "Delivery time",
-      estimatedDaysPlaceholder: "e.g. 2–4 days",
-      isActive: "Deliver here",
-      // {on}, {total}
-      activeCount: "{on} of {total} districts on",
-      save: "Save delivery settings",
-    },
-
     bank: {
       title: "Bank transfer details",
-      text: "Shown to customers who choose bank transfer, after they place the order. Leave a field empty to use the value from setup (shown in grey).",
+      text: "Shown at checkout next to the slip upload. Leave a field empty to use the value from setup (shown in grey).",
       bankName: "Bank",
       accountName: "Account name",
       accountNumber: "Account number",

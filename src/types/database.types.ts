@@ -49,14 +49,14 @@ export type Database = {
                   ]
                 },"delivery_zones": {
                   Row: {
-                    "district": string,"estimated_days": string,"fee_lkr": number,"id": string,"is_active": boolean,"sort_order": number
+                    "district": string,"estimated_days": string,"fee_lkr": number,"flash_available": boolean,"id": string,"is_active": boolean,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "district": string,"estimated_days": string,"fee_lkr": number,"id"?: string,"is_active"?: boolean,"sort_order"?: number
+                    "district": string,"estimated_days": string,"fee_lkr": number,"flash_available"?: boolean,"id"?: string,"is_active"?: boolean,"sort_order"?: number
                   }
                   Update: {
-                    "district"?: string,"estimated_days"?: string,"fee_lkr"?: number,"id"?: string,"is_active"?: boolean,"sort_order"?: number
+                    "district"?: string,"estimated_days"?: string,"fee_lkr"?: number,"flash_available"?: boolean,"id"?: string,"is_active"?: boolean,"sort_order"?: number
                   }
                   Relationships: [
                     
@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "id": string,"line_total_lkr": number | null,"order_id": string,"product_name": string,"quantity": number,"sku": string | null,"unit_price_lkr": number,"variant_id": string | null,"variant_label": string
+                    "id": string,"line_total_lkr": number | null,"order_id": string,"product_name": string,"product_slug": string | null,"quantity": number,"sku": string | null,"unit_price_lkr": number,"variant_id": string | null,"variant_label": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"line_total_lkr"?: never,"order_id": string,"product_name": string,"quantity": number,"sku"?: string | null,"unit_price_lkr": number,"variant_id"?: string | null,"variant_label": string
+                    "id"?: string,"line_total_lkr"?: never,"order_id": string,"product_name": string,"product_slug"?: string | null,"quantity": number,"sku"?: string | null,"unit_price_lkr": number,"variant_id"?: string | null,"variant_label": string
                   }
                   Update: {
-                    "id"?: string,"line_total_lkr"?: never,"order_id"?: string,"product_name"?: string,"quantity"?: number,"sku"?: string | null,"unit_price_lkr"?: number,"variant_id"?: string | null,"variant_label"?: string
+                    "id"?: string,"line_total_lkr"?: never,"order_id"?: string,"product_name"?: string,"product_slug"?: string | null,"quantity"?: number,"sku"?: string | null,"unit_price_lkr"?: number,"variant_id"?: string | null,"variant_label"?: string
                   }
                   Relationships: [
                     {
@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address_line": string,"city": string,"code": string,"created_at": string,"customer_name": string,"delivery_fee_lkr": number,"district": string,"email": string | null,"id": string,"idempotency_key": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"phone_e164": string,"status": Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at": string
+                    "address_line": string,"city": string,"code": string,"created_at": string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method": Database["public"]['Enums']["delivery_method"],"district": string,"email": string | null,"id": string,"idempotency_key": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"phone_e164": string,"status": Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at": string,"whatsapp_e164": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_line": string,"city": string,"code"?: string,"created_at"?: string,"customer_name": string,"delivery_fee_lkr": number,"district": string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164": string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at"?: string
+                    "address_line": string,"city": string,"code"?: string,"created_at"?: string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"district": string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164": string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at"?: string,"whatsapp_e164"?: string | null
                   }
                   Update: {
-                    "address_line"?: string,"city"?: string,"code"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee_lkr"?: number,"district"?: string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164"?: string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr"?: number,"total_lkr"?: number,"updated_at"?: string
+                    "address_line"?: string,"city"?: string,"code"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee_lkr"?: number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"district"?: string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164"?: string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr"?: number,"total_lkr"?: number,"updated_at"?: string,"whatsapp_e164"?: string | null
                   }
                   Relationships: [
                     
@@ -360,7 +360,7 @@ isOneToOne: false
           }
           Functions: {
             "create_order":
-{ Args: { "p_address_line": string,"p_city": string,"p_customer_name": string,"p_district": string,"p_email"?: string,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_phone_e164": string }; Returns: Json
+{ Args: { "p_address_line": string,"p_city": string,"p_customer_name": string,"p_delivery_method"?: Database["public"]['Enums']["delivery_method"],"p_district": string,"p_email"?: string,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_phone_e164": string,"p_slip_path"?: string,"p_whatsapp_e164"?: string }; Returns: Json
                            },
 "delete_product":
 { Args: { "p_product_id": string }; Returns: Json
@@ -383,7 +383,7 @@ isOneToOne: false
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
                            },
 "save_delivery_settings":
-{ Args: { "p_admin_id": string,"p_free_threshold_lkr": number,"p_zones": Json }; Returns: undefined
+{ Args: { "p_admin_id": string,"p_flash": Json,"p_free_enabled": boolean,"p_free_threshold_lkr": number,"p_zones": Json }; Returns: undefined
                            },
 "save_product":
 { Args: { "p_collection_ids": (string)[],"p_notes": Json,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: Json
@@ -396,7 +396,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "admin_role": "admin"|"staff","order_status": "pending"|"confirmed"|"packed"|"dispatched"|"delivered"|"cancelled"|"returned","payment_method": "cod"|"bank_transfer","payment_status": "unpaid"|"awaiting_verification"|"paid"|"refunded","review_status": "pending"|"approved"|"rejected"
+            "admin_role": "admin"|"staff","delivery_method": "courier"|"flash"|"pickup","order_status": "pending"|"confirmed"|"packed"|"dispatched"|"delivered"|"cancelled"|"returned","payment_method": "cod"|"bank_transfer","payment_status": "unpaid"|"awaiting_verification"|"paid"|"refunded","review_status": "pending"|"approved"|"rejected"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -512,7 +512,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "admin_role": ["admin", "staff"],"order_status": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled", "returned"],"payment_method": ["cod", "bank_transfer"],"payment_status": ["unpaid", "awaiting_verification", "paid", "refunded"],"review_status": ["pending", "approved", "rejected"]
+            "admin_role": ["admin", "staff"],"delivery_method": ["courier", "flash", "pickup"],"order_status": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled", "returned"],"payment_method": ["cod", "bank_transfer"],"payment_status": ["unpaid", "awaiting_verification", "paid", "refunded"],"review_status": ["pending", "approved", "rejected"]
           }
         }
 } as const

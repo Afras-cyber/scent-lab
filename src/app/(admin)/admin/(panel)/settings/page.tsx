@@ -2,27 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { BankDetailsForm } from "@/components/admin/settings/bank-details-form";
-import { DeliverySettingsForm } from "@/components/admin/settings/delivery-settings-form";
+import { changeText } from "@/components/admin/settings/change-text";
 import { adminConfig } from "@/config";
-import {
-  getAdminSettings,
-  type SettingChange,
-} from "@/features/settings/admin-queries";
+import { getAdminBankDetails } from "@/features/settings/admin-queries";
 import { requireAdmin } from "@/lib/auth/guards";
-import { formatDateTime } from "@/lib/format";
-import { fillMessage } from "@/lib/whatsapp/link";
 
 const copy = adminConfig.settings;
 
 export const metadata: Metadata = { title: copy.title };
-
-function changeText(change: SettingChange) {
-  if (!change) return copy.neverChanged;
-  const date = formatDateTime(change.at);
-  return change.by
-    ? fillMessage(copy.changed, { date, name: change.by })
-    : fillMessage(copy.changedNoName, { date });
-}
 
 export default function AdminSettingsPage() {
   return (
@@ -33,7 +20,7 @@ export default function AdminSettingsPage() {
       </div>
       <Suspense
         fallback={
-          <div className="h-[600px] animate-pulse rounded-[20px] bg-muted" />
+          <div className="h-[420px] max-w-2xl animate-pulse rounded-[20px] bg-muted" />
         }
       >
         <Settings />
@@ -44,16 +31,12 @@ export default function AdminSettingsPage() {
 
 async function Settings() {
   await requireAdmin("settings");
-  const settings = await getAdminSettings();
+  const bank = await getAdminBankDetails();
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-      <DeliverySettingsForm
-        defaultValues={settings.delivery}
-        change={changeText(settings.deliveryChange)}
-      />
+    <div className="max-w-2xl">
       <BankDetailsForm
-        defaultValues={settings.bank}
-        change={changeText(settings.bankChange)}
+        defaultValues={bank.values}
+        change={changeText(bank.change)}
       />
     </div>
   );
