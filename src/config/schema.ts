@@ -853,32 +853,55 @@ export const adminConfigSchema = z.object({
       SERVER_ERROR: z.string().min(1),
     }),
   }),
-  nav: z
+  navGroups: z
     .array(
       z.object({
         label: z.string().min(1),
-        href: z.string().startsWith("/admin"),
-        icon: z.enum([
-          "dashboard",
-          "orders",
-          "reviews",
-          "products",
-          "collections",
-          "banners",
-          "delivery",
-          "settings",
-          "staff",
-          "account",
-        ]),
-        area: z
-          .enum(["orders", "reviews", "catalog", "settings", "staff"])
-          .optional(),
-        soon: z.boolean().optional(),
+        items: z
+          .array(
+            z.object({
+              label: z.string().min(1),
+              href: z.string().startsWith("/admin"),
+              icon: z.enum([
+                "dashboard",
+                "orders",
+                "reviews",
+                "products",
+                "collections",
+                "banners",
+                "delivery",
+                "settings",
+                "staff",
+              ]),
+              area: z
+                .enum(["orders", "reviews", "catalog", "settings", "staff"])
+                .optional(),
+            }),
+          )
+          .min(1),
       }),
     )
     .min(1),
-  soon: z.string().min(1),
+  bottomNav: z.object({ home: z.string().min(1), more: z.string().min(1) }),
+  menu: z.object({
+    open: z.string().min(1),
+    close: z.string().min(1),
+    collapse: z.string().min(1),
+    expand: z.string().min(1),
+    account: z.string().min(1),
+  }),
+  search: z.object({
+    placeholder: z.string().min(1),
+    pagePlaceholder: z.string().min(1),
+    label: z.string().min(1),
+    cancel: z.string().min(1),
+    help: z.string().min(1),
+    quick: z.string().min(1),
+    newOrders: z.string().min(1),
+    toVerify: z.string().min(1),
+  }),
   newOrders: z.string().includes("{count}"),
+  newReviews: z.string().includes("{count}"),
   roles: z.object({ admin: z.string().min(1), staff: z.string().min(1) }),
   pagination: z.object({
     previous: z.string().min(1),

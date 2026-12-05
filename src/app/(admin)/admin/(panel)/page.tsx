@@ -1,6 +1,7 @@
 import { Banknote, CalendarDays, ShoppingBag, Star } from "lucide-react";
 import { Suspense } from "react";
 
+import { OrderSearchForm } from "@/components/admin/order-search";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatCard, type StatCardProps } from "@/components/admin/stat-card";
 import { adminConfig } from "@/config";
@@ -83,6 +84,12 @@ async function Dashboard() {
           name: admin.name.split(" ")[0] ?? admin.name,
         })}
         text={copy.text}
+      />
+      <OrderSearchForm
+        variant="light"
+        scope="page"
+        placeholder={adminConfig.search.pagePlaceholder}
+        className="max-w-3xl"
       />
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {cards.map((card) => (

@@ -1,7 +1,6 @@
 import type { AdminConfig } from "./schema";
 
-// Copy and navigation for the staff area (/admin). Items marked `soon` are
-// shown disabled until their page ships.
+// Copy and navigation for the staff area (/admin).
 export const adminConfig = {
   title: "Admin",
 
@@ -21,61 +20,97 @@ export const adminConfig = {
     },
   },
 
-  nav: [
-    { label: "Dashboard", href: "/admin", icon: "dashboard" },
+  // Sidebar and drawer menu, in groups. Items with an `area` show only to
+  // roles that can open it (`canAccess`); empty groups are hidden.
+  navGroups: [
     {
-      label: "Orders",
-      href: "/admin/orders",
-      icon: "orders",
-      area: "orders",
+      label: "Operations",
+      items: [
+        { label: "Dashboard", href: "/admin", icon: "dashboard" },
+        {
+          label: "Orders",
+          href: "/admin/orders",
+          icon: "orders",
+          area: "orders",
+        },
+      ],
     },
     {
-      label: "Reviews",
-      href: "/admin/reviews",
-      icon: "reviews",
-      area: "reviews",
+      label: "Catalog",
+      items: [
+        {
+          label: "Products",
+          href: "/admin/products",
+          icon: "products",
+          area: "catalog",
+        },
+        {
+          label: "Collections",
+          href: "/admin/collections",
+          icon: "collections",
+          area: "catalog",
+        },
+        {
+          label: "Banners",
+          href: "/admin/banners",
+          icon: "banners",
+          area: "catalog",
+        },
+      ],
     },
     {
-      label: "Products",
-      href: "/admin/products",
-      icon: "products",
-      area: "catalog",
+      label: "Customers",
+      items: [
+        {
+          label: "Reviews",
+          href: "/admin/reviews",
+          icon: "reviews",
+          area: "reviews",
+        },
+      ],
     },
     {
-      label: "Collections",
-      href: "/admin/collections",
-      icon: "collections",
-      area: "catalog",
+      label: "Admin",
+      items: [
+        {
+          label: "Delivery",
+          href: "/admin/delivery",
+          icon: "delivery",
+          area: "settings",
+        },
+        {
+          label: "Settings",
+          href: "/admin/settings",
+          icon: "settings",
+          area: "settings",
+        },
+        { label: "Staff", href: "/admin/staff", icon: "staff", area: "staff" },
+      ],
     },
-    {
-      label: "Banners",
-      href: "/admin/banners",
-      icon: "banners",
-      area: "catalog",
-    },
-    {
-      label: "Delivery",
-      href: "/admin/delivery",
-      icon: "delivery",
-      area: "settings",
-    },
-    {
-      label: "Settings",
-      href: "/admin/settings",
-      icon: "settings",
-      area: "settings",
-    },
-    {
-      label: "Staff",
-      href: "/admin/staff",
-      icon: "staff",
-      area: "staff",
-    },
-    { label: "My account", href: "/admin/account", icon: "account" },
   ],
-  soon: "Soon",
-  // {count}: pending orders, shown as a badge on Orders in the menu.
+  // Phone tab bar: Home, Orders, the search button, Products (Reviews for
+  // roles without the catalog) and More, which opens the menu.
+  bottomNav: { home: "Home", more: "More" },
+  menu: {
+    open: "Open menu",
+    close: "Close menu",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
+    account: "My account",
+  },
+  search: {
+    placeholder: "Find an order…",
+    pagePlaceholder: "Search orders by ID, name or phone…",
+    label: "Search orders",
+    cancel: "Cancel",
+    help: "Order ID (10482), phone (077 123 4567) or customer name.",
+    quick: "Quick filters",
+    newOrders: "New orders",
+    toVerify: "Bank transfers to verify",
+  },
+  // {count}: pending orders / reviews, shown as badges in the menu.
   newOrders: "{count} new orders",
+  newReviews: "{count} reviews to moderate",
 
   roles: { admin: "Admin", staff: "Staff" },
   pagination: {

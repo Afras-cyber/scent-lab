@@ -88,3 +88,14 @@ export async function getReviewCounts(): Promise<Record<ReviewStatus, number>> {
     REVIEW_STATUSES.map((status, i) => [status, results[i]?.count ?? 0]),
   ) as Record<ReviewStatus, number>;
 }
+
+/** Reviews waiting for moderation, for the badge on Reviews in the menu. Live. */
+export async function getPendingReviewCount(): Promise<number> {
+  await requireAdmin("reviews");
+  const { count, error } = await createSupabaseAdminClient()
+    .from("reviews")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending");
+  if (error) throw new Error(`Pending review count failed: ${error.code}`);
+  return count ?? 0;
+}

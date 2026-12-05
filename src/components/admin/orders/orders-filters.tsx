@@ -2,6 +2,7 @@ import { Banknote, Search, X } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 
+import { SEARCH_ATTR } from "@/components/admin/order-search-href";
 import { adminConfig } from "@/config";
 import type { OrderCounts } from "@/features/orders/admin-queries";
 import type { OrderListParams } from "@/features/orders/schemas";
@@ -96,7 +97,8 @@ export function OrdersFilters({
             defaultValue={params.q}
             placeholder={copy.search.placeholder}
             maxLength={100}
-            className="h-11 w-full rounded-full border border-input bg-card pr-12 pl-11 text-sm text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
+            {...{ [SEARCH_ATTR]: "page" }}
+            className="h-11 w-full rounded-full border border-input bg-card pr-12 pl-11 text-base text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {params.q ? (
             <Link
