@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -84,13 +84,24 @@ async function EditStaff({
         />
         <div className="flex flex-col gap-6">
           <SignInDetails member={member} />
-          <PasswordForm
-            staffId={member.id}
-            isSelf={isSelf}
-            changed={fillMessage(copy.password.changed, {
-              date: formatDateTime(member.passwordChangedAt),
-            })}
-          />
+          {isSelf ? (
+            <Section title={copy.password.title} hint={copy.password.selfText}>
+              <Link
+                href="/admin/account"
+                className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-heading hover:underline"
+              >
+                {copy.password.selfLink}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </Section>
+          ) : (
+            <PasswordForm
+              staffId={member.id}
+              changed={fillMessage(copy.password.changed, {
+                date: formatDateTime(member.passwordChangedAt),
+              })}
+            />
+          )}
         </div>
       </div>
     </div>

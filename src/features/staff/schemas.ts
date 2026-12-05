@@ -21,12 +21,12 @@ export const staffFormSchema = z.object({
 export type StaffFormValues = z.infer<typeof staffFormSchema>;
 
 // The login form accepts up to 200 characters.
-const password = z
+export const newPassword = z
   .string()
   .min(12, "Use at least 12 characters")
   .max(200, "Use at most 200 characters");
 
-const passwordFields = { password, confirm: z.string() };
+const passwordFields = { password: newPassword, confirm: z.string() };
 
 const passwordsMatch = {
   check: (v: { password: string; confirm: string }) => v.password === v.confirm,

@@ -71,6 +71,7 @@ export const adminConfig = {
       icon: "staff",
       area: "staff",
     },
+    { label: "My account", href: "/admin/account", icon: "account" },
   ],
   soon: "Soon",
   // {count}: pending orders, shown as a badge on Orders in the menu.
@@ -675,7 +676,8 @@ export const adminConfig = {
       title: "Password",
       text: "Set a new password when someone forgets theirs. It ends the lockout and signs them out on every device.",
       selfText:
-        "Change your password. You'll be signed out everywhere, this browser included, and sign in again with the new one.",
+        "Change your own password on My account, with your current one.",
+      selfLink: "Go to My account",
       // {date}
       changed: "Last changed {date}",
       save: "Set new password",
@@ -701,6 +703,33 @@ export const adminConfig = {
         "You can't remove your own admin role or switch yourself off.",
       LAST_ADMIN:
         "The shop needs at least one active admin. Make someone else an admin first.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  account: {
+    title: "My account",
+    text: "Your sign-in details. Ask an admin to change your name, email or role.",
+    details: "Account",
+    name: "Name",
+    email: "Email",
+    role: "Role",
+    password: {
+      title: "Change password",
+      text: "You'll be signed out everywhere, this browser included, and sign in again with the new password.",
+      current: "Current password",
+      new: "New password",
+      newHint: "At least 12 characters.",
+      confirm: "Repeat new password",
+      // {date}
+      changed: "Last changed {date}",
+      save: "Change password",
+      saving: "Changing…",
+    },
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      WRONG_PASSWORD: "Your current password is wrong.",
+      RATE_LIMITED: "Too many tries. Please wait 15 minutes and try again.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

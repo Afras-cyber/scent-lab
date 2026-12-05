@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CircleUser,
   Image,
   LayoutDashboard,
   Layers,
@@ -28,6 +29,7 @@ const icons = {
   delivery: Truck,
   settings: Settings,
   staff: Users,
+  account: CircleUser,
 } as const;
 
 type NavItem = (typeof adminConfig.nav)[number];
