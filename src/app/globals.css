@@ -129,6 +129,8 @@
   --animate-slide-out-right: slide-out-right 200ms ease-in;
   --animate-slide-in-bottom: slide-in-bottom 300ms var(--ease-brand);
   --animate-slide-out-bottom: slide-out-bottom 200ms ease-in;
+  /* The light that sweeps across the offer bar, then rests. */
+  --animate-offer-shine: offer-shine 7s var(--ease-brand) infinite;
 
   @keyframes fade-in {
     from {
@@ -170,6 +172,15 @@
       transform: translateY(100%);
     }
   }
+  @keyframes offer-shine {
+    0% {
+      transform: translateX(-120%) skewX(-20deg);
+    }
+    35%,
+    100% {
+      transform: translateX(400%) skewX(-20deg);
+    }
+  }
 }
 
 /* Dark green gradient used by hero and featured cards. */
@@ -178,6 +189,19 @@
     135deg,
     var(--brand-deep),
     var(--brand-mid)
+  );
+}
+
+/* Emerald gradient of the offer bar: deep edges that meet the dark header,
+   a brighter middle that draws the eye (white text stays above 5:1). */
+@utility bg-offer-gradient {
+  background-image: linear-gradient(
+    105deg,
+    #04362b 0%,
+    #076349 38%,
+    #0b7a5a 55%,
+    #076349 72%,
+    #04362b 100%
   );
 }
 

@@ -16,15 +16,19 @@ export function Countdown({
   endsAt,
   template,
   className,
+  timeClassName,
 }: {
   endsAt: string;
   template: string;
   className?: string;
+  /** For the time itself; `data-final-day` is set in the last 24 hours. */
+  timeClassName?: string;
 }) {
   const router = useRouter();
   const now = useNow();
   const time = now === null ? null : formatCountdown(endsAt, now);
   const ended = now !== null && time === null;
+  const finalDay = now !== null && Date.parse(endsAt) - now < 86_400_000;
 
   useEffect(() => {
     if (ended) router.refresh();
@@ -38,7 +42,12 @@ export function Countdown({
       <time
         role="timer"
         dateTime={endsAt}
-        className={cn("tabular-nums", time === null && "opacity-0")}
+        data-final-day={finalDay || undefined}
+        className={cn(
+          "tabular-nums",
+          time === null && "opacity-0",
+          timeClassName,
+        )}
       >
         {time ?? "0d 00h 00m"}
       </time>

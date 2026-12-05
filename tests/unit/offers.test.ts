@@ -8,6 +8,8 @@ import {
 } from "@/features/catalog/schemas";
 import type { ProductRow } from "@/features/catalog/types";
 import { formatCountdown } from "@/features/offers/countdown";
+import { offerBadge, offerHref } from "@/features/offers/display";
+import { offerCloseKey, offerHiddenCss } from "@/features/offers/dismiss";
 import {
   bestOfferPrice,
   offerApply,
@@ -238,5 +240,29 @@ describe("formatCountdown", () => {
   it("returns null once the offer has ended", () => {
     expect(formatCountdown(end, before(0))).toBeNull();
     expect(formatCountdown(end, before(-5))).toBeNull();
+  });
+});
+
+describe("offer bar", () => {
+  it("labels the pill by discount type", () => {
+    expect(offerBadge(oudTen)).toBe("10% OFF");
+    expect(offerBadge(musk500)).toBe("Rs 500 OFF");
+  });
+
+  it("links one collection to its page, anything else to the shop", () => {
+    expect(offerHref({ ...oudTen, collectionSlugs: ["oud"] })).toBe(
+      "/collections/oud",
+    );
+    expect(
+      offerHref({ ...oudTen, collectionSlugs: ["oud", "attar-oils"] }),
+    ).toBe("/shop?offer=oud-ten");
+    expect(offerHref(allTwenty)).toBe("/shop?offer=all-twenty");
+  });
+
+  it("keys closing to the offer version, so an edit shows it again", () => {
+    expect(offerCloseKey(oudTen)).toBe("oud-ten:2026-12-05T00:00:00Z");
+    expect(offerHiddenCss("a:b")).toBe(
+      'html[data-offer-closed="a:b"] [data-offer-bar]{display:none}',
+    );
   });
 });
