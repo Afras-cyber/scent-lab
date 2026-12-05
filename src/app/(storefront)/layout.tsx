@@ -2,6 +2,7 @@ import { CartDrawerLoader } from "@/components/cart/cart-drawer-loader";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { OfferBar } from "@/components/layout/offer-bar";
 import { TopBar } from "@/components/layout/top-bar";
 import { WhatsappFloat } from "@/components/layout/whatsapp-float";
 import { QuickViewDialog } from "@/components/product/quick-view-dialog";
@@ -16,6 +17,7 @@ export default function StorefrontLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
+      <OfferBar />
       <TopBar />
       <Header />
       <main id="main" className="flex-1">

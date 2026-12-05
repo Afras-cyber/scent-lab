@@ -56,6 +56,12 @@ export const adminConfig = {
           icon: "banners",
           area: "catalog",
         },
+        {
+          label: "Offers",
+          href: "/admin/offers",
+          icon: "offers",
+          area: "catalog",
+        },
       ],
     },
     {
@@ -611,6 +617,108 @@ export const adminConfig = {
       IMAGE_REQUIRED: "Add the desktop image.",
       IMAGE_INVALID:
         "That file isn't a supported image (JPG, PNG, WebP or AVIF up to 5 MB).",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  offers: {
+    title: "Offers",
+    text: "Time-limited discounts. When several live offers cover a product, it gets the lowest price; offers never add up. The offer bar shows the first live offer marked for it, so move a new sale to the top.",
+    add: "New offer",
+    statuses: {
+      live: "Live",
+      scheduled: "Scheduled",
+      ended: "Ended",
+      off: "Off",
+    },
+    inBar: "In the offer bar",
+    // What the offer covers. {count}
+    scopes: {
+      all: "All products",
+      collections: { one: "{count} collection", other: "{count} collections" },
+      products: { one: "{count} product", other: "{count} products" },
+    },
+    // {date}
+    from: "From {date}",
+    until: "Until {date}",
+    endedOn: "Ended {date}",
+    moveUp: "Move up",
+    moveDown: "Move down",
+    empty: "No offers yet. Create one to put products on sale for a while.",
+
+    form: {
+      newTitle: "New offer",
+      back: "All offers",
+      save: "Save offer",
+      create: "Create offer",
+      saving: "Saving…",
+      saved: "Saved. The shop shows the new prices now.",
+      unsaved: "You have unsaved changes.",
+      details: "Details",
+      title: "Name",
+      titleHint:
+        "Shown to customers in the offer bar, cart and invoice, e.g. Avurudu Sale.",
+      slug: "URL name",
+      // {url}
+      slugHint: "The offer bar links to {url}",
+      discount: "Discount",
+      discountHint:
+        "Taken off the price of each size. Prices are rounded to whole rupees.",
+      discountType: "Type",
+      discountTypes: { percent: "Percent off", fixed: "Rupees off" },
+      percentValue: "Percent",
+      fixedValue: "Amount (Rs)",
+      // {price}
+      fixedTooLarge:
+        "Must be below {price}, the lowest price this offer covers.",
+      // {from} {to}: an example price before and after.
+      example: "Example: {from} becomes {to}",
+      scope: "Products",
+      scopeHint: "Archived products and sizes are never discounted.",
+      scopeType: "Applies to",
+      scopeTypes: {
+        all: "Everything",
+        collections: "Collections",
+        products: "Picked products",
+      },
+      collections: "Collections",
+      hiddenCollection: "hidden",
+      products: "Products",
+      searchProducts: "Search products",
+      archivedProduct: "archived",
+      noProducts: "No products match.",
+      // {count}
+      picked: { one: "{count} picked", other: "{count} picked" },
+      covers: {
+        none: "Covers no products on sale yet.",
+        one: "Covers {count} product on sale.",
+        other: "Covers {count} products on sale.",
+      },
+      schedule: "Schedule",
+      scheduleHint:
+        "Sri Lanka time. Leave the start empty to begin as soon as you save. Prices switch on time; the shop checks again within 5 minutes at most.",
+      isActive: "On",
+      isActiveHint: "Turn off to stop the offer whatever the dates.",
+      startsAt: "Starts (optional)",
+      endsAt: "Ends",
+      showInBar: "Show in the offer bar",
+      showInBarHint:
+        "The strip at the top of the shop, with a countdown to the end.",
+    },
+
+    delete: {
+      button: "Delete offer",
+      confirm:
+        "Delete this offer for good? Past orders keep the prices they were charged.",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      OFFER_NOT_FOUND: "This offer no longer exists.",
+      SLUG_TAKEN: "Another offer already uses this URL name.",
+      EMPTY_SCOPE: "Pick at least one collection or product.",
+      DISCOUNT_TOO_LARGE:
+        "The amount must be below the lowest price this offer covers.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

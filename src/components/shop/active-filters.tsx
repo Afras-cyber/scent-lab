@@ -28,7 +28,11 @@ function priceLabel(min?: number, max?: number) {
 export function activeChips(
   scope: ListingScope,
   filters: ShopFilters,
-  names: { collections: Map<string, string>; notes: Map<string, string> },
+  names: {
+    collections: Map<string, string>;
+    notes: Map<string, string>;
+    offers: Map<string, string>;
+  },
 ): Chip[] {
   const chips: Chip[] = [];
   const without = (patch: Partial<ShopFilters>) =>
@@ -66,6 +70,14 @@ export function activeChips(
       key: "sale",
       label: "On sale",
       href: without({ sale: undefined }),
+    });
+  }
+  if (filters.offer) {
+    chips.push({
+      key: "offer",
+      label:
+        names.offers.get(filters.offer) ?? filters.offer.replaceAll("-", " "),
+      href: without({ offer: undefined }),
     });
   }
   if (filters.occasion) {

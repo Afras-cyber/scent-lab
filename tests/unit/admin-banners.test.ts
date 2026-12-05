@@ -3,10 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   bannerFormSchema,
   bannerStatus,
-  colomboInputToIso,
   EMPTY_BANNER,
-  isoToColomboInput,
 } from "@/features/banners/schemas";
+import { colomboInputToIso, isoToColomboInput } from "@/lib/colombo-time";
 
 describe("Sri Lanka schedule times", () => {
   it("reads datetime-local values as UTC+05:30", () => {

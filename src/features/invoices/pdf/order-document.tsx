@@ -86,6 +86,7 @@ const s = StyleSheet.create({
     borderTopColor: color.deep,
   },
   grandText: { fontFamily: "Helvetica-Bold", fontSize: 13 },
+  savings: { textAlign: "right" },
   paid: {
     marginTop: 24,
     alignSelf: "flex-start",
@@ -226,6 +227,11 @@ export function OrderDocument({ doc }: { doc: OrderDocumentData }) {
             <Text style={s.grandText}>{copy.total}</Text>
             <Text style={s.grandText}>{formatLKR(doc.total)}</Text>
           </View>
+          {doc.discount > 0 && (
+            <Text style={[s.small, s.savings]}>
+              {fillMessage(copy.savings, { amount: formatLKR(doc.discount) })}
+            </Text>
+          )}
         </View>
 
         {doc.paid && (

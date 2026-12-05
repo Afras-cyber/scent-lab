@@ -2,6 +2,9 @@
 begin;
 select plan(29);
 
+-- The seed's sample offer would change these prices; 10_offers covers offers.
+delete from public.offers;
+
 set local role service_role;
 
 create temporary table t_variants as

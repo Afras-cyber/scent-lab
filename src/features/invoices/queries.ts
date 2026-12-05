@@ -32,6 +32,8 @@ export type OrderDocument = {
     lineTotal: number;
   }[];
   subtotal: number;
+  /** Offer savings, already taken off the subtotal. */
+  discount: number;
   deliveryFee: number;
   total: number;
   paymentMethod: PaymentMethod;
@@ -60,7 +62,7 @@ export async function getOrderDocument(
     .from("orders")
     .select(
       `code, customer_name, phone_e164, city, district, payment_method, delivery_method,
-       payment_status, status, subtotal_lkr, delivery_fee_lkr, total_lkr, created_at,
+       payment_status, status, subtotal_lkr, discount_lkr, delivery_fee_lkr, total_lkr, created_at,
        order_items (product_name, variant_label, quantity, unit_price_lkr, line_total_lkr),
        payments (amount_lkr, received_at)`,
     )
@@ -108,6 +110,7 @@ export async function getOrderDocument(
       lineTotal: i.line_total_lkr ?? i.unit_price_lkr * i.quantity,
     })),
     subtotal: data.subtotal_lkr,
+    discount: data.discount_lkr,
     deliveryFee: data.delivery_fee_lkr,
     total: data.total_lkr,
     paymentMethod: data.payment_method,

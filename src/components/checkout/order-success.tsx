@@ -143,6 +143,18 @@ export function OrderSuccess({
                 </dt>
                 <dd className="text-xl font-bold text-heading">{total}</dd>
               </div>
+              {order.discount > 0 && (
+                <div className="text-right text-sm font-semibold text-whatsapp">
+                  <dt className="sr-only">
+                    {checkoutConfig.summary.savingsLabel}
+                  </dt>
+                  <dd>
+                    {fillMessage(checkoutConfig.summary.savings, {
+                      amount: formatLKR(order.discount),
+                    })}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between pt-1 text-muted-foreground">
                 <dt>{copy.payment}</dt>
                 <dd className="font-medium text-heading">

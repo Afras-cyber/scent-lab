@@ -22,9 +22,12 @@ const BUCKET = "products";
 
 // Admin edits must show on the shop at once: expire the catalog caches (and
 // each product page, under its old and new slug) for the next request.
+// Offers too: which products an offer covers depends on the product being
+// active and on its collections.
 function expireCatalog(...slugs: (string | null | undefined)[]) {
   updateTag(CATALOG_TAGS.products);
   updateTag(CATALOG_TAGS.collections);
+  updateTag(CATALOG_TAGS.offers);
   for (const slug of new Set(slugs)) if (slug) updateTag(`product:${slug}`);
 }
 

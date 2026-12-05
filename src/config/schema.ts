@@ -127,6 +127,7 @@ export const whatsappConfigSchema = z.object({
         .includes("{total}"), // {n}, {product}, {size}, {qty}, {total}
       more: waMessage.includes("{count}"),
       subtotal: waMessage.includes("{amount}"),
+      savings: waMessage.includes("{amount}"),
       courier: waMessage.includes("{fee}"), // {city}, {district}, {fee}
       free: waMessage,
       flash: waMessage,
@@ -657,6 +658,8 @@ export const checkoutConfigSchema = z.object({
     flash: z.string().min(1),
     free: z.string().min(1),
     total: z.string().min(1),
+    savingsLabel: z.string().min(1),
+    savings: z.string().includes("{amount}"),
   }),
   confirm: z.string().includes("{total}"),
   placing: z.string().min(1),
@@ -796,6 +799,17 @@ export const trackConfigSchema = z.object({
 });
 
 // Invoice and receipt PDFs (`features/invoices/pdf/`).
+export const offersConfigSchema = z.object({
+  badge: z.object({
+    percent: z.string().includes("{value}"),
+    fixed: z.string().includes("{value}"),
+  }),
+  endsIn: z.string().includes("{time}"),
+  shopNow: z.string().min(1),
+  close: z.string().min(1),
+  productEndsIn: z.string().includes("{offer}").includes("{time}"),
+});
+
 export const documentsConfigSchema = z.object({
   titles: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
   number: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
@@ -809,6 +823,7 @@ export const documentsConfigSchema = z.object({
     lineTotal: z.string().min(1),
   }),
   subtotal: z.string().min(1),
+  savings: z.string().includes("{amount}"),
   delivery: z.string().min(1),
   deliveryMethods: z.object({
     courier: z.string().min(1),
@@ -827,6 +842,7 @@ export const documentsConfigSchema = z.object({
 
 // Shorthand for the long admin copy objects below.
 const s = z.string().min(1);
+const countText = z.string().includes("{count}");
 
 const orderStatusLabels = z.object({
   pending: z.string().min(1),
@@ -869,6 +885,7 @@ export const adminConfigSchema = z.object({
                 "products",
                 "collections",
                 "banners",
+                "offers",
                 "delivery",
                 "settings",
                 "staff",
@@ -1317,6 +1334,75 @@ export const adminConfigSchema = z.object({
       SERVER_ERROR: s,
     }),
   }),
+  offers: z.object({
+    title: s,
+    text: s,
+    add: s,
+    statuses: z.object({ live: s, scheduled: s, ended: s, off: s }),
+    inBar: s,
+    scopes: z.object({
+      all: s,
+      collections: z.object({ one: countText, other: countText }),
+      products: z.object({ one: countText, other: countText }),
+    }),
+    from: z.string().includes("{date}"),
+    until: z.string().includes("{date}"),
+    endedOn: z.string().includes("{date}"),
+    moveUp: s,
+    moveDown: s,
+    empty: s,
+    form: z.object({
+      newTitle: s,
+      back: s,
+      save: s,
+      create: s,
+      saving: s,
+      saved: s,
+      unsaved: s,
+      details: s,
+      title: s,
+      titleHint: s,
+      slug: s,
+      slugHint: z.string().includes("{url}"),
+      discount: s,
+      discountHint: s,
+      discountType: s,
+      discountTypes: z.object({ percent: s, fixed: s }),
+      percentValue: s,
+      fixedValue: s,
+      fixedTooLarge: z.string().includes("{price}"),
+      example: z.string().includes("{from}").includes("{to}"),
+      scope: s,
+      scopeHint: s,
+      scopeType: s,
+      scopeTypes: z.object({ all: s, collections: s, products: s }),
+      collections: s,
+      hiddenCollection: s,
+      products: s,
+      searchProducts: s,
+      archivedProduct: s,
+      noProducts: s,
+      picked: z.object({ one: countText, other: countText }),
+      covers: z.object({ none: s, one: countText, other: countText }),
+      schedule: s,
+      scheduleHint: s,
+      isActive: s,
+      isActiveHint: s,
+      startsAt: s,
+      endsAt: s,
+      showInBar: s,
+      showInBarHint: s,
+    }),
+    delete: z.object({ button: s, confirm: s }),
+    errors: z.object({
+      INVALID_INPUT: s,
+      OFFER_NOT_FOUND: s,
+      SLUG_TAKEN: s,
+      EMPTY_SCOPE: s,
+      DISCOUNT_TOO_LARGE: s,
+      SERVER_ERROR: s,
+    }),
+  }),
   delivery: z.object({
     title: s,
     text: s,
@@ -1508,6 +1594,7 @@ export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
 export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type TrackConfig = z.infer<typeof trackConfigSchema>;
+export type OffersConfig = z.infer<typeof offersConfigSchema>;
 export type DocumentsConfig = z.infer<typeof documentsConfigSchema>;
 export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
@@ -1590,6 +1677,7 @@ type ConfigBundle = {
   product: unknown;
   checkout: unknown;
   track: unknown;
+  offers: unknown;
   documents: unknown;
   admin: unknown;
   legal: unknown;
@@ -1609,6 +1697,7 @@ const schemas = {
   product: productConfigSchema,
   checkout: checkoutConfigSchema,
   track: trackConfigSchema,
+  offers: offersConfigSchema,
   documents: documentsConfigSchema,
   admin: adminConfigSchema,
   legal: legalConfigSchema,

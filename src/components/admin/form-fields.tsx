@@ -6,7 +6,7 @@ import type { FieldError } from "react-hook-form";
 import { labelClass } from "@/components/admin/form-styles";
 import { cn } from "@/lib/utils";
 
-// Building blocks shared by the admin forms (products, collections).
+// Building blocks shared by the admin forms.
 
 export function Section({
   title,
@@ -75,5 +75,50 @@ export function Toggle({
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </span>
     </label>
+  );
+}
+
+/** Pill toggles for a list of values (collections, occasions, seasons, offer collections). */
+export function Chips<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: T; label: string; muted?: boolean }[];
+  value: T[];
+  onChange: (value: T[]) => void;
+  label: string;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className={cn(labelClass, "mb-2")}>{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = value.includes(o.value);
+          return (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() =>
+                onChange(
+                  on ? value.filter((v) => v !== o.value) : [...value, o.value],
+                )
+              }
+              className={cn(
+                "inline-flex h-9 items-center rounded-full px-4 text-sm transition-colors",
+                on
+                  ? "bg-brand-deep font-semibold text-brand-foreground"
+                  : "border bg-card text-heading hover:bg-muted",
+                o.muted && !on && "text-muted-foreground",
+              )}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

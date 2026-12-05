@@ -26,6 +26,8 @@ export type OrderMessageInput = {
   paymentMethod: PaymentMethod;
   hasSlip: boolean;
   subtotal: number;
+  /** Offer savings, already taken off the subtotal. */
+  discount: number;
   deliveryFee: number;
   total: number;
   items: {
@@ -58,6 +60,9 @@ export function buildOrderConfirmMessage(
   const method = checkoutConfig.paymentOptions[order.paymentMethod].label;
   const tail = [
     fillMessage(t.subtotal, { amount: formatLKR(order.subtotal) }),
+    ...(order.discount > 0
+      ? [fillMessage(t.savings, { amount: formatLKR(order.discount) })]
+      : []),
     order.deliveryMethod === "flash"
       ? t.flash
       : fillMessage(t.courier, {

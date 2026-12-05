@@ -138,6 +138,9 @@ export const checkoutConfig = {
     flash: "You arrange pickup",
     free: "FREE",
     total: "Total",
+    savingsLabel: "Offer savings",
+    // {amount}: what offers take off this order.
+    savings: "You save {amount} with offers",
   },
 
   // {total}

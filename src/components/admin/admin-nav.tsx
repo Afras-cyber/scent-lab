@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BadgePercent,
   Image,
   LayoutDashboard,
   Layers,
@@ -24,6 +25,7 @@ export const navIcons = {
   products: Package,
   collections: Layers,
   banners: Image,
+  offers: BadgePercent,
   delivery: Truck,
   settings: Settings,
   staff: Users,

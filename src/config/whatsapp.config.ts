@@ -20,6 +20,8 @@ export const whatsappConfig = {
       // {count}
       more: "+ {count} more (see the order on your system)",
       subtotal: "Subtotal: {amount}",
+      // {amount}: what offers took off; only when there was an offer.
+      savings: "Offer savings: {amount}",
       // {city}, {district}, {fee}
       courier: "Delivery: Courier to {city}, {district} · {fee}",
       free: "FREE",

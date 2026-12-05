@@ -34,6 +34,8 @@ function card(overrides: Partial<ProductCardData>): ProductCardData {
     compareAt: null,
     variantCount: 1,
     onSale: false,
+    offer: null,
+    offerSlugs: [],
     inStock: true,
     lowStock: false,
     notes: [],

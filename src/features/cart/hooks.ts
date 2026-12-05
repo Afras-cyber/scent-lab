@@ -69,6 +69,14 @@ export function useCart() {
         (sum, r) => (problem(r) ? sum : sum + r.item!.price * r.quantity),
         0,
       ),
+      // What offers take off the subtotal (create_order's discount_lkr).
+      savings: rows.reduce(
+        (sum, r) =>
+          problem(r)
+            ? sum
+            : sum + (r.item!.listPrice - r.item!.price) * r.quantity,
+        0,
+      ),
       freeDeliveryThreshold: query.data?.freeDeliveryThreshold,
       blocked: rows.some(problem),
     };

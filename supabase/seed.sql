@@ -282,3 +282,13 @@ insert into public.banners (placement, title, subtitle, cta_label, cta_href, ima
 values ('hero', '11.11 Scent Rush', 'Flash deals · Discount · Free perfume', 'Shop now', '/shop?sale=true',
         '/images/banners/home_banner_desktop.png', '/images/banners/home_banner_mobile.png',
         '11.11 Scent Rush sale banner', 1);
+
+-- A sample offer, live for a week from the reset: 10% off the Oud collection,
+-- shown in the offer bar. Database tests remove it first.
+with offer as (
+  insert into public.offers (slug, title, discount_type, discount_value, scope, ends_at, sort_order)
+  values ('oud-week', 'Oud Week', 'percent', 10, 'collections', now() + interval '7 days', 1)
+  returning id
+)
+insert into public.offer_collections (offer_id, collection_id)
+select offer.id, c.id from offer, public.collections c where c.slug = 'oud';

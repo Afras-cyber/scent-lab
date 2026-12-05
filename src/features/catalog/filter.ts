@@ -51,6 +51,7 @@ function matches(
     (minPrice === undefined || p.price >= minPrice) &&
     (maxPrice === undefined || p.price <= maxPrice) &&
     (!filters.sale || p.onSale) &&
+    (!filters.offer || p.offerSlugs.includes(filters.offer)) &&
     (!filters.inStock || p.inStock) &&
     terms.every((t) => haystack(p).includes(t))
   );

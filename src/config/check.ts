@@ -7,6 +7,7 @@ import { featuresConfig } from "./features.config";
 import { homeConfig } from "./home.config";
 import { legalConfig } from "./legal.config";
 import { navigationConfig } from "./navigation.config";
+import { offersConfig } from "./offers.config";
 import { productConfig } from "./product.config";
 import { validateConfig } from "./schema";
 import { searchConfig } from "./search.config";
@@ -32,6 +33,7 @@ export const allConfigs = {
   product: productConfig,
   checkout: checkoutConfig,
   track: trackConfig,
+  offers: offersConfig,
   documents: documentsConfig,
   admin: adminConfig,
   legal: legalConfig,

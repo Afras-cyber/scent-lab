@@ -18,6 +18,7 @@ import {
   parseShopFilters,
   type SearchParamsRecord,
 } from "@/features/catalog/schemas";
+import { getLiveOffers } from "@/features/offers/queries";
 
 import { ActiveFilters, activeChips } from "./active-filters";
 import type { FilterOptions } from "./filter-panel";
@@ -54,10 +55,11 @@ export async function ShopResults({
 }) {
   // Locked filters never come from (or go into) the URL.
   const filters = withoutLocked(parseShopFilters(await searchParams), scope);
-  const [allProducts, notes, collections] = await Promise.all([
+  const [allProducts, notes, collections, { offers }] = await Promise.all([
     getCatalog(),
     listNotes(),
     listCollections(),
+    getLiveOffers(),
   ]);
   // The products this page is about; facets and price bounds come from them.
   const catalog = scope.locked
@@ -84,6 +86,7 @@ export async function ShopResults({
   const chips = activeChips(scope, filters, {
     collections: new Map(collections.map((c) => [c.slug, c.name])),
     notes: new Map(notes.map((n) => [n.slug, n.name])),
+    offers: new Map(offers.map((o) => [o.slug, o.title])),
   });
 
   const perPage = commerceConfig.productsPerPage;

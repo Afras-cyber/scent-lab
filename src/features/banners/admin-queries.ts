@@ -1,12 +1,12 @@
 import "server-only";
 
 import { requireAdmin } from "@/lib/auth/guards";
+import { isoToColomboInput } from "@/lib/colombo-time";
 import { resolveImagePath } from "@/lib/images";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import {
   bannerStatus,
-  isoToColomboInput,
   type BannerFormValues,
   type BannerStatus,
 } from "./schemas";

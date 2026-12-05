@@ -7,7 +7,7 @@ import { useEffect, useId, useState } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { SaveBar } from "@/components/admin/save-bar";
-import { Field, Section, Toggle } from "@/components/admin/form-fields";
+import { Chips, Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass, labelClass } from "@/components/admin/form-styles";
 import { Button } from "@/components/ui/button";
 import { adminConfig, siteConfig } from "@/config";
@@ -30,51 +30,6 @@ const copy = adminConfig.products;
 const form = copy.form;
 
 const levelValue = (v: unknown) => (v === "" || v === null ? null : Number(v));
-
-/** Pill toggles for a list of values (collections, occasions, seasons). */
-function Chips<T extends string>({
-  options,
-  value,
-  onChange,
-  label,
-}: {
-  options: { value: T; label: string; muted?: boolean }[];
-  value: T[];
-  onChange: (value: T[]) => void;
-  label: string;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className={cn(labelClass, "mb-2")}>{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => {
-          const on = value.includes(o.value);
-          return (
-            <button
-              key={o.value}
-              type="button"
-              aria-pressed={on}
-              onClick={() =>
-                onChange(
-                  on ? value.filter((v) => v !== o.value) : [...value, o.value],
-                )
-              }
-              className={cn(
-                "inline-flex h-9 items-center rounded-full px-4 text-sm transition-colors",
-                on
-                  ? "bg-brand-deep font-semibold text-brand-foreground"
-                  : "border bg-card text-heading hover:bg-muted",
-                o.muted && !on && "text-muted-foreground",
-              )}
-            >
-              {o.label}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 /**
  * The admin product form: basics, sizes, visibility and the scent profile,

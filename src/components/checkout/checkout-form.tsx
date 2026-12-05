@@ -143,6 +143,7 @@ export function CheckoutForm({
   const summary = {
     rows: cart.rows,
     subtotal: cart.subtotal,
+    savings: cart.savings,
     method,
     fee,
     total,

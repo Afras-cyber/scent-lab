@@ -23,6 +23,8 @@ export type OrderSummary = {
   deliveryMethod: DeliveryMethod;
   hasSlip: boolean;
   subtotal: number;
+  /** What offers took off the subtotal. */
+  discount: number;
   deliveryFee: number;
   total: number;
   items: {
@@ -50,7 +52,7 @@ export async function getLastOrder(code: string): Promise<OrderSummary | null> {
     .from("orders")
     .select(
       `code, customer_name, city, district, payment_method, delivery_method,
-       payment_slip_path, subtotal_lkr, delivery_fee_lkr, total_lkr,
+       payment_slip_path, subtotal_lkr, discount_lkr, delivery_fee_lkr, total_lkr,
        order_items (product_name, product_slug, variant_label, quantity, unit_price_lkr)`,
     )
     .eq("id", orderId)
@@ -71,6 +73,7 @@ export async function getLastOrder(code: string): Promise<OrderSummary | null> {
     deliveryMethod: data.delivery_method,
     hasSlip: data.payment_slip_path !== null,
     subtotal: data.subtotal_lkr,
+    discount: data.discount_lkr,
     deliveryFee: data.delivery_fee_lkr,
     total: data.total_lkr,
     items: data.order_items.map((i) => ({

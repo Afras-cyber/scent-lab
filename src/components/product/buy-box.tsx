@@ -8,6 +8,7 @@ import {
   Link2,
   MessageCircle,
   Minus,
+  Percent,
   Plus,
   ShieldCheck,
   ShoppingCart,
@@ -22,9 +23,11 @@ import {
   type ReactNode,
 } from "react";
 
+import { Countdown } from "@/components/offers/countdown";
 import { Button } from "@/components/ui/button";
 import {
   commerceConfig,
+  offersConfig,
   productConfig,
   shopConfig,
   siteConfig,
@@ -291,6 +294,18 @@ export function BuyBox({
             </>
           )}
         </p>
+        {variant.offer && (
+          <p className="flex items-center gap-2 text-sm font-semibold text-gold-ink">
+            <Percent className="size-4 shrink-0" aria-hidden />
+            <Countdown
+              endsAt={variant.offer.endsAt}
+              template={offersConfig.productEndsIn.replace(
+                "{offer}",
+                variant.offer.title,
+              )}
+            />
+          </p>
+        )}
 
         <StockLine
           soldOut={soldOut}

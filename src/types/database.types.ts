@@ -89,6 +89,78 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"offer_collections": {
+                  Row: {
+                    "collection_id": string,"offer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "collection_id": string,"offer_id": string
+                  }
+                  Update: {
+                    "collection_id"?: string,"offer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "offer_collections_collection_id_fkey"
+      columns: ["collection_id"]
+isOneToOne: false
+      referencedRelation: "collections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "offer_collections_offer_id_fkey"
+      columns: ["offer_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"offer_products": {
+                  Row: {
+                    "offer_id": string,"product_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "offer_id": string,"product_id": string
+                  }
+                  Update: {
+                    "offer_id"?: string,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "offer_products_offer_id_fkey"
+      columns: ["offer_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "offer_products_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"offers": {
+                  Row: {
+                    "created_at": string,"discount_type": string,"discount_value": number,"ends_at": string,"id": string,"is_active": boolean,"scope": string,"show_in_bar": boolean,"slug": string,"sort_order": number,"starts_at": string | null,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"discount_type": string,"discount_value": number,"ends_at": string,"id"?: string,"is_active"?: boolean,"scope": string,"show_in_bar"?: boolean,"slug": string,"sort_order"?: number,"starts_at"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"discount_type"?: string,"discount_value"?: number,"ends_at"?: string,"id"?: string,"is_active"?: boolean,"scope"?: string,"show_in_bar"?: boolean,"slug"?: string,"sort_order"?: number,"starts_at"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "offers_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "admin_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"order_events": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"note": string | null,"order_id": string,"status": Database["public"]['Enums']["order_status"]
@@ -117,17 +189,23 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "id": string,"line_total_lkr": number | null,"order_id": string,"product_name": string,"product_slug": string | null,"quantity": number,"sku": string | null,"unit_price_lkr": number,"variant_id": string | null,"variant_label": string
+                    "id": string,"line_total_lkr": number | null,"list_price_lkr": number | null,"offer_id": string | null,"offer_title": string | null,"order_id": string,"product_name": string,"product_slug": string | null,"quantity": number,"sku": string | null,"unit_price_lkr": number,"variant_id": string | null,"variant_label": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"line_total_lkr"?: never,"order_id": string,"product_name": string,"product_slug"?: string | null,"quantity": number,"sku"?: string | null,"unit_price_lkr": number,"variant_id"?: string | null,"variant_label": string
+                    "id"?: string,"line_total_lkr"?: never,"list_price_lkr"?: number | null,"offer_id"?: string | null,"offer_title"?: string | null,"order_id": string,"product_name": string,"product_slug"?: string | null,"quantity": number,"sku"?: string | null,"unit_price_lkr": number,"variant_id"?: string | null,"variant_label": string
                   }
                   Update: {
-                    "id"?: string,"line_total_lkr"?: never,"order_id"?: string,"product_name"?: string,"product_slug"?: string | null,"quantity"?: number,"sku"?: string | null,"unit_price_lkr"?: number,"variant_id"?: string | null,"variant_label"?: string
+                    "id"?: string,"line_total_lkr"?: never,"list_price_lkr"?: number | null,"offer_id"?: string | null,"offer_title"?: string | null,"order_id"?: string,"product_name"?: string,"product_slug"?: string | null,"quantity"?: number,"sku"?: string | null,"unit_price_lkr"?: number,"variant_id"?: string | null,"variant_label"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "order_items_offer_id_fkey"
+      columns: ["offer_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "order_items_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -143,14 +221,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address_line": string,"city": string,"code": string,"created_at": string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method": Database["public"]['Enums']["delivery_method"],"district": string,"email": string | null,"id": string,"idempotency_key": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"phone_e164": string,"status": Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at": string,"whatsapp_e164": string | null
+                    "address_line": string,"city": string,"code": string,"created_at": string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method": Database["public"]['Enums']["delivery_method"],"discount_lkr": number,"district": string,"email": string | null,"id": string,"idempotency_key": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"phone_e164": string,"status": Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at": string,"whatsapp_e164": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_line": string,"city": string,"code"?: string,"created_at"?: string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"district": string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164": string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at"?: string,"whatsapp_e164"?: string | null
+                    "address_line": string,"city": string,"code"?: string,"created_at"?: string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"discount_lkr"?: number,"district": string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164": string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at"?: string,"whatsapp_e164"?: string | null
                   }
                   Update: {
-                    "address_line"?: string,"city"?: string,"code"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee_lkr"?: number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"district"?: string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164"?: string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr"?: number,"total_lkr"?: number,"updated_at"?: string,"whatsapp_e164"?: string | null
+                    "address_line"?: string,"city"?: string,"code"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee_lkr"?: number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"discount_lkr"?: number,"district"?: string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164"?: string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr"?: number,"total_lkr"?: number,"updated_at"?: string,"whatsapp_e164"?: string | null
                   }
                   Relationships: [
                     
@@ -365,6 +443,23 @@ isOneToOne: false
 "delete_product":
 { Args: { "p_product_id": string }; Returns: Json
                            },
+"live_offers":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"offer_apply":
+{ Args: { "p_offer": Omit<Database["public"]['Tables']["offers"]['Row'], Database["public"]['Tables']["offers"]['ComputedFields']>,"p_price": number }; Returns: number
+                           },
+"offer_covers":
+{ Args: { "p_offer": Omit<Database["public"]['Tables']["offers"]['Row'], Database["public"]['Tables']["offers"]['ComputedFields']>,"p_product_id": string }; Returns: boolean
+                           },
+"offer_is_live":
+{ Args: { "p_at": string,"p_offer": Omit<Database["public"]['Tables']["offers"]['Row'], Database["public"]['Tables']["offers"]['ComputedFields']> }; Returns: boolean
+                           },
+"offer_prices":
+{ Args: { "p_variant_ids": (string)[] }; Returns: {
+              "list_price_lkr": number,"offer_id": string,"offer_title": string,"price_lkr": number,"variant_id": string
+            }[]
+                           },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_limit": number,"p_window_sec": number }; Returns: {
               "ok": boolean,"reset_at": string
@@ -384,6 +479,9 @@ isOneToOne: false
                            },
 "save_delivery_settings":
 { Args: { "p_admin_id": string,"p_flash": Json,"p_free_enabled": boolean,"p_free_threshold_lkr": number,"p_zones": Json }; Returns: undefined
+                           },
+"save_offer":
+{ Args: { "p_admin_id": string,"p_collection_ids": (string)[],"p_offer": Json,"p_offer_id": string,"p_product_ids": (string)[] }; Returns: Json
                            },
 "save_product":
 { Args: { "p_collection_ids": (string)[],"p_notes": Json,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: Json
