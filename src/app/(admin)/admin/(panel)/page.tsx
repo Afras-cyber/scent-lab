@@ -11,7 +11,7 @@ import { Suspense } from "react";
 
 import { ConfirmOrderButton } from "@/components/admin/dashboard/confirm-order-button";
 import { DashboardOrderRow } from "@/components/admin/dashboard/dashboard-order-row";
-import { OrderSearchForm } from "@/components/admin/order-search";
+import { OrderSearchTrigger } from "@/components/admin/order-search";
 import { AutoRefresh } from "@/components/admin/orders/auto-refresh";
 import { OrderStatusBadge } from "@/components/admin/orders/order-badges";
 import { PaymentSlipDialog } from "@/components/admin/orders/payment-slip-dialog";
@@ -124,9 +124,8 @@ async function Dashboard() {
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
       <PageHeader title={greeting(admin.name)} text={copy.text} />
-      <OrderSearchForm
+      <OrderSearchTrigger
         variant="light"
-        scope="page"
         placeholder={adminConfig.search.pagePlaceholder}
         className="max-w-3xl"
       />

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   Sheet,
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { adminConfig, siteConfig } from "@/config";
 import { logout } from "@/features/admin-auth/actions";
+import { useOrderSearchStore } from "@/features/orders/search-store";
 import type { AdminRole } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +36,8 @@ import {
   type NavGroup,
 } from "./admin-nav";
 import {
-  OrderSearchForm,
-  OrderSearchSheet,
+  OrderSearchDialog,
+  OrderSearchTrigger,
   useSearchShortcut,
 } from "./order-search";
 import { SIDEBAR_COOKIE } from "./sidebar-cookie";
@@ -64,9 +65,9 @@ export function AdminFrame({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const openSearch = useCallback(() => setSearchOpen(true), []);
-  useSearchShortcut(openSearch);
+  const setSearchOpen = useOrderSearchStore((s) => s.setOpen);
+  const openSearch = () => setSearchOpen(true);
+  useSearchShortcut();
 
   function toggleCollapsed() {
     const next = !collapsed;
@@ -119,7 +120,7 @@ export function AdminFrame({
             <Search className="size-5" aria-hidden />
           </button>
         ) : (
-          <OrderSearchForm variant="dark" scope="menu" />
+          <OrderSearchTrigger variant="dark" />
         )}
 
         <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
@@ -162,7 +163,10 @@ export function AdminFrame({
               <X className="size-5" aria-hidden />
             </SheetClose>
           </div>
-          <OrderSearchForm variant="dark" onDone={() => setMenuOpen(false)} />
+          <OrderSearchTrigger
+            variant="dark"
+            onOpen={() => setMenuOpen(false)}
+          />
           <NavGroups
             groups={groups}
             counts={counts}
@@ -173,11 +177,7 @@ export function AdminFrame({
         </SheetContent>
       </Sheet>
 
-      <OrderSearchSheet
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        newOrders={counts.orders}
-      />
+      <OrderSearchDialog newOrders={counts.orders} />
     </div>
   );
 }

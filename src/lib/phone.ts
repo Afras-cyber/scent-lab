@@ -14,3 +14,9 @@ export function maskLkPhone(e164: string): string {
   const match = /^\+94(\d{2})\d{3}(\d{4})$/.exec(e164);
   return match ? `+94 ${match[1]} *** ${match[2]}` : "";
 }
+
+/** `+94771234567` → `077 123 4567`, as staff read and dial it. */
+export function formatLkPhone(e164: string): string {
+  const match = /^\+94(\d{2})(\d{3})(\d{4})$/.exec(e164);
+  return match ? `0${match[1]} ${match[2]} ${match[3]}` : e164;
+}

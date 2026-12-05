@@ -107,6 +107,13 @@ export const adminConfig = {
     quick: "Quick filters",
     newOrders: "New orders",
     toVerify: "Bank transfers to verify",
+    // The popup's results. {query}
+    results: "Matching orders",
+    noResults: "No orders match “{query}”.",
+    seeAll: "See all results for “{query}”",
+    error: "Search isn't working right now. Please try again.",
+    clear: "Clear search",
+    keys: { move: "to move", open: "to open", close: "to close" },
   },
   // {count}: pending orders / reviews, shown as badges in the menu.
   newOrders: "{count} new orders",
