@@ -6,6 +6,8 @@ export type CartItem = {
   price: number;
   /** Struck-through "was" price: the list price under an offer, else compare-at. */
   compareAt: number | null;
+  /** Price before offers; above `price` while an offer applies. */
+  listPrice: number;
   /** The offer that lowered the price, if any. */
   offerTitle: string | null;
   stock: number;

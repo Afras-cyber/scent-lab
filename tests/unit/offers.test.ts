@@ -7,6 +7,7 @@ import {
   parseShopFilters,
 } from "@/features/catalog/schemas";
 import type { ProductRow } from "@/features/catalog/types";
+import { formatCountdown } from "@/features/offers/countdown";
 import {
   bestOfferPrice,
   offerApply,
@@ -214,5 +215,28 @@ describe("offer filter", () => {
     expect(
       filterProducts(products, { offer: "oud-ten" }).map((p) => p.slug),
     ).toEqual(["oud-royale"]);
+  });
+});
+
+describe("formatCountdown", () => {
+  const end = "2026-12-12T00:00:00Z";
+  const before = (s: number) => Date.parse(end) - s * 1000;
+
+  it("shows days, hours and minutes from a day out", () => {
+    expect(formatCountdown(end, before(2 * 86_400 + 3600 + 59))).toBe(
+      "2d 01h 00m",
+    );
+  });
+
+  it("shows hours, minutes and seconds in the last day", () => {
+    expect(formatCountdown(end, before(3600 + 20 * 60 + 5))).toBe(
+      "01h 20m 05s",
+    );
+    expect(formatCountdown(end, before(1))).toBe("00h 00m 01s");
+  });
+
+  it("returns null once the offer has ended", () => {
+    expect(formatCountdown(end, before(0))).toBeNull();
+    expect(formatCountdown(end, before(-5))).toBeNull();
   });
 });

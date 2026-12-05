@@ -15,6 +15,7 @@ const order: OrderMessageInput = {
   paymentMethod: "bank_transfer",
   hasSlip: true,
   subtotal: 6980,
+  discount: 0,
   deliveryFee: 350,
   total: 7330,
   items: [
@@ -45,6 +46,12 @@ describe("buildOrderConfirmMessage", () => {
         "Payment: Direct bank transfer, slip uploaded",
         "Total: Rs 7,330",
       ].join("\n"),
+    );
+  });
+
+  it("adds the offer savings after the subtotal when there were any", () => {
+    expect(buildOrderConfirmMessage({ ...order, discount: 776 })).toContain(
+      "Subtotal: Rs 6,980\nOffer savings: Rs 776\nDelivery:",
     );
   });
 

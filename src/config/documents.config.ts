@@ -15,6 +15,8 @@ export const documentsConfig = {
     lineTotal: "Total",
   },
   subtotal: "Subtotal",
+  // Under the total, only when offers lowered the prices. {amount}
+  savings: "You saved {amount} with offers",
   delivery: "Delivery",
   deliveryMethods: {
     courier: "Courier",

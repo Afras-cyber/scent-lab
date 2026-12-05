@@ -62,6 +62,7 @@ export async function getCartItems(variantIds: string[]): Promise<CartItem[]> {
       compareAt: live.offer_id
         ? wasPrice(live.list_price_lkr, row.compare_at_lkr, live.price_lkr)
         : row.compare_at_lkr,
+      listPrice: live.list_price_lkr,
       offerTitle: live.offer_title,
       stock: row.stock,
       product: {

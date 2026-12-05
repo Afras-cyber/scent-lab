@@ -7,6 +7,7 @@ export { featuresConfig } from "./features.config";
 export { homeConfig } from "./home.config";
 export { legalConfig } from "./legal.config";
 export { navigationConfig } from "./navigation.config";
+export { offersConfig } from "./offers.config";
 export { productConfig } from "./product.config";
 export { searchConfig } from "./search.config";
 export { seoConfig } from "./seo.config";
@@ -25,6 +26,7 @@ export type {
   HomeConfig,
   LegalConfig,
   NavigationConfig,
+  OffersConfig,
   PaymentMethod,
   ProductConfig,
   SearchConfig,

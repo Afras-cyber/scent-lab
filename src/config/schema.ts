@@ -127,6 +127,7 @@ export const whatsappConfigSchema = z.object({
         .includes("{total}"), // {n}, {product}, {size}, {qty}, {total}
       more: waMessage.includes("{count}"),
       subtotal: waMessage.includes("{amount}"),
+      savings: waMessage.includes("{amount}"),
       courier: waMessage.includes("{fee}"), // {city}, {district}, {fee}
       free: waMessage,
       flash: waMessage,
@@ -657,6 +658,8 @@ export const checkoutConfigSchema = z.object({
     flash: z.string().min(1),
     free: z.string().min(1),
     total: z.string().min(1),
+    savingsLabel: z.string().min(1),
+    savings: z.string().includes("{amount}"),
   }),
   confirm: z.string().includes("{total}"),
   placing: z.string().min(1),
@@ -796,6 +799,17 @@ export const trackConfigSchema = z.object({
 });
 
 // Invoice and receipt PDFs (`features/invoices/pdf/`).
+export const offersConfigSchema = z.object({
+  badge: z.object({
+    percent: z.string().includes("{value}"),
+    fixed: z.string().includes("{value}"),
+  }),
+  endsIn: z.string().includes("{time}"),
+  shopNow: z.string().min(1),
+  close: z.string().min(1),
+  productEndsIn: z.string().includes("{offer}").includes("{time}"),
+});
+
 export const documentsConfigSchema = z.object({
   titles: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
   number: z.object({ invoice: z.string().min(1), receipt: z.string().min(1) }),
@@ -809,6 +823,7 @@ export const documentsConfigSchema = z.object({
     lineTotal: z.string().min(1),
   }),
   subtotal: z.string().min(1),
+  savings: z.string().includes("{amount}"),
   delivery: z.string().min(1),
   deliveryMethods: z.object({
     courier: z.string().min(1),
@@ -1508,6 +1523,7 @@ export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
 export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type TrackConfig = z.infer<typeof trackConfigSchema>;
+export type OffersConfig = z.infer<typeof offersConfigSchema>;
 export type DocumentsConfig = z.infer<typeof documentsConfigSchema>;
 export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
@@ -1590,6 +1606,7 @@ type ConfigBundle = {
   product: unknown;
   checkout: unknown;
   track: unknown;
+  offers: unknown;
   documents: unknown;
   admin: unknown;
   legal: unknown;
@@ -1609,6 +1626,7 @@ const schemas = {
   product: productConfigSchema,
   checkout: checkoutConfigSchema,
   track: trackConfigSchema,
+  offers: offersConfigSchema,
   documents: documentsConfigSchema,
   admin: adminConfigSchema,
   legal: legalConfigSchema,

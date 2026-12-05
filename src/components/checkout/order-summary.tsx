@@ -16,6 +16,8 @@ const copy = checkoutConfig.summary;
 export type SummaryProps = {
   rows: CartRow[];
   subtotal: number;
+  /** Offer savings already taken off the subtotal. */
+  savings: number;
   method: CheckoutDeliveryMethod;
   /** `null` until a district is chosen (courier). */
   fee: number | null;
@@ -104,7 +106,13 @@ function SummaryLines({ rows, highlightId }: SummaryProps) {
   );
 }
 
-export function SummaryTotals({ subtotal, method, fee, total }: SummaryProps) {
+export function SummaryTotals({
+  subtotal,
+  savings,
+  method,
+  fee,
+  total,
+}: SummaryProps) {
   return (
     <dl className="flex flex-col gap-2 border-t pt-4 text-sm">
       <div className="flex justify-between text-muted-foreground">
@@ -135,6 +143,12 @@ export function SummaryTotals({ subtotal, method, fee, total }: SummaryProps) {
         <dt className="text-base font-bold text-heading">{copy.total}</dt>
         <dd className="text-2xl font-bold text-heading">{formatLKR(total)}</dd>
       </div>
+      {savings > 0 && (
+        <div className="text-right text-sm font-semibold text-whatsapp">
+          <dt className="sr-only">{copy.savingsLabel}</dt>
+          <dd>{fillMessage(copy.savings, { amount: formatLKR(savings) })}</dd>
+        </div>
+      )}
     </dl>
   );
 }

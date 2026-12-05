@@ -158,10 +158,16 @@ export function CartLine({
         {item && (
           <p
             className={cn(
-              "font-bold text-heading",
+              "flex flex-col items-end font-bold text-heading",
               compact ? "text-sm" : "text-sm sm:text-[15px]",
             )}
           >
+            {item.compareAt !== null && item.compareAt > item.price && (
+              <s className="text-xs font-normal text-muted-foreground">
+                <span className="sr-only">Was </span>
+                {formatLKR(item.compareAt * quantity)}
+              </s>
+            )}
             {formatLKR(item.price * quantity)}
           </p>
         )}
