@@ -5,7 +5,6 @@ import { availableDocuments } from "@/features/invoices/queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { documentUrl } from "@/lib/invoice-token";
 import { normalizeOrderCode } from "@/lib/order-code";
-import { normalizeLkPhone } from "@/lib/phone";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import { parseOrderQuery } from "./quick-search";
@@ -36,8 +35,8 @@ function likePattern(text: string): string {
 }
 
 /**
- * One page of orders, newest first. `q` finds a phone number (any local
- * format), an order code (`10482`, `ayd 10482`) or part of a name. Live.
+ * One page of orders, newest first. `q` finds orders whose number or phone
+ * contains it (`12`, `ayd 104`, `0771`) or part of a name. Live.
  */
 export async function listOrders(
   params: OrderListParams,
@@ -60,11 +59,17 @@ export async function listOrders(
       query = query.not("status", "in", "(cancelled,returned)");
   }
   if (params.q) {
-    const phone = normalizeLkPhone(params.q);
-    const code = phone ? null : normalizeOrderCode(params.q);
-    if (phone) query = query.eq("phone_e164", phone);
-    else if (code) query = query.eq("code", code);
-    else query = query.ilike("customer_name", likePattern(params.q));
+    // Same matching as the search popup: part of the number or phone
+    // (digits only, so safe inside `or`), or part of the name.
+    const { codeDigits, phoneDigits, name } = parseOrderQuery(params.q);
+    const numbers = [
+      codeDigits && `code.ilike.%${codeDigits}%`,
+      phoneDigits && `phone_e164.ilike.%${phoneDigits}%`,
+    ].filter(Boolean);
+    if (numbers.length) query = query.or(numbers.join(","));
+    else if (name) query = query.ilike("customer_name", likePattern(name));
+    // Nothing searchable (only punctuation): no matches.
+    else query = query.eq("id", "00000000-0000-0000-0000-000000000000");
   }
 
   const from = (params.page - 1) * ORDERS_PER_PAGE;

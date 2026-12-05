@@ -971,7 +971,7 @@ export const adminConfigSchema = z.object({
     search: z.object({
       label: z.string().min(1),
       placeholder: z.string().min(1),
-      submit: z.string().min(1),
+
       clear: z.string().min(1),
     }),
     columns: z.object({

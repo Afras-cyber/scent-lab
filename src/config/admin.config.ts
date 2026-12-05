@@ -195,7 +195,6 @@ export const adminConfig = {
     search: {
       label: "Search orders",
       placeholder: "Order ID, phone or name",
-      submit: "Search",
       clear: "Clear search",
     },
     columns: {
