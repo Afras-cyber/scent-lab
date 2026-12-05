@@ -1,9 +1,12 @@
 import {
   ArrowLeft,
+  Banknote,
   FileText,
   MessageCircle,
+  Phone,
   Printer,
   Receipt,
+  RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -13,6 +16,7 @@ import { adminConfig, commerceConfig, whatsappConfig } from "@/config";
 import type { AdminOrder } from "@/features/orders/admin-queries";
 import { isClosed } from "@/features/orders/status";
 import { formatDateTime, formatLKR } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { fillMessage, waCustomerLink } from "@/lib/whatsapp/link";
 
 import { OrderStatusBadge, PaymentBadge } from "./order-badges";
@@ -27,17 +31,25 @@ function Card({
   title,
   children,
   action,
+  id,
+  className,
 }: {
   title: string;
   children: ReactNode;
   action?: ReactNode;
+  id?: string;
+  className?: string;
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 lg:p-6">
+    <section
+      id={id}
+      className={cn(
+        "flex scroll-mt-20 flex-col gap-3 rounded-[20px] border bg-card p-4 lg:p-5",
+        className,
+      )}
+    >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold text-heading">
-          {title}
-        </h2>
+        <h2 className="text-lg font-semibold text-heading">{title}</h2>
         {action}
       </div>
       {children}
@@ -50,15 +62,12 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
   const firstName = order.customer.name.split(" ")[0] ?? order.customer.name;
   const messages = whatsappConfig.messages;
   const days = commerceConfig.documentLinkDays;
+  const chatText = fillMessage(messages.customerChat, {
+    name: firstName,
+    orderCode: order.code,
+  });
   const whatsapp = [
-    {
-      label: detail.whatsapp.chat,
-      icon: MessageCircle,
-      text: fillMessage(messages.customerChat, {
-        name: firstName,
-        orderCode: order.code,
-      }),
-    },
+    { label: detail.whatsapp.chat, icon: MessageCircle, text: chatText },
     order.documents.invoice && {
       label: detail.whatsapp.invoice,
       icon: FileText,
@@ -85,28 +94,14 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
-        <Link
-          href="/admin/orders"
-          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-heading"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          {detail.back}
-        </Link>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="admin-page-title">{order.code}</h1>
-              <OrderStatusBadge status={order.status} />
-              <PaymentBadge status={order.paymentStatus} />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {fillMessage(detail.placed, {
-                date: formatDateTime(order.placedAt),
-              })}{" "}
-              · {copy.paymentMethods[order.paymentMethod]} ·{" "}
-              {copy.deliveryMethods[order.deliveryMethod]}
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href="/admin/orders"
+            className="inline-flex h-11 w-fit items-center gap-1.5 text-muted-foreground hover:text-heading sm:text-sm"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {detail.back}
+          </Link>
           <Button asChild variant="outline">
             <Link href={`/admin/orders/${order.code}/slip`}>
               <Printer aria-hidden />
@@ -114,7 +109,38 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
             </Link>
           </Button>
         </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="admin-page-title">{order.code}</h1>
+            <OrderStatusBadge status={order.status} />
+            <PaymentBadge status={order.paymentStatus} />
+          </div>
+          <p className="text-muted-foreground sm:text-sm">
+            {fillMessage(detail.placed, {
+              date: formatDateTime(order.placedAt),
+            })}{" "}
+            · {copy.paymentMethods[order.paymentMethod]} ·{" "}
+            {copy.deliveryMethods[order.deliveryMethod]}
+          </p>
+        </div>
       </div>
+
+      {/* Phones: the money first, before the actions. */}
+      <Card title={detail.summary} className="xl:hidden">
+        <dl className="flex flex-col gap-2 tabular-nums">
+          <Row label={detail.total} value={formatLKR(order.total)} strong />
+          {order.paid > 0 && (
+            <Row label={detail.paid} value={formatLKR(order.paid)} />
+          )}
+          {order.balance > 0 && order.status !== "cancelled" && (
+            <Row
+              label={detail.balance}
+              value={formatLKR(order.balance)}
+              strong
+            />
+          )}
+        </dl>
+      </Card>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-6">
@@ -134,7 +160,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                       {item.sku && ` · ${item.sku}`}
                     </span>
                   </div>
-                  <div className="flex shrink-0 flex-col items-end text-sm tabular-nums">
+                  <div className="flex shrink-0 flex-col items-end tabular-nums sm:text-sm">
                     <span className="font-semibold text-heading">
                       {formatLKR(item.lineTotal)}
                     </span>
@@ -145,7 +171,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 </li>
               ))}
             </ul>
-            <dl className="flex flex-col gap-2 border-t pt-4 text-sm tabular-nums">
+            <dl className="flex flex-col gap-2 border-t pt-4 tabular-nums sm:text-sm">
               <Row label={detail.subtotal} value={formatLKR(order.subtotal)} />
               <Row
                 label={detail.deliveryFee}
@@ -182,10 +208,10 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                     aria-hidden
                   />
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-sm font-semibold text-heading">
+                    <span className="font-semibold text-heading sm:text-sm">
                       {copy.statuses[event.status]}
                     </span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-sm text-muted-foreground sm:text-xs">
                       {formatDateTime(event.at)}
                       {event.by &&
                         ` · ${fillMessage(detail.by, { name: event.by })}`}
@@ -210,16 +236,16 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                     className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
                   >
                     <div className="flex min-w-0 flex-col">
-                      <span className="text-sm font-medium text-heading">
+                      <span className="font-medium text-heading sm:text-sm">
                         {copy.paymentMethods[p.method]}
                         {p.reference && ` · ${p.reference}`}
                       </span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-sm text-muted-foreground sm:text-xs">
                         {formatDateTime(p.at)}
                         {p.by && ` · ${fillMessage(detail.by, { name: p.by })}`}
                       </span>
                     </div>
-                    <span className="shrink-0 text-sm font-semibold text-heading tabular-nums">
+                    <span className="shrink-0 font-semibold text-heading tabular-nums sm:text-sm">
                       {formatLKR(p.amount)}
                     </span>
                   </li>
@@ -233,10 +259,10 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
           </Card>
         </div>
 
-        {/* On phones the customer and the actions come first. */}
+        {/* On phones the actions come first: status, payment, customer. */}
         <div className="flex flex-col gap-6 max-xl:order-first">
-          <Card title={detail.customer}>
-            <div className="flex flex-col gap-3 text-sm">
+          <Card title={detail.customer} className="max-xl:order-3">
+            <div className="flex flex-col gap-3 sm:text-sm">
               <div className="flex flex-col">
                 <span className="font-semibold text-heading">
                   {order.customer.name}
@@ -270,20 +296,20 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 )}
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                   {detail.delivery}
                 </span>
                 <span className="font-medium text-heading">
                   {copy.deliveryMethods[order.deliveryMethod]}
                 </span>
                 {order.deliveryMethod === "flash" && (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-sm text-muted-foreground">
                     {detail.flashNote}
                   </span>
                 )}
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                   {detail.address}
                 </span>
                 <span className="break-words text-foreground">
@@ -294,7 +320,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
               </div>
               {order.notes && (
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <span className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                     {detail.notes}
                   </span>
                   <p className="rounded-2xl bg-muted px-3 py-2 break-words text-foreground">
@@ -305,7 +331,11 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
             </div>
           </Card>
 
-          <Card title={detail.status.title}>
+          <Card
+            id="status"
+            title={detail.status.title}
+            className="max-xl:order-1"
+          >
             {isClosed(order.status) ? (
               <p className="text-sm text-muted-foreground">
                 {detail.status.closed}
@@ -319,7 +349,11 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
             )}
           </Card>
 
-          <Card title={detail.payment.title}>
+          <Card
+            id="payment"
+            title={detail.payment.title}
+            className="max-xl:order-2"
+          >
             {order.slip ? (
               <PaymentSlipDialog orderCode={order.code} type={order.slip} />
             ) : (
@@ -346,14 +380,14 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
               />
             )}
           </Card>
-          <Card title={detail.whatsapp.title}>
+          <Card title={detail.whatsapp.title} className="max-xl:order-4">
             <div className="flex flex-wrap gap-2">
               {whatsapp.map(({ label, icon: Icon, text }, i) => (
                 <Button
                   key={label}
                   asChild
                   variant={i === 0 ? "whatsapp" : "outline"}
-                  size="sm"
+                  className="max-sm:w-full"
                 >
                   <a
                     href={waCustomerLink(order.customer.whatsapp, text)}
@@ -366,11 +400,11 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 </Button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {detail.whatsapp.hint}
             </p>
             {(order.documents.invoice || order.documents.receipt) && (
-              <div className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-4 text-sm">
+              <div className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-4 sm:text-sm">
                 {order.documents.invoice && (
                   <a
                     href={order.documents.invoice}
@@ -396,7 +430,70 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
           </Card>
         </div>
       </div>
+
+      <ActionBar
+        order={order}
+        chatHref={waCustomerLink(order.customer.whatsapp, chatText)}
+      />
     </div>
+  );
+}
+
+/**
+ * Phones: call, chat and the next job, fixed at the bottom in place of the
+ * tab bar (`data-page-actions`, see globals.css). The next job jumps to its
+ * card: the status while the order is open, else the payment.
+ */
+function ActionBar({
+  order,
+  chatHref,
+}: {
+  order: AdminOrder;
+  chatHref: string;
+}) {
+  const bar = detail.bar;
+  const next = !isClosed(order.status)
+    ? { href: "#status", label: bar.status, icon: RefreshCw }
+    : order.balance > 0 && order.status !== "cancelled"
+      ? { href: "#payment", label: bar.payment, icon: Banknote }
+      : null;
+  const item =
+    "flex h-11 items-center justify-center gap-2 rounded-full font-semibold";
+  return (
+    <nav
+      aria-label={bar.label}
+      data-page-actions
+      className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t bg-card px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden print:hidden"
+    >
+      <a
+        href={`tel:${order.customer.phone}`}
+        aria-label={bar.call}
+        className={cn(item, "w-11 shrink-0 border text-heading")}
+      >
+        <Phone className="size-5" aria-hidden />
+      </a>
+      <a
+        href={chatHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(item, "flex-1 bg-whatsapp px-3 text-white")}
+      >
+        <MessageCircle className="size-5" aria-hidden />
+        {bar.whatsapp}
+      </a>
+      {next && (
+        <a
+          href={next.href}
+          className={cn(
+            item,
+            "flex-[1.4] bg-primary px-3 text-primary-foreground",
+          )}
+        >
+          <next.icon className="size-5" aria-hidden />
+          {next.label}
+        </a>
+      )}
+    </nav>
   );
 }
 

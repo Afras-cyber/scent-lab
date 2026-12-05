@@ -2,13 +2,17 @@
 
 import { CheckCircle2, Loader2 } from "lucide-react";
 
+import { SaveBar } from "@/components/admin/save-bar";
 import { Button } from "@/components/ui/button";
 import { adminConfig } from "@/config";
 import type { SettingsActionError } from "@/features/settings/schemas";
 
 const copy = adminConfig.settings;
 
-/** Error, saved / unsaved state, last change and the save button. */
+/**
+ * Error, saved / unsaved state, last change and the save button. The last
+ * child of the settings card; it sticks to the bottom while the card scrolls.
+ */
 export function SettingsFooter({
   error,
   saved,
@@ -26,7 +30,7 @@ export function SettingsFooter({
   label: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-t pt-5">
+    <SaveBar variant="card">
       {error && (
         <p
           role="alert"
@@ -54,6 +58,6 @@ export function SettingsFooter({
           {submitting ? copy.saving : label}
         </Button>
       </div>
-    </div>
+    </SaveBar>
   );
 }

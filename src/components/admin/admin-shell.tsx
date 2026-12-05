@@ -47,7 +47,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
 export function AdminShellSkeleton() {
   return (
     <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
-      <div className="h-16 bg-brand-deep lg:h-dvh lg:w-72 lg:bg-brand-gradient" />
+      <div className="h-14 bg-brand-deep lg:h-dvh lg:w-64 lg:bg-brand-gradient" />
       <div className="flex-1 bg-background p-4 lg:p-10">
         <div className="h-10 w-64 animate-pulse rounded-full bg-muted" />
       </div>

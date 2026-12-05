@@ -47,12 +47,9 @@ function StatusBadges({ row }: { row: AdminProductRow }) {
   );
 }
 
-function StockCell({ row }: { row: AdminProductRow }) {
+function StockBadges({ row }: { row: AdminProductRow }) {
   return (
-    <div className="flex flex-col items-start gap-1">
-      <span className="font-semibold text-heading tabular-nums">
-        {row.stock}
-      </span>
+    <>
       {row.soldOut > 0 && (
         <span className={cn(badge, "bg-destructive/10 text-destructive")}>
           {copy.soldOut}
@@ -65,6 +62,17 @@ function StockCell({ row }: { row: AdminProductRow }) {
           {row.variantCount > 1 && ` · ${row.lowStock}`}
         </span>
       )}
+    </>
+  );
+}
+
+function StockCell({ row }: { row: AdminProductRow }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="font-semibold text-heading tabular-nums">
+        {row.stock}
+      </span>
+      <StockBadges row={row} />
     </div>
   );
 }
@@ -90,21 +98,26 @@ export function ProductsTable({ rows }: { rows: AdminProductRow[] }) {
           <li key={p.id}>
             <Link
               href={`/admin/products/${p.id}`}
-              className="flex gap-3 rounded-[20px] border bg-card p-4 transition-colors hover:border-gold/60"
+              className="flex items-center gap-3 rounded-[20px] border bg-card p-3 transition-colors hover:border-gold/60"
             >
               <Thumb src={p.image} alt="" />
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex flex-col">
-                  <span className="truncate font-semibold text-heading">
-                    {p.name}
-                  </span>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="truncate font-semibold text-heading">
+                      {p.name}
+                    </span>
+                    <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                      {fillMessage(copy.inStock, { count: p.stock })}
+                    </span>
+                  </div>
                   <span className="text-sm text-muted-foreground">
                     {price(p)} · {sizes(p.variantCount)}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <StatusBadges row={p} />
-                  <StockCell row={p} />
+                  <StockBadges row={p} />
                 </div>
               </div>
             </Link>

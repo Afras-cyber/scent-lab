@@ -87,7 +87,7 @@ export function OrderStatusForm({
           ))}
         </select>
         {errors.to && (
-          <p className="text-xs text-destructive">{errors.to.message}</p>
+          <p className="text-sm text-destructive">{errors.to.message}</p>
         )}
       </div>
       <div className="flex flex-col gap-2">
@@ -104,7 +104,7 @@ export function OrderStatusForm({
           className={cn(inputClass, "h-auto resize-none py-3")}
         />
         {errors.note && (
-          <p className="text-xs text-destructive">{errors.note.message}</p>
+          <p className="text-sm text-destructive">{errors.note.message}</p>
         )}
       </div>
       {to === "cancelled" && (

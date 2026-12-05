@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { adminConfig } from "@/config";
 import type { OrderListRow } from "@/features/orders/admin-queries";
-import { formatDateTime, formatLKR } from "@/lib/format";
+import { formatDateTime, formatLKR, formatTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { fillMessage } from "@/lib/whatsapp/link";
 
@@ -26,28 +26,28 @@ export function OrdersTable({ rows }: { rows: OrderListRow[] }) {
           <li key={o.id}>
             <Link
               href={`/admin/orders/${o.code}`}
-              className="flex flex-col gap-3 rounded-[20px] border bg-card p-4 transition-colors hover:border-gold/60"
+              className="flex flex-col gap-2.5 rounded-[20px] border bg-card p-4 transition-colors active:bg-muted/50"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col">
-                  <span className="font-semibold text-heading">{o.code}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {formatDateTime(o.placedAt)}
-                  </span>
-                </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-display font-semibold text-heading">
+                  {o.code}
+                </span>
                 <OrderStatusBadge status={o.status} />
               </div>
-              <div className="flex min-w-0 flex-col text-sm">
+              <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate font-medium text-heading">
                   {o.customerName}
                 </span>
-                <span className="truncate text-muted-foreground">
-                  {o.city}, {o.district} · {itemCount(o.itemCount)} ·{" "}
-                  {copy.deliveryMethods[o.deliveryMethod]}
+                <span className="text-sm text-muted-foreground">
+                  {formatTimeAgo(o.placedAt)} · {o.city}, {o.district}
+                </span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                  <DeliveryChip method={o.deliveryMethod} />
+                  {itemCount(o.itemCount)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-semibold text-heading">
+              <div className="flex items-center justify-between gap-3 border-t pt-3">
+                <span className="font-display font-bold text-heading tabular-nums">
                   {formatLKR(o.total)}
                 </span>
                 <PaymentBadge status={o.paymentStatus} />
@@ -94,7 +94,7 @@ export function OrdersTable({ rows }: { rows: OrderListRow[] }) {
                   {/* The link covers the whole row. */}
                   <Link
                     href={`/admin/orders/${o.code}`}
-                    className="font-semibold text-heading after:absolute after:inset-0"
+                    className="font-display font-semibold text-heading after:absolute after:inset-0"
                   >
                     {o.code}
                   </Link>
@@ -107,16 +107,7 @@ export function OrdersTable({ rows }: { rows: OrderListRow[] }) {
                     {o.customerName}
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full px-2 py-0.5 font-semibold",
-                        o.deliveryMethod === "flash"
-                          ? "bg-gold/15 text-gold-ink"
-                          : "bg-muted text-heading",
-                      )}
-                    >
-                      {copy.deliveryMethods[o.deliveryMethod]}
-                    </span>
+                    <DeliveryChip method={o.deliveryMethod} />
                     <span className="truncate">
                       {o.city}, {o.district}
                     </span>
@@ -151,5 +142,21 @@ export function OrdersTable({ rows }: { rows: OrderListRow[] }) {
         </table>
       </div>
     </>
+  );
+}
+
+/** Courier or Flash; Flash is gold, since staff hand it to a rider. */
+function DeliveryChip({ method }: { method: OrderListRow["deliveryMethod"] }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold",
+        method === "flash"
+          ? "bg-gold/15 text-gold-ink"
+          : "bg-muted text-heading",
+      )}
+    >
+      {copy.deliveryMethods[method]}
+    </span>
   );
 }

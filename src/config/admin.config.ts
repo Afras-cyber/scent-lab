@@ -240,6 +240,15 @@ export const adminConfig = {
       payments: "Payments",
       noPayments: "No payments recorded yet.",
       printSlip: "Print slip",
+      summary: "Summary",
+      // Phone action bar above the tab bar.
+      bar: {
+        label: "Order actions",
+        call: "Call",
+        whatsapp: "WhatsApp",
+        status: "Update status",
+        payment: "Record payment",
+      },
       status: {
         title: "Update status",
         to: "New status",
@@ -323,6 +332,8 @@ export const adminConfig = {
     sizes: { one: "1 size", other: "{count} sizes" },
     soldOut: "Sold out",
     lowStock: "Low stock",
+    // {count}: units across sizes, on the phone cards.
+    inStock: "{count} in stock",
     noPrice: "No active size",
     empty: "No products yet.",
     emptyFiltered: "No products match.",

@@ -221,6 +221,26 @@
     @apply font-display;
   }
 
+  /* Admin density: a 15px root makes text, spacing and controls about 6%
+     smaller together, so more fits on a screen. */
+  html:has(.admin-root) {
+    font-size: 93.75%;
+  }
+
+  /* The phone tab bar's height: the page and sticky save bars stay above it. */
+  .admin-root {
+    --admin-tabbar-h: calc(3.5rem + env(safe-area-inset-bottom));
+    @media (width >= 64rem) {
+      --admin-tabbar-h: 0px;
+    }
+  }
+
+  /* A page with its own phone action bar (the order page) takes the tab
+     bar's place. */
+  .admin-root:has([data-page-actions]) [data-admin-tabbar] {
+    display: none;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
@@ -236,7 +256,20 @@
   }
 }
 
-/* Admin page titles: 26px on phones, 36px on large screens. */
+/* Admin page titles: about 22px on phones, 28px on large screens. */
 @utility admin-page-title {
-  @apply font-display text-[1.625rem] leading-tight font-semibold text-heading lg:text-4xl;
+  @apply font-display text-2xl leading-tight font-semibold text-heading lg:text-3xl;
+}
+
+/* Phone fields stay at 16px despite the smaller admin root: iOS zooms into
+   anything smaller on focus. Unlayered, so it wins over text utilities. */
+@media (width < 40rem) {
+  .admin-root
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+  }
 }

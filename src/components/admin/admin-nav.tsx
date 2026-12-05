@@ -97,13 +97,13 @@ export function NavGroups({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label={adminConfig.title} className="flex flex-col gap-5">
+    <nav aria-label={adminConfig.title} className="flex flex-col gap-4">
       {groups.map((group) => (
         <div key={group.label} className="flex flex-col gap-1">
           {collapsed ? (
             <span aria-hidden className="mx-auto mb-1 h-px w-8 bg-white/15" />
           ) : (
-            <span className="px-4 pb-1 text-xs font-semibold tracking-[0.18em] text-brand-foreground/50 uppercase">
+            <span className="px-4 pb-0.5 text-[11px] font-semibold tracking-[0.18em] text-brand-foreground/50 uppercase">
               {group.label}
             </span>
           )}
@@ -120,7 +120,7 @@ export function NavGroups({
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "relative flex h-12 items-center gap-3 rounded-2xl text-[15px] transition-colors",
+                      "relative flex h-11 items-center gap-3 rounded-2xl text-sm transition-colors",
                       collapsed ? "justify-center" : "px-4",
                       active
                         ? "bg-gold font-semibold text-brand-deep"

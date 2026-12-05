@@ -16,15 +16,15 @@ const copy = adminConfig.search;
 const variants = {
   // On the dark sidebar.
   dark: {
-    box: "h-12 rounded-2xl border border-white/12 bg-white/5 px-4 focus-within:border-gold/70",
+    box: "h-11 rounded-2xl border border-white/12 bg-white/5 px-4 focus-within:border-gold/70",
     icon: "opacity-80",
     input:
-      "text-brand-foreground placeholder:text-brand-foreground/60 lg:text-[15px]",
+      "text-brand-foreground placeholder:text-brand-foreground/60 lg:text-sm",
     kbd: "border-white/15 bg-white/10 text-brand-foreground/80",
   },
   // On a page (the dashboard).
   light: {
-    box: "h-14 rounded-[20px] border bg-card px-5 shadow-sm focus-within:border-gold focus-within:ring-[3px] focus-within:ring-ring/30",
+    box: "h-12 rounded-[20px] border bg-card px-4 shadow-sm focus-within:border-gold focus-within:ring-[3px] focus-within:ring-ring/30",
     icon: "text-muted-foreground",
     input: "text-heading placeholder:text-muted-foreground/80",
     kbd: "border-border bg-muted text-muted-foreground",

@@ -18,7 +18,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-5 rounded-[20px] border bg-card p-5 lg:p-6">
+    <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-4 lg:p-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-heading">{title}</h2>
         {hint && <p className="text-sm text-muted-foreground">{hint}</p>}

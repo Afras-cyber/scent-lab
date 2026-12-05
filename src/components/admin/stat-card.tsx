@@ -33,25 +33,23 @@ export function StatCard({
   return (
     <Link
       href={href}
-      className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-[20px] border bg-card p-4 transition-colors hover:border-gold/60 sm:p-5"
+      className="group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-[20px] border bg-card p-4 transition-colors hover:border-gold/60"
     >
       <span
         aria-hidden
         className={cn(
-          "absolute inset-x-4 top-0 h-1.5 rounded-b-md sm:inset-x-5",
+          "absolute inset-x-4 top-0 h-1.5 rounded-b-md",
           bars[tone],
         )}
       />
-      <span className="mt-2 inline-flex size-11 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
+      <span className="mt-1.5 inline-flex size-10 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
         <Icon className="size-5" aria-hidden />
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="font-display text-3xl font-bold text-heading tabular-nums">
+        <span className="font-display text-2xl font-bold text-heading tabular-nums sm:text-3xl">
           {value}
         </span>
-        <span className="text-sm text-muted-foreground sm:text-base">
-          {label}
-        </span>
+        <span className="text-sm text-muted-foreground">{label}</span>
       </span>
       <span className="mt-auto inline-flex items-center gap-1.5 font-display text-sm font-semibold text-heading">
         {action}

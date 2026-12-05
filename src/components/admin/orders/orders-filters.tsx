@@ -14,7 +14,7 @@ import { ordersHref } from "./orders-href";
 const copy = adminConfig.orders;
 
 const pill =
-  "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap transition-colors";
+  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap transition-colors";
 
 /** Status tabs with counts, the bank transfer filter and search. All in the URL. */
 export function OrdersFilters({
@@ -37,7 +37,7 @@ export function OrdersFilters({
   return (
     <div className="flex flex-col gap-4">
       <nav aria-label={copy.columns.status}>
-        <ul className="flex gap-2 overflow-x-auto max-sm:-mx-4 max-sm:px-4 sm:flex-wrap">
+        <ul className="flex [scrollbar-width:none] gap-2 overflow-x-auto max-sm:-mx-4 max-sm:px-4 sm:flex-wrap">
           {tabs.map((tab) => {
             const active = params.status === tab.status;
             return (
@@ -98,7 +98,7 @@ export function OrdersFilters({
             placeholder={copy.search.placeholder}
             maxLength={100}
             {...{ [SEARCH_ATTR]: "page" }}
-            className="h-11 w-full rounded-full border border-input bg-card pr-12 pl-11 text-base text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+            className="h-12 w-full rounded-full border border-input bg-card pr-12 pl-11 text-base text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {params.q ? (
             <Link
@@ -122,7 +122,7 @@ export function OrdersFilters({
           aria-pressed={awaiting}
           className={cn(
             pill,
-            "h-11 w-fit",
+            "h-11 w-fit max-sm:w-full max-sm:justify-center",
             awaiting
               ? "bg-gold font-semibold text-brand-deep"
               : "border bg-card text-heading hover:bg-muted",

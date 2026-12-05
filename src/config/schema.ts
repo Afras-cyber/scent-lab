@@ -1016,6 +1016,14 @@ export const adminConfigSchema = z.object({
       payments: z.string().min(1),
       noPayments: z.string().min(1),
       printSlip: z.string().min(1),
+      summary: s,
+      bar: z.object({
+        label: s,
+        call: s,
+        whatsapp: s,
+        status: s,
+        payment: s,
+      }),
       status: z.object({
         title: z.string().min(1),
         to: z.string().min(1),
@@ -1086,6 +1094,7 @@ export const adminConfigSchema = z.object({
     sizes: z.object({ one: s, other: z.string().includes("{count}") }),
     soldOut: s,
     lowStock: s,
+    inStock: z.string().includes("{count}"),
     noPrice: s,
     empty: s,
     emptyFiltered: s,

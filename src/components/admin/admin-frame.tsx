@@ -80,8 +80,8 @@ export function AdminFrame({
 
       <aside
         className={cn(
-          "sticky top-0 flex h-dvh shrink-0 flex-col gap-6 bg-brand-gradient py-6 text-brand-foreground transition-[width] duration-200 max-lg:hidden print:hidden",
-          collapsed ? "w-20 px-3" : "w-72 px-4",
+          "sticky top-0 flex h-dvh shrink-0 flex-col gap-5 bg-brand-gradient py-5 text-brand-foreground transition-[width] duration-200 max-lg:hidden print:hidden",
+          collapsed ? "w-20 px-3" : "w-64 px-3",
         )}
       >
         <div
@@ -134,7 +134,7 @@ export function AdminFrame({
         <UserBlock user={user} collapsed={collapsed} />
       </aside>
 
-      <main className="min-w-0 flex-1 bg-background px-4 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:py-10 print:bg-white print:p-0">
+      <main className="min-w-0 flex-1 bg-background px-4 pt-5 pb-[calc(var(--admin-tabbar-h)+2rem)] sm:px-6 lg:px-8 lg:py-8 print:bg-white print:p-0">
         {children}
       </main>
 
@@ -278,9 +278,9 @@ function MobileTopBar({
   onSearch: () => void;
 }) {
   const button =
-    "inline-flex size-11 items-center justify-center rounded-xl bg-white/10 transition-colors hover:bg-white/15";
+    "inline-flex size-10 items-center justify-center rounded-xl bg-white/10 transition-colors hover:bg-white/15";
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center gap-3 bg-brand-deep px-4 text-brand-foreground lg:hidden print:hidden">
+    <header className="sticky top-0 z-40 flex h-14 items-center gap-3 bg-brand-deep px-4 text-brand-foreground lg:hidden print:hidden">
       <button
         type="button"
         onClick={onMenu}
@@ -331,11 +331,12 @@ function BottomBar({
     items.find((i) => i.icon === "products") ??
     items.find((i) => i.icon === "reviews");
   const tab =
-    "relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium";
+    "relative flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium";
 
   return (
     <nav
       aria-label={adminConfig.title}
+      data-admin-tabbar
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       <ul className="grid grid-cols-5">
@@ -365,9 +366,9 @@ function BottomBar({
             type="button"
             onClick={onSearch}
             aria-label={adminConfig.search.label}
-            className="-mt-6 inline-flex size-16 items-center justify-center rounded-full bg-gold text-brand-deep shadow-lg ring-4 shadow-gold/30 ring-card transition-transform active:scale-95"
+            className="-mt-5 inline-flex size-14 items-center justify-center rounded-full bg-gold text-brand-deep shadow-lg ring-4 shadow-gold/30 ring-card transition-transform active:scale-95"
           >
-            <Search className="size-6" aria-hidden />
+            <Search className="size-5" aria-hidden />
           </button>
         </li>
         <li>
@@ -388,7 +389,7 @@ function BottomBar({
             onClick={onMore}
             className={cn(tab, "w-full text-muted-foreground")}
           >
-            <Menu className="size-6" aria-hidden />
+            <Menu className="size-5" aria-hidden />
             {adminConfig.bottomNav.more}
           </button>
         </li>
@@ -422,7 +423,7 @@ function TabLink({
       )}
     >
       <span className="relative">
-        <Icon className="size-6" aria-hidden />
+        <Icon className="size-5" aria-hidden />
         {badge && (
           <CountBubble {...badge} className="absolute -top-2 -right-3" />
         )}

@@ -75,7 +75,7 @@ export function RecordPaymentForm({
             className={cn(inputClass, "tabular-nums")}
           />
           {errors.amount && (
-            <p className="text-xs text-destructive">{errors.amount.message}</p>
+            <p className="text-sm text-destructive">{errors.amount.message}</p>
           )}
         </div>
         <div className="flex flex-col gap-2">
@@ -108,7 +108,7 @@ export function RecordPaymentForm({
           className={inputClass}
         />
         {errors.reference && (
-          <p className="text-xs text-destructive">{errors.reference.message}</p>
+          <p className="text-sm text-destructive">{errors.reference.message}</p>
         )}
       </div>
       {error && (

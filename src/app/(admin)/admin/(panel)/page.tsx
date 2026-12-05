@@ -147,8 +147,8 @@ async function Dashboard() {
   );
 }
 
-const card = "rounded-[20px] border bg-card p-5 lg:p-7";
-const cardTitle = "text-xl font-semibold lg:text-2xl";
+const card = "rounded-[20px] border bg-card p-4 lg:p-6";
+const cardTitle = "text-lg font-semibold lg:text-xl";
 
 function OrderLists({
   attention,

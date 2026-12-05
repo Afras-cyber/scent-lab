@@ -14,7 +14,11 @@ export function PageHeader({
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1.5">
         <h1 className="admin-page-title">{title}</h1>
-        {text && <p className="max-w-2xl text-muted-foreground">{text}</p>}
+        {text && (
+          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+            {text}
+          </p>
+        )}
       </div>
       {actions}
     </div>

@@ -7,6 +7,7 @@ import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { SaveBar } from "@/components/admin/save-bar";
 import { Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass, labelClass } from "@/components/admin/form-styles";
 import { Button } from "@/components/ui/button";
@@ -212,23 +213,30 @@ export function StaffForm({
         </Section>
       )}
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          {copy.errors[error]}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">
-          {isDirty ? form.unsaved : ""}
-        </span>
-        <Button type="submit" variant="gold" size="lg" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" aria-hidden />}
-          {isSubmitting ? form.saving : staffId ? form.save : form.create}
-        </Button>
-      </div>
+      <SaveBar>
+        {error && (
+          <p
+            role="alert"
+            className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {copy.errors[error]}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm text-muted-foreground">
+            {isDirty ? form.unsaved : ""}
+          </span>
+          <Button
+            type="submit"
+            variant="gold"
+            size="lg"
+            disabled={isSubmitting}
+          >
+            {isSubmitting && <Loader2 className="animate-spin" aria-hidden />}
+            {isSubmitting ? form.saving : staffId ? form.save : form.create}
+          </Button>
+        </div>
+      </SaveBar>
     </form>
   );
 }
