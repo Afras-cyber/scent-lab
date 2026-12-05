@@ -3,15 +3,20 @@
 import {
   ArrowRight,
   Banknote,
+  ChevronRight,
   Loader2,
+  Package,
   Search,
   ShoppingBag,
+  X,
   XCircle,
+  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { Highlight } from "@/components/search/highlight";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { adminConfig } from "@/config";
 import { useOrderQuickSearch } from "@/features/orders/quick-search-hooks";
@@ -118,7 +123,7 @@ export function useSearchShortcut() {
 
 /**
  * The order search popup: orders matching the number, phone or name appear
- * as staff type. Full screen on phones, a centred panel on desktop. ↑/↓ and
+ * as staff type. A bottom sheet on phones, a centred panel on desktop. ↑/↓ and
  * Enter open a result; Enter with none picked opens the full list.
  */
 export function OrderSearchDialog({ newOrders }: { newOrders: number }) {
@@ -166,8 +171,12 @@ export function OrderSearchDialog({ newOrders }: { newOrders: number }) {
 
   const listId = `${id}-results`;
   const optionId = (i: number) => `${id}-option-${i}`;
+  // Phones follow the storefront search sheet (beige rows, gold labels);
+  // desktop keeps the compact panel.
   const quickLink =
-    "flex h-12 items-center gap-3 rounded-2xl border bg-card px-4 font-medium text-heading transition-colors hover:border-gold/60";
+    "flex h-[52px] items-center gap-3 rounded-2xl bg-muted px-4 text-[17px] font-medium text-heading transition-colors lg:h-12 lg:border lg:bg-card lg:text-base lg:hover:border-gold/60";
+  const sectionLabel =
+    "flex items-center gap-2 font-sans text-xs font-bold tracking-[0.14em] text-gold-ink uppercase lg:pt-1 lg:font-semibold lg:tracking-[0.18em] lg:text-muted-foreground";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -179,85 +188,106 @@ export function OrderSearchDialog({ newOrders }: { newOrders: number }) {
           e.preventDefault();
           inputRef.current?.focus();
         }}
-        className="inset-0 h-dvh max-h-none overflow-hidden rounded-none bg-card pb-[env(safe-area-inset-bottom)] lg:inset-x-auto lg:top-24 lg:bottom-auto lg:left-1/2 lg:h-auto lg:max-h-[min(38rem,calc(100dvh-8rem))] lg:w-[40rem] lg:-translate-x-1/2 lg:rounded-[20px] lg:pb-0"
+        className="inset-x-0 top-auto bottom-0 h-[75dvh] max-h-none overflow-hidden rounded-t-[28px] bg-card lg:inset-x-auto lg:top-24 lg:bottom-auto lg:left-1/2 lg:h-auto lg:max-h-[min(28.5rem,calc((100dvh-8rem)*0.65))] lg:w-[40rem] lg:-translate-x-1/2 lg:rounded-[20px]"
       >
         <SheetTitle className="sr-only">{copy.label}</SheetTitle>
+        <div
+          aria-hidden
+          className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-input lg:hidden"
+        />
 
-        <div className="flex items-center gap-2 border-b px-4 py-3 lg:px-5 lg:py-4">
-          {isFetching ? (
-            <Loader2
-              className="size-5 shrink-0 animate-spin text-gold"
-              aria-hidden
-            />
-          ) : (
-            <Search
-              className="size-5 shrink-0 text-muted-foreground"
-              aria-hidden
-            />
-          )}
-          <input
-            ref={inputRef}
-            type="search"
-            role="combobox"
-            aria-label={copy.label}
-            aria-expanded={rows.length > 0}
-            aria-controls={listId}
-            aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-            aria-autocomplete="list"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActive(-1);
-            }}
-            onKeyDown={onKeyDown}
-            enterKeyHint="search"
-            autoComplete="off"
-            maxLength={100}
-            placeholder={copy.placeholder}
-            className="h-10 min-w-0 flex-1 bg-transparent text-base text-heading outline-none placeholder:text-muted-foreground/80 lg:text-lg [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              aria-label={copy.clear}
-              onClick={() => {
-                setQuery("");
+        <div className="flex shrink-0 items-center gap-3 px-5 pt-4 pb-3 lg:gap-2 lg:border-b lg:py-4">
+          <div className="flex h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl border-2 border-gold bg-background px-4 focus-within:ring-[3px] focus-within:ring-gold/25 lg:h-auto lg:gap-2 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:focus-within:ring-0">
+            {isFetching ? (
+              <Loader2
+                className="size-5 shrink-0 animate-spin text-gold"
+                aria-hidden
+              />
+            ) : (
+              <Search
+                className="size-5 shrink-0 text-gold-ink lg:text-muted-foreground"
+                strokeWidth={2.25}
+                aria-hidden
+              />
+            )}
+            <input
+              ref={inputRef}
+              type="search"
+              role="combobox"
+              aria-label={copy.label}
+              aria-expanded={rows.length > 0}
+              aria-controls={listId}
+              aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+              aria-autocomplete="list"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
                 setActive(-1);
-                inputRef.current?.focus();
               }}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-heading"
-            >
-              <XCircle className="size-5" aria-hidden />
-            </button>
-          )}
+              onKeyDown={onKeyDown}
+              enterKeyHint="search"
+              autoComplete="off"
+              maxLength={100}
+              placeholder={copy.placeholder}
+              className="h-full min-w-0 flex-1 bg-transparent text-[17px] font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted-foreground/80 lg:h-10 lg:text-lg lg:font-normal [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label={copy.clear}
+                onClick={() => {
+                  setQuery("");
+                  setActive(-1);
+                  inputRef.current?.focus();
+                }}
+                className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted-foreground/70 text-white transition-colors hover:bg-muted-foreground lg:size-10 lg:bg-transparent lg:text-muted-foreground lg:hover:bg-muted lg:hover:text-heading"
+              >
+                <X className="size-4 lg:hidden" strokeWidth={3} aria-hidden />
+                <XCircle className="size-5 max-lg:hidden" aria-hidden />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="h-10 shrink-0 rounded-full px-3 font-medium text-heading hover:bg-muted lg:hidden"
+            className="shrink-0 text-[17px] font-medium text-heading lg:hidden"
           >
             {copy.cancel}
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-2 lg:p-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-6 lg:p-3">
           {!typed ? (
-            <div className="flex flex-col gap-3 p-2">
-              <p className="text-sm text-muted-foreground">{copy.help}</p>
-              <span className="pt-1 text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+            <div className="flex flex-col gap-3 lg:p-2">
+              <p className="text-[15px] text-muted-foreground lg:text-sm">
+                {copy.help}
+              </p>
+              <h3 className={cn(sectionLabel, "max-lg:pt-3")}>
+                <Zap
+                  className="size-4 lg:hidden"
+                  strokeWidth={2.25}
+                  aria-hidden
+                />
                 {copy.quick}
-              </span>
+              </h3>
               <Link
                 href="/admin/orders?status=pending"
                 onClick={() => onOpenChange(false)}
                 className={quickLink}
               >
                 <ShoppingBag className="size-5 text-stat-amber" aria-hidden />
-                {copy.newOrders}
+                <span className="min-w-0 flex-1 truncate">
+                  {copy.newOrders}
+                </span>
                 {newOrders > 0 && (
-                  <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+                  <span className="text-sm text-muted-foreground tabular-nums">
                     {newOrders}
                   </span>
                 )}
+                <ChevronRight
+                  className="size-5 text-muted-foreground lg:hidden"
+                  aria-hidden
+                />
               </Link>
               <Link
                 href="/admin/orders?payment=awaiting_verification"
@@ -265,7 +295,11 @@ export function OrderSearchDialog({ newOrders }: { newOrders: number }) {
                 className={quickLink}
               >
                 <Banknote className="size-5 text-stat-blue" aria-hidden />
-                {copy.toVerify}
+                <span className="min-w-0 flex-1 truncate">{copy.toVerify}</span>
+                <ChevronRight
+                  className="size-5 text-muted-foreground lg:hidden"
+                  aria-hidden
+                />
               </Link>
             </div>
           ) : isError ? (
@@ -273,72 +307,100 @@ export function OrderSearchDialog({ newOrders }: { newOrders: number }) {
               {copy.error}
             </p>
           ) : !data ? (
-            <ul aria-hidden className="flex flex-col gap-1">
+            <ul aria-hidden className="flex flex-col gap-2.5 lg:gap-1">
               {[0, 1, 2].map((i) => (
-                <li key={i} className="flex items-center gap-3 px-3 py-3">
+                <li
+                  key={i}
+                  className="flex items-center gap-3 rounded-2xl bg-muted px-4 py-3.5 lg:bg-transparent lg:px-3 lg:py-3"
+                >
                   <div className="flex flex-1 flex-col gap-2">
-                    <div className="h-4 w-32 animate-pulse rounded-full bg-muted" />
-                    <div className="h-3.5 w-48 animate-pulse rounded-full bg-muted" />
+                    <div className="h-4 w-32 animate-pulse rounded-full bg-input/60 lg:bg-muted" />
+                    <div className="h-3.5 w-48 animate-pulse rounded-full bg-input/60 lg:bg-muted" />
                   </div>
-                  <div className="h-6 w-20 animate-pulse rounded-full bg-muted" />
+                  <div className="h-6 w-20 animate-pulse rounded-full bg-input/60 lg:bg-muted" />
                 </li>
               ))}
             </ul>
           ) : (
             <>
               {rows.length > 0 ? (
-                <ul
-                  id={listId}
-                  role="listbox"
-                  aria-label={copy.results}
-                  className="flex flex-col gap-0.5"
-                >
-                  {rows.map((row, i) => (
-                    <li
-                      key={row.id}
-                      id={optionId(i)}
-                      role="option"
-                      aria-selected={i === active}
-                    >
-                      <Link
-                        href={`/admin/orders/${row.code}`}
-                        tabIndex={-1}
-                        onClick={() => onOpenChange(false)}
-                        onMouseEnter={() => setActive(i)}
-                        className={cn(
-                          "flex items-center justify-between gap-3 rounded-2xl px-3 py-3 transition-colors",
-                          i === active ? "bg-muted" : "hover:bg-muted/60",
-                        )}
+                <div className="flex flex-col gap-3 lg:gap-0">
+                  <h3 className={cn(sectionLabel, "lg:hidden")}>
+                    <Package
+                      className="size-4"
+                      strokeWidth={2.25}
+                      aria-hidden
+                    />
+                    {copy.results} ({rows.length})
+                  </h3>
+                  <ul
+                    id={listId}
+                    role="listbox"
+                    aria-label={copy.results}
+                    className="flex flex-col gap-2.5 lg:gap-0.5"
+                  >
+                    {rows.map((row, i) => (
+                      <li
+                        key={row.id}
+                        id={optionId(i)}
+                        role="option"
+                        aria-selected={i === active}
                       >
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="font-display font-semibold text-heading">
-                            {row.code}
+                        <Link
+                          href={`/admin/orders/${row.code}`}
+                          tabIndex={-1}
+                          onClick={() => onOpenChange(false)}
+                          onMouseEnter={() => setActive(i)}
+                          data-active={i === active}
+                          className="flex items-center justify-between gap-3 rounded-2xl border-2 border-transparent bg-muted px-4 py-3 transition-colors data-[active=true]:border-gold data-[active=true]:bg-secondary lg:border-0 lg:bg-transparent lg:px-3 lg:hover:bg-muted/60 lg:data-[active=true]:bg-muted"
+                        >
+                          <span className="flex min-w-0 flex-col gap-0.5">
+                            <span className="font-display font-semibold text-heading">
+                              <Highlight text={row.code} query={typed} />
+                            </span>
+                            <span className="truncate text-sm text-muted-foreground">
+                              <Highlight
+                                text={row.customerName}
+                                query={typed}
+                              />{" "}
+                              • {formatLkPhone(row.phone)}
+                            </span>
                           </span>
-                          <span className="truncate text-sm text-muted-foreground">
-                            {row.customerName} • {formatLkPhone(row.phone)}
+                          <span className="flex shrink-0 flex-col items-end gap-1.5">
+                            <span className="text-sm text-muted-foreground">
+                              {formatDate(row.placedAt)}
+                            </span>
+                            <OrderStatusBadge status={row.status} />
                           </span>
-                        </span>
-                        <span className="flex shrink-0 flex-col items-end gap-1.5">
-                          <span className="text-sm text-muted-foreground">
-                            {formatDate(row.placedAt)}
-                          </span>
-                          <OrderStatusBadge status={row.status} />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : (
                 settled && (
-                  <p className="p-3 text-muted-foreground">
-                    {fillMessage(copy.noResults, { query: typed })}
-                  </p>
+                  <>
+                    <div className="flex flex-col items-center gap-4 py-6 text-center lg:hidden">
+                      <span className="inline-flex size-[68px] items-center justify-center rounded-full bg-secondary text-heading">
+                        <Search className="size-7" aria-hidden />
+                      </span>
+                      <h2 className="mt-1 font-display text-xl font-semibold break-words">
+                        {fillMessage(copy.noResults, { query: typed })}
+                      </h2>
+                      <p className="text-[15px] text-muted-foreground">
+                        {copy.help}
+                      </p>
+                    </div>
+                    <p className="p-3 text-muted-foreground max-lg:hidden">
+                      {fillMessage(copy.noResults, { query: typed })}
+                    </p>
+                  </>
                 )
               )}
               <Link
                 href={ordersSearchHref(typed)}
                 onClick={() => onOpenChange(false)}
-                className="mt-1 flex items-center gap-2 rounded-2xl px-3 py-3 text-sm font-semibold text-heading hover:bg-muted/60"
+                className="mt-1 flex items-center gap-2 rounded-2xl px-3 py-3 text-sm font-semibold text-heading hover:bg-muted/60 max-lg:hidden"
               >
                 <Search className="size-4 text-muted-foreground" aria-hidden />
                 <span className="min-w-0 truncate">
@@ -348,6 +410,17 @@ export function OrderSearchDialog({ newOrders }: { newOrders: number }) {
               </Link>
             </>
           )}
+        </div>
+
+        <div className="shrink-0 bg-muted px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+          <Link
+            href={typed ? ordersSearchHref(typed) : "/admin/orders"}
+            onClick={() => onOpenChange(false)}
+            className="flex h-14 items-center justify-center gap-2.5 rounded-full bg-primary px-7 text-[17px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            {typed ? copy.seeAllShort : copy.browse}
+            <ArrowRight className="size-5" strokeWidth={2.25} aria-hidden />
+          </Link>
         </div>
 
         <div
