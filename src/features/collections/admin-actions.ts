@@ -20,9 +20,11 @@ import {
 const BUCKET = "products";
 
 // Product cards and pages show collection names, so both caches expire.
+// Offers on a collection cover its products and link to its page.
 function expireCatalog() {
   updateTag(CATALOG_TAGS.collections);
   updateTag(CATALOG_TAGS.products);
+  updateTag(CATALOG_TAGS.offers);
 }
 
 function serverError(

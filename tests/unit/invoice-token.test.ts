@@ -71,7 +71,7 @@ describe("document helpers", () => {
   });
 
   it("masks the phone on documents", () => {
-    expect(maskLkPhone("+94776756287")).toBe("+94 77 *** 6287");
+    expect(maskLkPhone("+94767764455")).toBe("+94 76 *** 4455");
     expect(maskLkPhone("nonsense")).toBe("");
   });
 });

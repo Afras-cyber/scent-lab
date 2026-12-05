@@ -23,11 +23,11 @@ export const siteConfig = {
   },
 
   contact: {
-    phoneDisplay: "+94 77 675 6287",
-    phoneE164: "+94776756287",
+    phoneDisplay: "+94 76 776 4455",
+    phoneE164: "+94767764455",
     whatsapp: {
-      display: "+94 77 675 6287",
-      number: "94776756287",
+      display: "+94 76 776 4455",
+      number: "94767764455",
       defaultMessage: "Hello AYAD, I need help choosing a scent.",
     },
     // Empty hides it everywhere: the client doesn't want an email address
