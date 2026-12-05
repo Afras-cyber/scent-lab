@@ -123,8 +123,12 @@ export const adminConfig = {
   viewStore: "View store",
 
   dashboard: {
-    // {name}
-    greeting: "Hello, {name}",
+    // By the hour in Sri Lanka. {name}
+    greetings: {
+      morning: "Good morning, {name}",
+      afternoon: "Good afternoon, {name}",
+      evening: "Good evening, {name}",
+    },
     text: "Here is what needs attention today.",
     stats: {
       pendingOrders: "New orders to confirm",
@@ -137,6 +141,32 @@ export const adminConfig = {
       awaitingPayment: "Verify now",
       ordersToday: "View all",
       pendingReviews: "Moderate",
+    },
+    attention: {
+      title: "Needs attention",
+      viewAll: "View all orders",
+      empty: "All caught up. New orders and transfers to check show up here.",
+      newOrder: "New order",
+      verifyTransfer: "Verify transfer",
+      confirm: "Confirm",
+      confirmAgain: "Tap again",
+      confirmed: "Confirmed",
+      verify: "Verify",
+      slip: "Slip",
+      // In the slip window: payments are recorded on the order page.
+      recordPayment: "Open order to record the payment",
+    },
+    recent: {
+      title: "Recent orders",
+      empty: "No other orders yet.",
+    },
+    today: {
+      title: "Today",
+      revenue: "Revenue",
+      orders: "Orders",
+      pendingPayments: "Pending payments",
+      lowStock: "Low stock items",
+      viewOrders: "View all orders",
     },
   },
 

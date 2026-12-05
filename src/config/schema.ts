@@ -911,7 +911,11 @@ export const adminConfigSchema = z.object({
   signOut: z.string().min(1),
   viewStore: z.string().min(1),
   dashboard: z.object({
-    greeting: z.string().includes("{name}"),
+    greetings: z.object({
+      morning: z.string().includes("{name}"),
+      afternoon: z.string().includes("{name}"),
+      evening: z.string().includes("{name}"),
+    }),
     text: z.string().min(1),
     stats: z.object({
       pendingOrders: z.string().min(1),
@@ -924,6 +928,28 @@ export const adminConfigSchema = z.object({
       awaitingPayment: z.string().min(1),
       ordersToday: z.string().min(1),
       pendingReviews: z.string().min(1),
+    }),
+    attention: z.object({
+      title: z.string().min(1),
+      viewAll: z.string().min(1),
+      empty: z.string().min(1),
+      newOrder: z.string().min(1),
+      verifyTransfer: z.string().min(1),
+      confirm: z.string().min(1),
+      confirmAgain: z.string().min(1),
+      confirmed: z.string().min(1),
+      verify: z.string().min(1),
+      slip: z.string().min(1),
+      recordPayment: z.string().min(1),
+    }),
+    recent: z.object({ title: z.string().min(1), empty: z.string().min(1) }),
+    today: z.object({
+      title: z.string().min(1),
+      revenue: z.string().min(1),
+      orders: z.string().min(1),
+      pendingPayments: z.string().min(1),
+      lowStock: z.string().min(1),
+      viewOrders: z.string().min(1),
     }),
   }),
   orders: z.object({
