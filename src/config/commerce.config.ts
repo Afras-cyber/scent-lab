@@ -14,9 +14,9 @@ export const commerceConfig = {
   freeDeliveryThresholdLkr: 5000,
   lowStockThreshold: 5, // "Only 3 left" below this
   productsPerPage: 12,
-  // Offered at checkout. Cash on Delivery stays in the database for old
-  // orders and staff-recorded payments, but customers can't choose it.
-  paymentMethods: ["bank_transfer"],
+  // Offered at checkout, in this order; none is preselected. Cash on
+  // Delivery is for courier orders only, never Flash.
+  paymentMethods: ["cod", "bank_transfer"],
   // Shown at checkout in this order; pickup is listed as "Coming soon".
   deliveryMethods: ["courier", "flash", "pickup"],
   // Bank slip upload (the "payment-slips" bucket has the same limits).

@@ -61,6 +61,16 @@ describe("buildOrderConfirmMessage", () => {
     ).toContain("Delivery: Courier to Dehiwala, Colombo · FREE");
   });
 
+  it("names Cash on Delivery without a slip", () => {
+    const text = buildOrderConfirmMessage({
+      ...order,
+      paymentMethod: "cod",
+      hasSlip: false,
+    });
+    expect(text).toContain("Payment: Cash on Delivery\n");
+    expect(text).not.toContain("slip");
+  });
+
   it("describes Flash pickup instead of a fee", () => {
     const text = buildOrderConfirmMessage({
       ...order,

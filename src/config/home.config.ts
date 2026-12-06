@@ -71,8 +71,8 @@ export const homeConfig = {
       { icon: "clock", title: "Long Lasting", text: "8–12 hours on skin" },
       {
         icon: "cash",
-        title: "Easy Bank Transfer",
-        text: "Upload your slip at checkout",
+        title: "Cash on Delivery",
+        text: "Or pay by bank transfer",
       },
       {
         icon: "truck",
@@ -95,8 +95,8 @@ export const homeConfig = {
         text: "Just your name, phone and address. No sign-up.",
       },
       {
-        title: "Pay by bank transfer",
-        text: "Transfer the total, upload the slip, and we confirm on WhatsApp.",
+        title: "Pay your way",
+        text: "Bank transfer with your slip, or cash to the courier. We confirm on WhatsApp.",
       },
     ],
   },

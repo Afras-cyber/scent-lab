@@ -12,8 +12,7 @@ export const legalConfig = {
 
   terms: {
     title: "Terms & Conditions",
-    description:
-      "How ordering, bank transfer payment, delivery and returns work at AYAD.",
+    description: "How ordering, payment, delivery and returns work at AYAD.",
     intro:
       "These terms explain how buying from {business} on {site} works. By placing an order you agree to them. If anything is unclear, message us on WhatsApp at {whatsapp} before you order.",
     sections: [
@@ -22,7 +21,7 @@ export const legalConfig = {
         title: "Orders",
         paragraphs: [
           "You don't need an account. You order with your name, phone number and delivery address, and you get an Order ID on the confirmation page. Keep it: with your phone number it lets you track the order.",
-          "An order is accepted once we have confirmed it with you on WhatsApp and verified your payment. We may cancel an order, with a full refund of anything you paid, if an item is out of stock, a price was shown in error, or we can't verify the payment.",
+          "An order is accepted once we have confirmed it with you on WhatsApp and, for bank transfers, verified your payment. We may cancel an order, with a full refund of anything you paid, if an item is out of stock, a price was shown in error, or we can't verify the payment.",
         ],
       },
       {
@@ -30,7 +29,8 @@ export const legalConfig = {
         title: "Prices and payment",
         paragraphs: [
           "Prices are in Sri Lankan rupees (LKR). The total at checkout includes the delivery fee for your district, if any.",
-          "We accept direct bank transfer. Transfer the order total to the account shown at checkout and upload the slip with your order. We dispatch once the transfer has reached our account. If we can't match a transfer to your order, we'll contact you on WhatsApp; orders that stay unpaid may be cancelled.",
+          "We accept direct bank transfer and Cash on Delivery. For a bank transfer, transfer the order total to the account shown at checkout and upload the slip with your order. We dispatch once the transfer has reached our account. If we can't match a transfer to your order, we'll contact you on WhatsApp; orders that stay unpaid may be cancelled.",
+          "Cash on Delivery is available for courier orders (not Flash delivery). Pay the courier the order total in cash when the parcel arrives. If a Cash on Delivery parcel is refused or can't be delivered, we may cancel the order and ask for payment by bank transfer on future orders.",
         ],
       },
       {
@@ -99,7 +99,7 @@ export const legalConfig = {
         id: "browser",
         title: "What stays in your browser",
         paragraphs: [
-          "Your cart, recent searches and light or dark theme are saved in your own browser, not on our servers. After checkout we set one cookie for 24 hours so that only your browser can see your order confirmation page. We don't use advertising or tracking cookies.",
+          "Your cart, recent searches and light or dark theme are saved in your own browser, not on our servers. If you tick “Save my details” at checkout, your name, contact details, address and delivery and payment choices are saved in your browser too, for your next order; “Forget them” at checkout removes them. After checkout we set one cookie for 24 hours so that only your browser can see your order confirmation page. We don't use advertising or tracking cookies.",
           "To stop abuse, we count requests from each network address for a short time. The address is stored only as a one-way code, not in a readable form.",
         ],
       },

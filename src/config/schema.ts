@@ -614,7 +614,15 @@ export const checkoutConfigSchema = z.object({
     street: fieldCopy,
     notes: fieldCopy,
     delivery: z.object({ title: z.string().min(1) }),
-    payment: z.object({ title: z.string().min(1) }),
+    payment: z.object({
+      title: z.string().min(1),
+      required: z.string().min(1),
+    }),
+    remember: z.object({
+      label: z.string().min(1),
+      filled: z.string().min(1),
+      forget: z.string().min(1),
+    }),
     terms: z.object({
       text: z.string().min(1),
       terms: link,
@@ -645,6 +653,8 @@ export const checkoutConfigSchema = z.object({
   }),
   // One entry per payment method.
   paymentOptions: z.record(paymentMethodSchema, paymentOptionCopy),
+  // Cash on Delivery needs a courier to collect the cash.
+  codFlashNote: z.string().min(1),
   bank: z.object({
     bankName: z.string().min(1),
     accountName: z.string().min(1),
@@ -711,6 +721,7 @@ export const checkoutConfigSchema = z.object({
       button: z.string().min(1),
     }),
     verifyNote: z.string().min(1),
+    codNote: z.string().includes("{total}"),
     help: z.string().min(1),
     invoice: z.string().min(1),
     track: z.string().min(1),

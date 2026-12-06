@@ -8,7 +8,7 @@ export const siteConfig = {
   legalName: "AYAD Scent Lab",
   tagline: "Smell Expensive. Feel Confident.",
   description:
-    "Long-lasting oud, musk and amber attars and Arabic-inspired perfumes in Sri Lanka. Island-wide delivery and easy bank transfer checkout.",
+    "Long-lasting oud, musk and amber attars and Arabic-inspired perfumes in Sri Lanka. Island-wide delivery with cash on delivery or bank transfer.",
   url: "https://ayadscentlab.com",
   domain: "ayadscentlab.com",
   language: "en",

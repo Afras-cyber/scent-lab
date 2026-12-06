@@ -7,23 +7,32 @@ import {
   Check,
   ChevronDown,
   Copy,
-  Landmark,
   Loader2,
   Lock,
   MessageCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useForm, useWatch, type FieldErrors } from "react-hook-form";
+import {
+  useForm,
+  useWatch,
+  type DefaultValues,
+  type FieldErrors,
+} from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { checkoutConfig, commerceConfig, featuresConfig } from "@/config";
+import { checkoutConfig, featuresConfig } from "@/config";
 import type { DeliverySettings, DeliveryZone } from "@/features/catalog/types";
 import { useCartDrawerStore } from "@/features/cart/drawer-store";
 import type { useCart } from "@/features/cart/hooks";
 import { useCartStore } from "@/features/cart/store";
 import { placeOrder } from "@/features/checkout/actions";
 import { deliveryFee, flashAvailability } from "@/features/checkout/delivery";
+import {
+  forgetDetails,
+  loadSavedDetails,
+  saveDetails,
+} from "@/features/checkout/saved-details";
 import {
   checkoutFormSchema,
   type CheckoutFormValues,
@@ -38,6 +47,7 @@ import { fillMessage, waLink } from "@/lib/whatsapp/link";
 
 import { DeliveryOptions } from "./delivery-options";
 import { OrderSummaryCard, OrderSummaryCollapsible } from "./order-summary";
+import { PaymentOptions } from "./payment-options";
 import { SlipUpload } from "./slip-upload";
 
 const copy = checkoutConfig;
@@ -57,6 +67,21 @@ const WHATSAPP_FALLBACK = new Set<PlaceOrderFailure["error"]>([
   "RATE_LIMITED",
   "BOT_CHECK_FAILED",
 ]);
+
+const EMPTY_VALUES: DefaultValues<CheckoutFormValues> = {
+  name: "",
+  phone: "",
+  whatsappSame: true,
+  whatsapp: "",
+  email: "",
+  district: "",
+  city: "",
+  address: "",
+  notes: "",
+  deliveryMethod: "courier",
+  paymentMethod: undefined,
+  acceptTerms: false,
+};
 
 const inputClass =
   "h-12 w-full rounded-2xl border border-input bg-card px-4 text-[15px] text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive";
@@ -92,6 +117,8 @@ export function CheckoutForm({
   const [slip, setSlip] = useState<File | null>(null);
   const [slipError, setSlipError] = useState<string | null>(null);
   const [showNotes, setShowNotes] = useState(false);
+  const [saved, setSaved] = useState(() => loadSavedDetails(zones, settings));
+  const [remember, setRemember] = useState(saved !== null);
   // Turnstile tokens are single use: reset the widget after every attempt.
   const turnstileRef = useRef<TurnstileInstance>(undefined);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -103,32 +130,22 @@ export function CheckoutForm({
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
     mode: "onTouched",
-    defaultValues: {
-      name: "",
-      phone: "",
-      whatsappSame: true,
-      whatsapp: "",
-      email: "",
-      district: "",
-      city: "",
-      address: "",
-      notes: "",
-      deliveryMethod: "courier",
-      // Bank transfer is the only method offered (`commerceConfig`).
-      paymentMethod: commerceConfig.paymentMethods[0],
-      acceptTerms: false,
-    },
+    // The form mounts only in the browser, so storage can be read here.
+    defaultValues: { ...EMPTY_VALUES, ...saved },
   });
   const {
     register,
     handleSubmit,
     control,
     setValue,
+    resetField,
+    getValues,
+    reset,
     formState: { errors, isSubmitting },
   } = form;
-  const [district, method, whatsappSame] = useWatch({
+  const [district, method, paymentMethod, whatsappSame] = useWatch({
     control,
-    name: ["district", "deliveryMethod", "whatsappSame"],
+    name: ["district", "deliveryMethod", "paymentMethod", "whatsappSame"],
   });
 
   const zone = zones.find((z) => z.district === district);
@@ -180,7 +197,9 @@ export function CheckoutForm({
             turnstileToken: turnstileToken ?? undefined,
           }),
         );
-        if (slip) body.set("slip", slip);
+        if (slip && values.paymentMethod === "bank_transfer") {
+          body.set("slip", slip);
+        }
 
         let result: PlaceOrderResult;
         try {
@@ -191,6 +210,8 @@ export function CheckoutForm({
         setTurnstileToken(null);
         turnstileRef.current?.reset();
         if (result.ok) {
+          if (remember) saveDetails(values);
+          else forgetDetails();
           onPlaced();
           clearCart();
           router.push(`/order-success/${result.code}`);
@@ -215,7 +236,9 @@ export function CheckoutForm({
         }
       },
       () => {
-        if (!slip) setSlipError(copy.slip.required);
+        if (!slip && getValues("paymentMethod") === "bank_transfer") {
+          setSlipError(copy.slip.required);
+        }
       },
     )(e);
 
@@ -269,6 +292,23 @@ export function CheckoutForm({
           <p className="-mt-2 text-sm text-muted-foreground">
             {copy.form.contact.text}
           </p>
+          {saved && (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-muted px-4 py-3 text-sm text-heading">
+              {copy.form.remember.filled}
+              <button
+                type="button"
+                onClick={() => {
+                  forgetDetails();
+                  reset(EMPTY_VALUES);
+                  setSaved(null);
+                  setRemember(false);
+                }}
+                className="font-semibold text-gold-ink underline underline-offset-2"
+              >
+                {copy.form.remember.forget}
+              </button>
+            </p>
+          )}
           <Field
             label={copy.form.name.label}
             name="name"
@@ -450,7 +490,14 @@ export function CheckoutForm({
 
         <Section step={3} title={copy.form.delivery.title}>
           <DeliveryOptions
-            register={register("deliveryMethod")}
+            register={register("deliveryMethod", {
+              // Nobody collects the cash on a Flash order.
+              onChange: (e: { target: { value: string } }) => {
+                if (e.target.value === "flash" && paymentMethod === "cod") {
+                  resetField("paymentMethod");
+                }
+              },
+            })}
             value={method}
             zone={zone}
             district={district}
@@ -464,29 +511,11 @@ export function CheckoutForm({
           title={copy.form.payment.title}
           id={`${slipId}-section`}
         >
-          <div className="flex flex-col gap-5 rounded-2xl border-2 border-heading p-4 sm:p-5">
-            <div className="flex items-center gap-3.5 sm:gap-4">
-              <span
-                className="flex size-[22px] shrink-0 items-center justify-center rounded-full border-2 border-heading"
-                aria-hidden
-              >
-                <span className="size-2.5 rounded-full bg-heading" />
-              </span>
-              <span
-                className="hidden size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-heading sm:flex"
-                aria-hidden
-              >
-                <Landmark className="size-5" />
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="text-[15px] font-semibold text-heading">
-                  {copy.paymentOptions.bank_transfer.label}
-                </span>
-                <span className="text-xs leading-relaxed text-muted-foreground">
-                  {copy.paymentOptions.bank_transfer.text}
-                </span>
-              </span>
-            </div>
+          <PaymentOptions
+            register={register("paymentMethod")}
+            value={paymentMethod}
+            deliveryMethod={method}
+          >
             <BankDetailsList bank={bank} />
             <SlipUpload
               id={slipId}
@@ -500,8 +529,26 @@ export function CheckoutForm({
               disabled={isSubmitting}
             />
             <p className="text-xs text-muted-foreground">{copy.bank.note}</p>
-          </div>
+          </PaymentOptions>
+          {errors.paymentMethod?.message && (
+            <p
+              id={`${id}-paymentMethod-error`}
+              className="px-1 text-xs text-destructive"
+            >
+              {errors.paymentMethod.message}
+            </p>
+          )}
         </Section>
+
+        <label className="flex cursor-pointer items-start gap-3 px-1 text-sm text-heading">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            className="mt-0.5 size-[18px] shrink-0 accent-heading"
+          />
+          <span>{copy.form.remember.label}</span>
+        </label>
 
         <div className="flex flex-col gap-1.5 px-1">
           <label className="flex cursor-pointer items-start gap-3 text-sm text-heading">

@@ -32,7 +32,7 @@ export const productConfig = {
   },
 
   trustBadges: [
-    { icon: "cash", label: "Bank Transfer" },
+    { icon: "cash", label: "Cash on Delivery" },
     { icon: "truck", label: "Islandwide" },
     { icon: "shield", label: "100% Authentic" },
     { icon: "clock", label: "Long Lasting" },
@@ -77,7 +77,7 @@ export const productConfig = {
     sections: [
       {
         title: "Delivery & returns",
-        text: "We deliver islandwide by courier in 1–4 days, or choose Flash delivery where it's offered and send your own Uber or PickMe. Pay by bank transfer at checkout. If your bottle arrives damaged or wrong, message us on WhatsApp within 48 hours and we will replace it.",
+        text: "We deliver islandwide by courier in 1–4 days, or choose Flash delivery where it's offered and send your own Uber or PickMe. Pay by bank transfer at checkout, or in cash to the courier when your order arrives. If your bottle arrives damaged or wrong, message us on WhatsApp within 48 hours and we will replace it.",
       },
       {
         title: "Authenticity guarantee",

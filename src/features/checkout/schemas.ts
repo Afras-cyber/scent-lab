@@ -18,7 +18,7 @@ const lkPhone = z
 
 const emailFormat = z.email();
 
-const checkoutFields = z.object({
+export const checkoutFields = z.object({
   name: z
     .string()
     .trim()
@@ -49,7 +49,10 @@ const checkoutFields = z.object({
   notes: z.string().trim().max(500, "Use at most 500 characters"),
   /** Store pickup is shown as "Coming soon" and can't be chosen. */
   deliveryMethod: z.enum(["courier", "flash"]),
-  paymentMethod: z.enum(paymentMethods),
+  /** Nothing is preselected, so the customer must pick one. */
+  paymentMethod: z.enum(paymentMethods, {
+    error: checkoutConfig.form.payment.required,
+  }),
   acceptTerms: z
     .boolean()
     .refine((v) => v, { message: checkoutConfig.form.terms.required }),
@@ -70,7 +73,23 @@ const requireWhatsapp = (
   }
 };
 
-export const checkoutFormSchema = checkoutFields.superRefine(requireWhatsapp);
+// Flash riders are booked by the customer, so nobody would collect the cash.
+const noCodWithFlash = (
+  values: { paymentMethod: string; deliveryMethod: string },
+  ctx: z.RefinementCtx,
+) => {
+  if (values.paymentMethod === "cod" && values.deliveryMethod === "flash") {
+    ctx.addIssue({
+      code: "custom",
+      path: ["paymentMethod"],
+      message: checkoutConfig.codFlashNote,
+    });
+  }
+};
+
+export const checkoutFormSchema = checkoutFields
+  .superRefine(requireWhatsapp)
+  .superRefine(noCodWithFlash);
 
 export type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
@@ -92,7 +111,8 @@ export const placeOrderSchema = checkoutFields
     /** Cloudflare Turnstile token; single use, checked by the server action. */
     turnstileToken: z.string().max(2048).optional(),
   })
-  .superRefine(requireWhatsapp);
+  .superRefine(requireWhatsapp)
+  .superRefine(noCodWithFlash);
 
 export type PlaceOrderInput = z.input<typeof placeOrderSchema>;
 
