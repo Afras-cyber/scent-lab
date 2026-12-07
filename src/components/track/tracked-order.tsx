@@ -231,11 +231,7 @@ export function TrackedOrderView({
                       variant="outline"
                       className="sm:flex-1"
                     >
-                      <a
-                        href={order.documents[kind]}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                      <a href={order.documents[kind]}>
                         <FileText aria-hidden />
                         {copy.result[kind]}
                       </a>

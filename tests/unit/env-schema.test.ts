@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { parsePublicEnv, parseServerEnv } from "@/lib/env-schema";
 
 const base = {
-  NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
   SUPABASE_SECRET_KEY: "sb_secret_x",

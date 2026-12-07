@@ -7,7 +7,6 @@ import { z } from "zod";
 const secret = z.string().min(32, "Use at least 32 random characters");
 
 export const publicEnvSchema = z.object({
-  NEXT_PUBLIC_SITE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   // later: Phase 2 (checkout)
