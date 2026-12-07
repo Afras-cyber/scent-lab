@@ -15,7 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Dummy values: the build only checks their shape. No secrets in CI yet.
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
       SUPABASE_SECRET_KEY: ci-placeholder

@@ -12,7 +12,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { adminConfig, commerceConfig, whatsappConfig } from "@/config";
+import {
+  adminConfig,
+  commerceConfig,
+  siteConfig,
+  whatsappConfig,
+} from "@/config";
 import type { AdminOrder } from "@/features/orders/admin-queries";
 import { isClosed } from "@/features/orders/status";
 import { formatDateTime, formatLKR } from "@/lib/format";
@@ -75,7 +80,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
         name: firstName,
         orderCode: order.code,
         total: formatLKR(order.total),
-        url: order.documents.invoice,
+        url: new URL(order.documents.invoice, siteConfig.url).href,
         days,
       }),
     },
@@ -85,7 +90,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
       text: fillMessage(messages.receipt, {
         name: firstName,
         orderCode: order.code,
-        url: order.documents.receipt,
+        url: new URL(order.documents.receipt, siteConfig.url).href,
         days,
       }),
     },
@@ -408,8 +413,6 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 {order.documents.invoice && (
                   <a
                     href={order.documents.invoice}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="text-gold-ink underline-offset-2 hover:underline"
                   >
                     {detail.documents.invoice}
@@ -418,8 +421,6 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 {order.documents.receipt && (
                   <a
                     href={order.documents.receipt}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="text-gold-ink underline-offset-2 hover:underline"
                   >
                     {detail.documents.receipt}

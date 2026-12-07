@@ -302,8 +302,8 @@ export const adminConfig = {
         hint: "Opens WhatsApp with the message ready. Check it, then tap send.",
       },
       documents: {
-        invoice: "Invoice PDF",
-        receipt: "Receipt PDF",
+        invoice: "Download invoice",
+        receipt: "Download receipt",
       },
       errors: {
         INVALID_INPUT: "Please check the form and try again.",

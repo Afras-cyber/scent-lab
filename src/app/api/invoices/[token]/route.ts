@@ -53,7 +53,8 @@ export async function GET(
       headers: {
         ...PRIVATE,
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${doc.number}.pdf"`,
+        // Download straight away: in-app browsers (WhatsApp) often fail to preview.
+        "Content-Disposition": `attachment; filename="${doc.number}.pdf"`,
       },
     });
   } catch (error) {

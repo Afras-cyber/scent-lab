@@ -163,11 +163,7 @@ export function OrderSuccess({
               </div>
             </dl>
             <Button asChild variant="outline">
-              <a
-                href={order.invoiceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={order.invoiceUrl}>
                 <FileText aria-hidden />
                 {copy.invoice}
               </a>
