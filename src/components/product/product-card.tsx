@@ -100,7 +100,13 @@ export function ProductCard({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 lg:contents">
-        <div className="flex flex-1 flex-col items-start gap-1 lg:items-center lg:gap-1.5">
+        <div
+          className={cn(
+            "flex flex-1 flex-col items-start gap-1 lg:items-center lg:gap-1.5",
+            // Phone rows without the decant chip start a little lower.
+            !decant && "max-lg:pt-2",
+          )}
+        >
           {decant && (
             <span className="mb-0.5 self-end rounded-full bg-brand-deep px-2 py-0.5 text-[9px] font-semibold text-brand-foreground lg:hidden">
               {decantText(decant)}
