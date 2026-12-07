@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { SiteJsonLd } from "@/components/common/site-json-ld";
 import { BudgetTiles } from "@/components/home/budget-tiles";
 import { CollectionBento } from "@/components/home/collection-bento";
 import { FeaturedCollection } from "@/components/home/featured-collection";
@@ -27,6 +28,7 @@ function SectionFallback({ className }: { className?: string }) {
 export default function HomePage() {
   return (
     <>
+      <SiteJsonLd />
       <Suspense
         fallback={
           <div className="aspect-[390/172] animate-pulse bg-muted md:aspect-[1440/548]" />

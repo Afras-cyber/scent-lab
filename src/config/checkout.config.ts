@@ -62,7 +62,13 @@ export const checkoutConfig = {
       placeholder: "Landmark, best time to deliver…",
     },
     delivery: { title: "Delivery method" },
-    payment: { title: "Payment method" },
+    payment: { title: "Payment method", required: "Choose a payment method" },
+    // Saved in this browser only (`features/checkout/saved-details.ts`).
+    remember: {
+      label: "Save my details on this device for next time",
+      filled: "We filled in your saved details.",
+      forget: "Forget them",
+    },
     terms: {
       text: "I have read and agree to the",
       terms: { label: "Terms & Conditions", href: "/terms" },
@@ -99,12 +105,18 @@ export const checkoutConfig = {
   // One entry per payment method (also used on the success page, Track Order
   // and the invoice PDF).
   paymentOptions: {
-    cod: { label: "Cash on Delivery", text: "Pay when your order arrives" },
+    cod: {
+      label: "Cash on Delivery",
+      text: "Pay the courier in cash when your order arrives",
+    },
     bank_transfer: {
       label: "Direct bank transfer",
       text: "Transfer the total to our account, then upload the slip below.",
     },
   },
+
+  // Flash riders are booked by the customer, so nobody collects the cash.
+  codFlashNote: "Not available with Flash delivery",
 
   bank: {
     bankName: "Bank",
@@ -190,6 +202,9 @@ export const checkoutConfig = {
     },
     verifyNote:
       "We'll confirm your order on WhatsApp and dispatch it once your bank transfer is verified.",
+    // {total}
+    codNote:
+      "We'll confirm your order on WhatsApp. Please keep {total} ready for the courier.",
     help: "Ask us on WhatsApp",
     invoice: "Download invoice",
     track: "Track order",

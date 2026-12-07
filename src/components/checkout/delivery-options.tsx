@@ -141,7 +141,7 @@ export function DeliveryOptions({
   );
 }
 
-function OptionCard({
+export function OptionCard({
   icon: Icon,
   label,
   badge,

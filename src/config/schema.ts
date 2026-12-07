@@ -198,14 +198,31 @@ export const navigationConfigSchema = z.object({
 export const seoConfigSchema = z.object({
   titleTemplate: z.string().includes("%s"),
   defaultTitle: z.string().min(1).max(70),
+  // The generated share image (app/opengraph-image.tsx).
   ogImage: z.object({
-    path: href,
-    width: z.int().positive(),
-    height: z.int().positive(),
     alt: z.string().min(1),
+    line: z.string().min(1).max(60),
   }),
   twitterHandle: z.string(),
   noIndexPaths: z.array(href).readonly(),
+});
+
+export const errorsConfigSchema = z.object({
+  notFound: z.object({
+    title: z.string().min(1),
+    eyebrow: z.string().min(1),
+    heading: z.string().min(1),
+    text: z.string().min(1),
+    shop: z.string().min(1),
+    home: z.string().min(1),
+  }),
+  error: z.object({
+    eyebrow: z.string().min(1),
+    heading: z.string().min(1),
+    text: z.string().min(1),
+    retry: z.string().min(1),
+    whatsapp: z.string().min(1),
+  }),
 });
 
 export const featuresConfigSchema = z.object({
@@ -531,6 +548,11 @@ export const productConfigSchema = z.object({
     viewDetails: z.string().min(1),
     error: z.string().min(1),
   }),
+  decantBadge: z.object({
+    collectionSlug: slugRef,
+    size: z.string().min(1).max(8),
+    detail: z.string().min(1).max(16),
+  }),
 });
 
 const fieldCopy = z.object({
@@ -597,7 +619,15 @@ export const checkoutConfigSchema = z.object({
     street: fieldCopy,
     notes: fieldCopy,
     delivery: z.object({ title: z.string().min(1) }),
-    payment: z.object({ title: z.string().min(1) }),
+    payment: z.object({
+      title: z.string().min(1),
+      required: z.string().min(1),
+    }),
+    remember: z.object({
+      label: z.string().min(1),
+      filled: z.string().min(1),
+      forget: z.string().min(1),
+    }),
     terms: z.object({
       text: z.string().min(1),
       terms: link,
@@ -628,6 +658,8 @@ export const checkoutConfigSchema = z.object({
   }),
   // One entry per payment method.
   paymentOptions: z.record(paymentMethodSchema, paymentOptionCopy),
+  // Cash on Delivery needs a courier to collect the cash.
+  codFlashNote: z.string().min(1),
   bank: z.object({
     bankName: z.string().min(1),
     accountName: z.string().min(1),
@@ -694,6 +726,7 @@ export const checkoutConfigSchema = z.object({
       button: z.string().min(1),
     }),
     verifyNote: z.string().min(1),
+    codNote: z.string().includes("{total}"),
     help: z.string().min(1),
     invoice: z.string().min(1),
     track: z.string().min(1),
@@ -1258,6 +1291,7 @@ export const adminConfigSchema = z.object({
       descriptionHint: s,
       isActive: s,
       isActiveHint: s,
+      decantHint: z.string().includes("{label}"),
     }),
     image: z.object({
       title: s,
@@ -1554,6 +1588,8 @@ export const adminConfigSchema = z.object({
       SERVER_ERROR: s,
     }),
   }),
+  notFound: z.object({ title: s, heading: s, text: s, back: s }),
+  error: z.object({ heading: s, text: s, retry: s, back: s }),
   account: z.object({
     title: s,
     text: s,
@@ -1586,6 +1622,7 @@ export type CommerceConfig = z.infer<typeof commerceConfigSchema>;
 export type WhatsappConfig = z.infer<typeof whatsappConfigSchema>;
 export type NavigationConfig = z.infer<typeof navigationConfigSchema>;
 export type SeoConfig = z.infer<typeof seoConfigSchema>;
+export type ErrorsConfig = z.infer<typeof errorsConfigSchema>;
 export type FeaturesConfig = z.infer<typeof featuresConfigSchema>;
 export type HomeConfig = z.infer<typeof homeConfigSchema>;
 export type ShopConfig = z.infer<typeof shopConfigSchema>;
@@ -1678,6 +1715,7 @@ type ConfigBundle = {
   checkout: unknown;
   track: unknown;
   offers: unknown;
+  errors: unknown;
   documents: unknown;
   admin: unknown;
   legal: unknown;
@@ -1698,6 +1736,7 @@ const schemas = {
   checkout: checkoutConfigSchema,
   track: trackConfigSchema,
   offers: offersConfigSchema,
+  errors: errorsConfigSchema,
   documents: documentsConfigSchema,
   admin: adminConfigSchema,
   legal: legalConfigSchema,

@@ -179,6 +179,11 @@ export function OrderSuccess({
               {copy.verifyNote}
             </p>
           )}
+          {order.paymentMethod === "cod" && (
+            <p className="rounded-2xl bg-muted px-5 py-4 text-center text-sm text-heading">
+              {fillMessage(copy.codNote, { total: formatLKR(order.total) })}
+            </p>
+          )}
         </>
       )}
 

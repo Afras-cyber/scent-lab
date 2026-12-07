@@ -509,6 +509,9 @@ export const adminConfig = {
         "One line under the name on the collection page and cards.",
       isActive: "Shown in the shop",
       isActiveHint: "Turn off to hide the collection and its page.",
+      // {label}
+      decantHint:
+        "Products in this collection show the “{label}” badge on their cards and page. Changing the URL name removes it.",
     },
 
     image: {
@@ -904,6 +907,20 @@ export const adminConfig = {
         "The shop needs at least one active admin. Make someone else an admin first.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
+  },
+
+  // Panel pages that don't exist or failed to load.
+  notFound: {
+    title: "Not found",
+    heading: "This page doesn't exist",
+    text: "It may have been deleted, or the link is wrong.",
+    back: "Back to dashboard",
+  },
+  error: {
+    heading: "This page didn't load",
+    text: "Something went wrong on our side. Try again; if it keeps failing, note the time and tell the developer.",
+    retry: "Try again",
+    back: "Back to dashboard",
   },
 
   account: {

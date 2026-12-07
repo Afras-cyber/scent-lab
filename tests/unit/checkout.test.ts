@@ -34,6 +34,7 @@ describe("placeOrderSchema", () => {
 
   it.each([
     ["flash delivery", { deliveryMethod: "flash" }],
+    ["Cash on Delivery by courier", { paymentMethod: "cod" }],
     [
       "a separate WhatsApp number",
       { whatsappSame: false, whatsapp: "0712345678" },
@@ -50,7 +51,11 @@ describe("placeOrderSchema", () => {
     ["a foreign phone", { phone: "+44 7700 900123" }],
     ["no district", { district: "" }],
     ["a short address", { address: "12" }],
-    ["Cash on Delivery (not offered)", { paymentMethod: "cod" }],
+    ["no payment method", { paymentMethod: undefined }],
+    [
+      "Cash on Delivery with Flash",
+      { paymentMethod: "cod", deliveryMethod: "flash" },
+    ],
     ["store pickup (coming soon)", { deliveryMethod: "pickup" }],
     ["terms not accepted", { acceptTerms: false }],
     ["a missing WhatsApp number", { whatsappSame: false, whatsapp: "" }],
@@ -66,6 +71,17 @@ describe("placeOrderSchema", () => {
     expect(placeOrderSchema.safeParse({ ...valid, ...patch }).success).toBe(
       false,
     );
+  });
+
+  it("puts the Cash on Delivery with Flash error on the payment field", () => {
+    const result = checkoutFormSchema.safeParse({
+      ...valid,
+      paymentMethod: "cod",
+      deliveryMethod: "flash",
+    });
+    expect(result.error?.issues.map((i) => i.path.join("."))).toEqual([
+      "paymentMethod",
+    ]);
   });
 
   it("puts the WhatsApp error on the WhatsApp field", () => {

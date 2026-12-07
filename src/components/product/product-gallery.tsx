@@ -24,12 +24,15 @@ export function ProductGallery({
   images,
   name,
   badges = [],
+  cornerBadge,
   dimmed = false,
   compact = false,
 }: {
   images: CatalogImage[];
   name: string;
   badges?: { label: string; tone: "gold" | "light" }[];
+  /** Pill in the top right (the decant badge); with the badges in `compact`. */
+  cornerBadge?: string;
   /** Greyed out when the product is sold out. */
   dimmed?: boolean;
   compact?: boolean;
@@ -41,6 +44,11 @@ export function ProductGallery({
   const go = (step: number) => setIndex((i) => (i + step + count) % count);
   const image = images[index]!;
 
+  // The quick view's close button covers the top right on phones.
+  const leftBadges =
+    compact && cornerBadge
+      ? [...badges, { label: cornerBadge, tone: "light" as const }]
+      : badges;
   const railImages = images.slice(0, RAIL_SIZE);
   const hidden = count - RAIL_SIZE + 1;
 
@@ -121,9 +129,9 @@ export function ProductGallery({
             )}
           />
 
-          {badges.length > 0 && (
+          {leftBadges.length > 0 && (
             <div className="absolute top-4 left-4 flex gap-2">
-              {badges.map((b) => (
+              {leftBadges.map((b) => (
                 <span
                   key={b.label}
                   className={cn(
@@ -137,6 +145,12 @@ export function ProductGallery({
                 </span>
               ))}
             </div>
+          )}
+
+          {!compact && cornerBadge && (
+            <span className="absolute top-4 right-4 rounded-full bg-brand-deep px-3 py-1 text-xs font-semibold whitespace-nowrap text-brand-foreground">
+              {cornerBadge}
+            </span>
           )}
 
           {count > 1 && (
@@ -173,7 +187,8 @@ export function ProductGallery({
               "absolute right-4 bottom-4 inline-flex size-11 items-center justify-center rounded-full bg-white text-heading shadow-sm transition-transform hover:scale-105",
               // Mobile product page: top right, as in the design. The quick
               // view keeps it at the bottom, clear of the close button.
-              !compact && "max-lg:top-4 max-lg:bottom-auto",
+              // Decants keep it at the bottom, under the corner badge.
+              !compact && !cornerBadge && "max-lg:top-4 max-lg:bottom-auto",
             )}
           >
             <ZoomIn className="size-5" aria-hidden />

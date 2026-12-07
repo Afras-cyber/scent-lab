@@ -40,7 +40,8 @@ insert into public.collections (slug, name, description, image_path, sort_order)
   ('spray-perfumes', 'Spray Perfumes', 'Arabic-inspired eau de parfum sprays.', '/images/collections/Bottle.png', 3),
   ('musk-amber', 'Musk & Amber', 'Soft, warm and clean everyday scents.', '/images/collections/Bottle.png', 4),
   ('gift-sets', 'Gift Sets', 'Ready-to-gift boxes for every occasion.', '/images/collections/Bottle.png', 5),
-  ('discovery-sets', 'Discovery Sets', 'Try several scents before you choose.', '/images/collections/Bottle.png', 6);
+  ('discovery-sets', 'Discovery Sets', 'Try several scents before you choose.', '/images/collections/Bottle.png', 6),
+  ('decant', 'Decants', '8ml decants of our best sellers, about 100 sprays each.', '/images/collections/Bottle.png', 7);
 
 insert into public.notes (slug, name) values
   ('oud', 'Oud'), ('amber', 'Amber'), ('musk', 'Musk'), ('rose', 'Rose'), ('saffron', 'Saffron'),
@@ -68,7 +69,7 @@ with data (slug, name, short_description, gender, occasions, is_featured, note_s
       array['party', 'wedding'], false, array['oud', 'leather'], array['oud', 'attar-oils'],
       '[["12ml attar", "AYD-ON-12", 3980, null, 12]]'::jsonb),
     ('royal-oud-spray', 'Royal Oud Spray', 'Oud and sandalwood eau de parfum.', 'men',
-      array['office', 'wedding'], false, array['oud', 'sandalwood'], array['oud', 'spray-perfumes'],
+      array['office', 'wedding'], false, array['oud', 'sandalwood'], array['oud', 'spray-perfumes', 'decant'],
       '[["50ml spray", "AYD-RS-50", 3290, 3790, 20]]'::jsonb),
     ('oud-rose-attar', 'Oud Rose Attar', 'Rose petals over smooth oud and musk.', 'women',
       array['wedding', 'festive'], false, array['rose', 'oud', 'musk'], array['oud', 'attar-oils'],
@@ -87,7 +88,7 @@ with data (slug, name, short_description, gender, occasions, is_featured, note_s
       array['office', 'everyday'], false, array['musk', 'iris'], array['musk-amber', 'attar-oils'],
       '[["6ml attar", "AYD-VM-06", 1290, 1590, 40]]'::jsonb),
     ('golden-amber', 'Golden Amber', 'Honeyed amber over warm oud.', 'unisex',
-      array['festive', 'wedding'], false, array['amber', 'honey', 'oud'], array['musk-amber', 'spray-perfumes'],
+      array['festive', 'wedding'], false, array['amber', 'honey', 'oud'], array['musk-amber', 'spray-perfumes', 'decant'],
       '[["50ml spray", "AYD-GA-50", 2890, null, 0]]'::jsonb),
     ('arabian-rose', 'Arabian Rose', 'Taif rose with saffron and oud.', 'women',
       array['wedding', 'festive'], true, array['rose', 'saffron', 'oud'], array['oud', 'attar-oils'],
@@ -102,7 +103,7 @@ with data (slug, name, short_description, gender, occasions, is_featured, note_s
       array['everyday', 'office'], false, array['musk', 'rose'], array['musk-amber', 'attar-oils'],
       '[["6ml attar", "AYD-RM-06", 890, null, 70], ["12ml attar", "AYD-RM-12", 1590, null, 45]]'::jsonb),
     ('oud-al-layl', 'Oud Al Layl', 'Deep night oud with leather and smoke.', 'men',
-      array['wedding', 'party'], true, array['oud', 'leather', 'smoke'], array['oud', 'spray-perfumes'],
+      array['wedding', 'party'], true, array['oud', 'leather', 'smoke'], array['oud', 'spray-perfumes', 'decant'],
       '[["100ml spray", "AYD-OL-100", 6490, 7490, 8]]'::jsonb),
     ('amber-oud-gold', 'Amber Oud Gold', 'Rich amber and oud in a gold-capped spray.', 'unisex',
       array['festive', 'wedding'], false, array['amber', 'oud', 'vanilla'], array['oud', 'spray-perfumes'],
