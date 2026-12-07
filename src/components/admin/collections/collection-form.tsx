@@ -10,7 +10,7 @@ import { SaveBar } from "@/components/admin/save-bar";
 import { Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass } from "@/components/admin/form-styles";
 import { Button } from "@/components/ui/button";
-import { adminConfig, siteConfig } from "@/config";
+import { adminConfig, productConfig, siteConfig } from "@/config";
 import { saveCollection } from "@/features/collections/admin-actions";
 import {
   collectionFormSchema,
@@ -116,9 +116,14 @@ export function CollectionForm({
             id={`${id}-slug`}
             label={form.slug}
             error={errors.slug}
-            hint={fillMessage(form.slugHint, {
-              url: `${siteConfig.url.replace(/^https?:\/\//, "")}/collections/${slug || "…"}`,
-            })}
+            hint={
+              fillMessage(form.slugHint, {
+                url: `${siteConfig.url.replace(/^https?:\/\//, "")}/collections/${slug || "…"}`,
+              }) +
+              (slug === productConfig.decantBadge.collectionSlug
+                ? ` ${fillMessage(form.decantHint, { label: productConfig.decantBadge.label })}`
+                : "")
+            }
           >
             <input
               id={`${id}-slug`}

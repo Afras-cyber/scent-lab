@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Button } from "@/components/ui/button";
 import { siteConfig, whatsappConfig } from "@/config";
+import { decantBadge } from "@/features/catalog/decant";
 import type { ProductCardData } from "@/features/catalog/types";
 import { cn } from "@/lib/utils";
 import { fillMessage, waLink } from "@/lib/whatsapp/link";
@@ -40,6 +41,7 @@ export function ProductCard({
 }) {
   const href = productHref(product.slug);
   const badge = badgeFor(product);
+  const decant = decantBadge(product);
 
   return (
     <article
@@ -72,12 +74,19 @@ export function ProductCard({
             {badge}
           </span>
         )}
-        <QuickViewButton
-          slug={product.slug}
-          name={product.name}
-          href={href}
-          className="absolute top-2 right-2 z-10 size-8 lg:size-9"
-        />
+        {decant ? (
+          // Decants are most of the sales: their size and sprays replace the eye.
+          <span className="absolute top-2.5 right-2.5 rounded-full bg-brand-deep px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-brand-foreground lg:text-[11px]">
+            {decant}
+          </span>
+        ) : (
+          <QuickViewButton
+            slug={product.slug}
+            name={product.name}
+            href={href}
+            className="absolute top-2 right-2 z-10 size-8 lg:size-9"
+          />
+        )}
       </div>
 
       <div className="flex flex-1 flex-col items-center gap-1.5">

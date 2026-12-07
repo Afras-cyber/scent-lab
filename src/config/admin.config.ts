@@ -509,6 +509,9 @@ export const adminConfig = {
         "One line under the name on the collection page and cards.",
       isActive: "Shown in the shop",
       isActiveHint: "Turn off to hide the collection and its page.",
+      // {label}
+      decantHint:
+        "Products in this collection show the “{label}” badge on their cards and page. Changing the URL name removes it.",
     },
 
     image: {

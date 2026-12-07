@@ -548,6 +548,10 @@ export const productConfigSchema = z.object({
     viewDetails: z.string().min(1),
     error: z.string().min(1),
   }),
+  decantBadge: z.object({
+    collectionSlug: slugRef,
+    label: z.string().min(1).max(24),
+  }),
 });
 
 const fieldCopy = z.object({
@@ -1286,6 +1290,7 @@ export const adminConfigSchema = z.object({
       descriptionHint: s,
       isActive: s,
       isActiveHint: s,
+      decantHint: z.string().includes("{label}"),
     }),
     image: z.object({
       title: s,

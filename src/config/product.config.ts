@@ -123,4 +123,11 @@ export const productConfig = {
     viewDetails: "View full details",
     error: "This product could not be loaded.",
   },
+
+  // Products in this collection show `label` in the top right of their card
+  // (instead of the quick view eye) and of the product page image.
+  decantBadge: {
+    collectionSlug: "decant",
+    label: "8ml · 100+ sprays",
+  },
 } as const satisfies ProductConfig;
