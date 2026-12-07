@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Dialog } from "radix-ui";
 
 import { productConfig } from "@/config";
-import { decantBadge } from "@/features/catalog/decant";
+import { decantBadge, decantText } from "@/features/catalog/decant";
 import { useProductQuickView } from "@/features/catalog/hooks";
 import { useQuickViewStore } from "@/features/catalog/quick-view-store";
 
@@ -50,7 +50,7 @@ export function QuickViewDialog() {
               <ProductGallery
                 images={product.images}
                 name={product.name}
-                cornerBadge={decantBadge(product) ?? undefined}
+                cornerBadge={decantText(decantBadge(product))}
                 dimmed={!product.inStock}
                 compact
               />

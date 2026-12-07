@@ -550,7 +550,8 @@ export const productConfigSchema = z.object({
   }),
   decantBadge: z.object({
     collectionSlug: slugRef,
-    label: z.string().min(1).max(24),
+    size: z.string().min(1).max(8),
+    detail: z.string().min(1).max(16),
   }),
 });
 

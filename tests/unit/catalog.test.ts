@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { productConfig } from "@/config";
-import { decantBadge } from "@/features/catalog/decant";
+import { decantBadge, decantText } from "@/features/catalog/decant";
 import {
   catalogSizes,
   facetCounts,
@@ -470,16 +470,17 @@ describe("paginate", () => {
 });
 
 describe("decantBadge", () => {
-  const { collectionSlug, label } = productConfig.decantBadge;
+  const { collectionSlug, size, detail } = productConfig.decantBadge;
 
   it("labels products in the decant collection", () => {
-    expect(decantBadge({ collectionSlugs: ["oud", collectionSlug] })).toBe(
-      label,
-    );
+    const badge = decantBadge({ collectionSlugs: ["oud", collectionSlug] });
+    expect(badge).toEqual({ size, detail });
+    expect(decantText(badge)).toBe(`${size} · ${detail}`);
   });
 
   it("leaves other products alone", () => {
     expect(decantBadge({ collectionSlugs: ["oud"] })).toBeNull();
     expect(decantBadge({ collectionSlugs: [] })).toBeNull();
+    expect(decantText(null)).toBeUndefined();
   });
 });

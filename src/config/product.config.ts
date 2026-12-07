@@ -124,10 +124,12 @@ export const productConfig = {
     error: "This product could not be loaded.",
   },
 
-  // Products in this collection show `label` in the top right of their card
-  // (instead of the quick view eye) and of the product page image.
+  // Products in this collection show "{size} · {detail}" in the top right of
+  // their card (instead of the quick view eye) and of the product page image.
+  // Phone cards stack the two parts.
   decantBadge: {
     collectionSlug: "decant",
-    label: "8ml · 100+ sprays",
+    size: "8ml",
+    detail: "100+ sprays",
   },
 } as const satisfies ProductConfig;

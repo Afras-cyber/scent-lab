@@ -46,7 +46,9 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "relative flex flex-col gap-3 rounded-[20px] border bg-card p-3 text-center shadow-sm lg:p-3.5",
+        // Hover (mouse only): the card lifts and the bottle comes forward.
+        "group relative flex flex-col gap-3 rounded-[20px] border bg-card p-3 text-center shadow-sm transition-[translate,box-shadow] duration-300 ease-out lg:p-3.5",
+        "hover:shadow-lg motion-safe:hover:-translate-y-1",
         className,
       )}
     >
@@ -58,14 +60,14 @@ export function ProductCard({
           loading={eager ? "eager" : undefined}
           sizes="(min-width: 1024px) 280px, 45vw"
           className={cn(
-            "object-contain p-4",
+            "object-contain p-4 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06]",
             !product.inStock && "opacity-60 grayscale",
           )}
         />
         {badge && (
           <span
             className={cn(
-              "absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+              "absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-semibold lg:top-2.5 lg:left-2.5 lg:px-2.5 lg:text-[11px]",
               product.inStock
                 ? "bg-gold text-white"
                 : "bg-brand-mid text-brand-foreground",
@@ -76,8 +78,14 @@ export function ProductCard({
         )}
         {decant ? (
           // Decants are most of the sales: their size and sprays replace the eye.
-          <span className="absolute top-2.5 right-2.5 rounded-full bg-brand-deep px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-brand-foreground lg:text-[11px]">
-            {decant}
+          // Size stacked over sprays, so it fits beside the left badge.
+          <span className="absolute top-2 right-2 flex flex-col items-center rounded-xl bg-brand-deep px-1.5 py-0.5 leading-tight whitespace-nowrap text-brand-foreground lg:top-2.5 lg:right-2.5 lg:px-2.5 lg:py-1">
+            <span className="text-[11px] font-bold lg:text-xs">
+              {decant.size}
+            </span>
+            <span className="text-[9px] font-medium tracking-tight lg:text-[10px] lg:tracking-normal">
+              {decant.detail}
+            </span>
           </span>
         ) : (
           <QuickViewButton

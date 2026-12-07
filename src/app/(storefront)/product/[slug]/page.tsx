@@ -16,7 +16,7 @@ import { RelatedProducts } from "@/components/product/related-products";
 import { ScentProfile } from "@/components/product/scent-profile";
 import { SpecStrip } from "@/components/product/spec-strip";
 import { collectionsConfig, siteConfig } from "@/config";
-import { decantBadge } from "@/features/catalog/decant";
+import { decantBadge, decantText } from "@/features/catalog/decant";
 import {
   getCatalog,
   getDeliverySettings,
@@ -109,7 +109,7 @@ async function ProductContent({
             <ProductGallery
               images={product.images}
               name={product.name}
-              cornerBadge={decantBadge(product) ?? undefined}
+              cornerBadge={decantText(decantBadge(product))}
               badges={badges}
               dimmed={!product.inStock}
             />

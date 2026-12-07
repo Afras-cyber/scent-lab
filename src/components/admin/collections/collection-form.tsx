@@ -11,6 +11,7 @@ import { Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass } from "@/components/admin/form-styles";
 import { Button } from "@/components/ui/button";
 import { adminConfig, productConfig, siteConfig } from "@/config";
+import { decantText } from "@/features/catalog/decant";
 import { saveCollection } from "@/features/collections/admin-actions";
 import {
   collectionFormSchema,
@@ -121,7 +122,7 @@ export function CollectionForm({
                 url: `${siteConfig.url.replace(/^https?:\/\//, "")}/collections/${slug || "…"}`,
               }) +
               (slug === productConfig.decantBadge.collectionSlug
-                ? ` ${fillMessage(form.decantHint, { label: productConfig.decantBadge.label })}`
+                ? ` ${fillMessage(form.decantHint, { label: decantText(productConfig.decantBadge) })}`
                 : "")
             }
           >
