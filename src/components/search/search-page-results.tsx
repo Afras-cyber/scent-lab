@@ -89,7 +89,7 @@ async function PopularProducts() {
         eyebrow={searchConfig.page.popularEyebrow}
         title={searchConfig.page.popularTitle}
       />
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
         {products.map((product) => (
           <li key={product.id} className="flex [&>*]:w-full">
             <ProductCard product={product} />

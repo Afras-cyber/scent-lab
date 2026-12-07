@@ -49,11 +49,11 @@ export async function FeaturedCollection() {
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {products.slice(0, 3).map((product, i) => (
             <li
               key={product.id}
-              className={`flex [&>*]:w-full ${i === 2 ? "max-lg:hidden" : ""}`}
+              className={`flex [&>*]:w-full ${i === 2 ? "md:max-lg:hidden" : ""}`}
             >
               <ProductCard product={product} />
             </li>

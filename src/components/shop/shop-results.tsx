@@ -135,7 +135,7 @@ export async function ShopResults({
 
             <ResultsArea>
               {items.length > 0 ? (
-                <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+                <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
                   {items.map((product, i) => (
                     <li key={product.id} className="flex [&>*]:w-full">
                       <ProductCard product={product} eager={i < 4} />

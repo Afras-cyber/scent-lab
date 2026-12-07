@@ -106,7 +106,7 @@ export function TrendingTabs({
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${active}`}
-        className="grid grid-cols-2 gap-3 lg:-m-2 lg:flex lg:snap-x lg:snap-mandatory lg:scroll-px-2 lg:[scrollbar-width:none] lg:gap-6 lg:overflow-x-auto lg:p-2"
+        className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:-m-2 lg:flex lg:snap-x lg:snap-mandatory lg:scroll-px-2 lg:[scrollbar-width:none] lg:gap-6 lg:overflow-x-auto lg:p-2"
       >
         {tab.ids.map((id, i) => (
           <li

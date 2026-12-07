@@ -19,7 +19,7 @@ export async function RelatedProducts({
     <section className="py-12 lg:py-[72px]">
       <div className="container-page flex flex-col gap-6 lg:gap-8">
         <SectionHeading eyebrow={eyebrow} title={title} />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {related.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
