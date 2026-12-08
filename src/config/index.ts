@@ -6,6 +6,7 @@ export { documentsConfig } from "./documents.config";
 export { errorsConfig } from "./errors.config";
 export { featuresConfig } from "./features.config";
 export { homeConfig } from "./home.config";
+export { infoConfig } from "./info.config";
 export { legalConfig } from "./legal.config";
 export { navigationConfig } from "./navigation.config";
 export { offersConfig } from "./offers.config";
@@ -26,6 +27,7 @@ export type {
   ErrorsConfig,
   FeaturesConfig,
   HomeConfig,
+  InfoConfig,
   LegalConfig,
   NavigationConfig,
   OffersConfig,

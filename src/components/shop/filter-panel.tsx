@@ -2,7 +2,7 @@
 
 import { shopConfig } from "@/config";
 import type { FacetCounts } from "@/features/catalog/filter";
-import { GENDERS } from "@/features/catalog/schemas";
+import { GENDERS } from "@/features/catalog/shop-options";
 import type { CatalogNote } from "@/features/catalog/types";
 
 import {

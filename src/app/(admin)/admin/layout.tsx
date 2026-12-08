@@ -1,4 +1,4 @@
-import { poppins } from "@/lib/fonts";
+import { poppins } from "@/lib/admin-fonts";
 import { cn } from "@/lib/utils";
 
 // The panel and its login page: Poppins headings (`.admin-root` in

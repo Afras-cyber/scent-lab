@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 import { assertConfigReady } from "./src/config/check";
+import { featuresConfig } from "./src/config/features.config";
 import { formatEnvIssues, parseServerEnv } from "./src/lib/env-schema";
 
 // Images that are not in public/ live in the public `products` (products,
@@ -13,7 +14,69 @@ const localSupabase = supabaseUrl
   ? ["localhost", "127.0.0.1"].includes(new URL(supabaseUrl).hostname)
   : false;
 
+// Security headers (spec §15). The CSP has no nonces: Cache Components serve
+// a prerendered shell that a per-request nonce can't reach (see the Next CSP
+// guide), so inline scripts (theme, JSON-LD, Next's own) need 'unsafe-inline'.
+const isDev = process.env.NODE_ENV === "development";
+const supabaseOrigin = supabaseUrl ? new URL(supabaseUrl).origin : "";
+const turnstile = featuresConfig.turnstile
+  ? "https://challenges.cloudflare.com"
+  : "";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ""} ${turnstile}`,
+  "style-src 'self' 'unsafe-inline'",
+  // blob: previews admin uploads before they are saved.
+  `img-src 'self' data: blob: ${supabaseOrigin}`,
+  "font-src 'self'",
+  `connect-src 'self' ${supabaseOrigin}`,
+  // The admin payment slip dialog shows PDFs in a same-site iframe.
+  `frame-src 'self' ${turnstile}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+]
+  .map((directive) => directive.replace(/\s+/g, " ").trim())
+  .join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  ...(isDev
+    ? []
+    : [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains",
+        },
+      ]),
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The slip is shown inside the order page's dialog, so this one route
+      // may be framed by the site itself. Its own CSP stays minimal because a
+      // page CSP (object-src 'none') would stop the browser's PDF viewer.
+      {
+        source: "/admin/orders/:code/payment-slip",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
+  },
   experimental: {
     agentFeedback: true,
     // Photo uploads (admin): the buckets take up to 5 MB, plus room for the

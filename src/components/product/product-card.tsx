@@ -59,6 +59,7 @@ export function ProductCard({
           alt={product.image.alt}
           fill
           loading={eager ? "eager" : undefined}
+          fetchPriority={eager ? "high" : undefined}
           sizes="(min-width: 1024px) 280px, (min-width: 768px) 20vw, 40vw"
           className={cn(
             "object-contain p-4 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06]",
@@ -70,7 +71,7 @@ export function ProductCard({
             className={cn(
               "absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-semibold lg:top-2.5 lg:left-2.5 lg:px-2.5 lg:text-[11px]",
               product.inStock
-                ? "bg-gold text-white"
+                ? "bg-gold text-brand-darkest"
                 : "bg-brand-mid text-brand-foreground",
             )}
           >

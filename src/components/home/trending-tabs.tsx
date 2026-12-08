@@ -101,25 +101,28 @@ export function TrendingTabs({
         }
       />
 
-      <ul
-        ref={rowRef}
+      <div
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${active}`}
-        className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:-m-2 lg:flex lg:snap-x lg:snap-mandatory lg:scroll-px-2 lg:[scrollbar-width:none] lg:gap-6 lg:overflow-x-auto lg:p-2"
       >
-        {tab.ids.map((id, i) => (
-          <li
-            key={id}
-            className={cn(
-              "flex lg:w-[calc((100%-3*1.5rem)/4)] lg:shrink-0 lg:snap-start [&>*]:w-full",
-              i >= 4 && "max-lg:hidden",
-            )}
-          >
-            {cards[id]}
-          </li>
-        ))}
-      </ul>
+        <ul
+          ref={rowRef}
+          className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:-m-2 lg:flex lg:snap-x lg:snap-mandatory lg:scroll-px-2 lg:[scrollbar-width:none] lg:gap-6 lg:overflow-x-auto lg:p-2"
+        >
+          {tab.ids.map((id, i) => (
+            <li
+              key={id}
+              className={cn(
+                "flex lg:w-[calc((100%-3*1.5rem)/4)] lg:shrink-0 lg:snap-start [&>*]:w-full",
+                i >= 4 && "max-lg:hidden",
+              )}
+            >
+              {cards[id]}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <Button asChild variant="outline" className="h-12 lg:hidden">
         <Link href={viewAll.href}>

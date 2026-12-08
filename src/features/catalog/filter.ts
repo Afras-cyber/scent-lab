@@ -1,4 +1,5 @@
-import { GENDERS, type ShopFilters, type ShopSort } from "./schemas";
+import type { ShopFilters } from "./schemas";
+import { GENDERS, type ShopSort } from "./shop-options";
 import type { ProductCardData } from "./types";
 
 // The catalog is small (tens to a few hundred products), so the cached list is

@@ -17,12 +17,14 @@ import { ScentProfile } from "@/components/product/scent-profile";
 import { SpecStrip } from "@/components/product/spec-strip";
 import { collectionsConfig, siteConfig } from "@/config";
 import { decantBadge, decantText } from "@/features/catalog/decant";
+import { productDescription } from "@/features/catalog/seo";
 import {
   getCatalog,
   getDeliverySettings,
   getDeliveryZones,
   getProductBySlug,
 } from "@/features/catalog/queries";
+import { openGraph } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const products = await getCatalog();
@@ -35,18 +37,22 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return {};
-  const description =
-    product.shortDescription ?? `${product.name} from ${siteConfig.name}.`;
-  const image = product.images[0]!;
+  const description = productDescription(product);
   return {
     title: product.name,
     description,
     alternates: { canonical: productHref(slug) },
-    openGraph: {
-      title: product.name,
+    openGraph: openGraph({
+      url: productHref(slug),
+      title: `${product.name} · ${siteConfig.name}`,
       description,
-      images: [{ url: image.src, alt: image.alt }],
-    },
+      images: product.images.slice(0, 4).map((img) => ({
+        url: img.src,
+        alt: img.alt,
+        width: img.width ?? undefined,
+        height: img.height ?? undefined,
+      })),
+    }),
   };
 }
 
@@ -84,7 +90,10 @@ async function ProductContent({
 
   return (
     <>
-      <ProductJsonLd product={product} />
+      <ProductJsonLd
+        product={product}
+        description={productDescription(product)}
+      />
       <div className="container-page flex flex-col gap-4 pt-4 pb-12 lg:gap-6 lg:pt-6 lg:pb-16">
         <Breadcrumbs
           items={[

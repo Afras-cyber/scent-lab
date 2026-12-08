@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config";
+import { waLink } from "@/lib/whatsapp/link";
 
 import { JsonLd } from "./json-ld";
 
@@ -14,20 +15,40 @@ export function SiteJsonLd() {
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "Organization",
+            // An online shop with no street address (the client's choice).
+            "@type": ["Organization", "OnlineStore"],
             "@id": `${siteConfig.url}/#organization`,
             name: siteConfig.name,
             legalName: siteConfig.legalName,
+            alternateName: siteConfig.legalName,
             url: siteConfig.url,
             description: siteConfig.description,
-            sameAs: sameAs.length ? sameAs : undefined,
-            contactPoint: {
-              "@type": "ContactPoint",
-              telephone: siteConfig.contact.phoneE164,
-              contactType: "customer service",
-              areaServed: "LK",
-              availableLanguage: "English",
+            slogan: siteConfig.tagline,
+            logo: {
+              "@type": "ImageObject",
+              url: `${siteConfig.url}${siteConfig.brand.logo.square}`,
+              width: 512,
+              height: 512,
             },
+            image: `${siteConfig.url}/opengraph-image`,
+            areaServed: { "@type": "Country", name: "Sri Lanka" },
+            sameAs: sameAs.length ? sameAs : undefined,
+            contactPoint: [
+              {
+                "@type": "ContactPoint",
+                telephone: siteConfig.contact.phoneE164,
+                contactType: "customer service",
+                areaServed: "LK",
+                availableLanguage: "English",
+              },
+              {
+                "@type": "ContactPoint",
+                url: waLink(),
+                contactType: "sales",
+                areaServed: "LK",
+                availableLanguage: "English",
+              },
+            ],
           },
           {
             "@type": "WebSite",

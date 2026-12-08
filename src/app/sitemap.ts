@@ -14,6 +14,9 @@ const STATIC_PATHS = [
   "/track-order",
   "/terms",
   "/privacy",
+  "/about",
+  "/faq",
+  "/delivery-returns",
 ];
 
 /** Every public page: static pages, active collections and products. */

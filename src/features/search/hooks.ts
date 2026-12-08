@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 import { searchKeys } from "./keys";
-import { MIN_QUERY_LENGTH } from "./schemas";
+import { MIN_QUERY_LENGTH } from "./href";
 import type { SearchResults } from "./search";
 
 const DEBOUNCE_MS = 200;

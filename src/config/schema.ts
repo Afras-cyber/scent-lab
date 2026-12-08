@@ -38,9 +38,19 @@ export const siteConfigSchema = z.object({
     decimals: z.literal(0),
   }),
   brand: z.object({
-    logoText: z.string().min(1),
-    logoLetterSpacing: z.string().regex(/^\d*\.?\d+em$/),
     themeColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    // Files in public/. `compact` is AYAD + bottle for small sizes; `full`
+    // adds SCENT LAB and the tagline; `darkPng` is AYAD + SCENT LAB (share
+    // image); `square` is the icon for search engines.
+    logo: z.object({
+      compactDark: z.string().regex(/^\/.+\.svg$/),
+      compactLight: z.string().regex(/^\/.+\.svg$/),
+      fullDark: z.string().regex(/^\/.+\.(svg|png)$/),
+      darkPng: z.string().regex(/^\/.+\.png$/),
+      printLight: z.string().regex(/^\/.+\.svg$/),
+      square: z.string().regex(/^\/.+\.png$/),
+    }),
   }),
   contact: z.object({
     phoneDisplay: z.string().min(1),
@@ -202,8 +212,27 @@ export const seoConfigSchema = z.object({
   ogImage: z.object({
     alt: z.string().min(1),
     line: z.string().min(1).max(60),
+    photo: z.string().regex(/^\/.+\.jpe?g$/),
+  }),
+  descriptions: z.object({
+    product: z.string().includes("{name}"),
+    productPrice: z.string().includes("{price}"),
+    from: z.string(),
+    gender: z.object({
+      men: z.string(),
+      women: z.string(),
+      unisex: z.string(),
+    }),
+    notes: z.string().includes("{list}"),
+    and: z.string().min(1),
+    collection: z.string().includes("{name}"),
+    collectionEmpty: z.string().includes("{name}"),
+    collectionSuffix: z.string().includes("{price}"),
   }),
   twitterHandle: z.string(),
+  // The content of Google Search Console's "HTML tag" verification method
+  // (only the code, not the whole <meta> tag). Empty: no tag.
+  googleSiteVerification: z.string().regex(/^[\w-]*$/),
   noIndexPaths: z.array(href).readonly(),
 });
 
@@ -1807,6 +1836,99 @@ export const legalConfigSchema = z.object({
 
 export type LegalConfig = z.infer<typeof legalConfigSchema>;
 
+// Footer help pages (/delivery-returns, /faq, /about).
+const infoLink = z.object({ label: z.string().min(1), href });
+
+const infoSection = z.object({
+  id: z.string().regex(/^[a-z-]+$/),
+  title: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).min(1).readonly(),
+  link: infoLink.optional(),
+});
+
+const infoHighlight = z.object({
+  title: z.string().min(1),
+  text: z.string().min(1),
+});
+
+export const infoConfigSchema = z.object({
+  eyebrow: z.string().min(1),
+  whatsappCta: z.object({
+    title: z.string().min(1),
+    text: z.string().min(1),
+    button: z.string().min(1),
+    message: z.string().min(1),
+  }),
+  delivery: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    intro: z.string().min(1),
+    highlights: z.object({
+      courier: infoHighlight,
+      free: infoHighlight.extend({ title: z.string().includes("{amount}") }),
+      flash: infoHighlight,
+    }),
+    fees: z.object({
+      title: z.string().min(1),
+      text: z.string().min(1),
+      district: z.string().min(1),
+      fee: z.string().min(1),
+      time: z.string().min(1),
+      flash: z.string().min(1),
+      free: z.string().min(1),
+      flashYes: z.string().min(1),
+      flashNo: z.string().min(1),
+    }),
+    sections: z.array(infoSection).min(1).readonly(),
+  }),
+  faq: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    intro: z.string().min(1),
+    topics: z.string().min(1),
+    groups: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z-]+$/),
+          title: z.string().min(1),
+          items: z
+            .array(
+              z.object({
+                q: z.string().min(1),
+                a: z.string().min(1),
+                link: infoLink.optional(),
+              }),
+            )
+            .min(1)
+            .readonly(),
+        }),
+      )
+      .min(1)
+      .readonly(),
+  }),
+  about: z.object({
+    title: z.string().min(1),
+    eyebrow: z.string().min(1),
+    description: z.string().min(1),
+    heading: z.string().min(1),
+    intro: z.string().min(1),
+    values: z
+      .array(
+        z.object({
+          icon: z.enum(["drop", "clock", "cash", "truck"]),
+          title: z.string().min(1),
+          text: z.string().min(1),
+        }),
+      )
+      .min(1)
+      .readonly(),
+    sections: z.array(infoSection).min(1).readonly(),
+    links: z.array(infoLink).readonly(),
+  }),
+});
+
+export type InfoConfig = z.infer<typeof infoConfigSchema>;
+
 // --- Placeholder detection -------------------------------------------------
 
 /**
@@ -1860,6 +1982,7 @@ type ConfigBundle = {
   documents: unknown;
   admin: unknown;
   legal: unknown;
+  info: unknown;
 };
 
 const schemas = {
@@ -1881,6 +2004,7 @@ const schemas = {
   documents: documentsConfigSchema,
   admin: adminConfigSchema,
   legal: legalConfigSchema,
+  info: infoConfigSchema,
 } as const;
 
 /**

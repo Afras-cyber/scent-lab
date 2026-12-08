@@ -1,5 +1,7 @@
 "use client";
 
+// Before any form validates (see the file).
+import "@/lib/zod-config";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { Box, Loader2, MessageCircle } from "lucide-react";

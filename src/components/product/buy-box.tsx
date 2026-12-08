@@ -34,6 +34,7 @@ import {
   whatsappConfig,
 } from "@/config";
 import { openCart, useAddToCart, useCartQuantity } from "@/features/cart/hooks";
+import { sizeParam } from "@/features/catalog/size-param";
 import type { ProductDetail, ProductVariant } from "@/features/catalog/types";
 import { formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -70,14 +71,6 @@ const noteColors: Record<string, string> = {
   sandalwood: "#b98b5e",
   woods: "#7b5e3f",
 };
-
-/** `?size=` value for a variant: "12ml attar" → "12ml-attar". */
-export function sizeParam(label: string) {
-  return label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 // The URL only changes through our own replaceState, so nothing to subscribe to.
 const noSubscribe = () => () => {};

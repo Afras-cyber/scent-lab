@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { seoConfig, siteConfig } from "@/config";
 import { offerClosedInitScript } from "@/features/offers/dismiss";
 import { inter, playfair } from "@/lib/fonts";
+import { openGraph } from "@/lib/seo";
 import { themeInitScript } from "@/lib/theme";
 import { AppProviders } from "@/providers/app-providers";
 
@@ -13,17 +14,16 @@ export const metadata: Metadata = {
   title: { default: seoConfig.defaultTitle, template: seoConfig.titleTemplate },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    locale: siteConfig.locale.replace("-", "_"),
-    url: "/",
-    // The image comes from app/opengraph-image.tsx.
-  },
+  // No `url` here: children would inherit it, and a page's og:url must be
+  // its own address.
+  openGraph: openGraph({}),
   twitter: {
     card: "summary_large_image",
     site: seoConfig.twitterHandle || undefined,
   },
+  verification: seoConfig.googleSiteVerification
+    ? { google: seoConfig.googleSiteVerification }
+    : undefined,
 };
 
 export const viewport: Viewport = {

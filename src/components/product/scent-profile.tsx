@@ -7,7 +7,7 @@ const copy = productConfig.scentProfile;
 
 const tierStyles: Record<NoteTier, string> = {
   top: "bg-[#e0c97a] text-brand-deep",
-  heart: "bg-[#8aa79d] text-white",
+  heart: "bg-[#8aa79d] text-brand-deep",
   base: "bg-brand-mid text-white",
 };
 
@@ -92,20 +92,22 @@ export function ScentProfile({ product }: { product: ProductDetail }) {
             <h3 className="text-xl font-semibold">{copy.performanceTitle}</h3>
             <dl className="flex flex-col gap-4">
               {bars.map((bar) => (
-                <div key={bar.label} className="flex flex-col gap-2">
-                  <div className="flex justify-between text-sm">
-                    <dt className="font-medium text-heading">{bar.label}</dt>
-                    <dd className="text-muted-foreground">{bar.value}</dd>
-                  </div>
-                  <span
-                    className="block h-1.5 overflow-hidden rounded-full bg-secondary"
+                // dt and dd must be direct children of the group (valid <dl>).
+                <div
+                  key={bar.label}
+                  className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-sm"
+                >
+                  <dt className="font-medium text-heading">{bar.label}</dt>
+                  <dd className="text-muted-foreground">{bar.value}</dd>
+                  <dd
+                    className="col-span-2 block h-1.5 overflow-hidden rounded-full bg-secondary"
                     aria-hidden
                   >
                     <span
                       className="block h-full rounded-full bg-gradient-to-r from-brand-mid to-gold"
                       style={{ width: `${bar.share! * 100}%` }}
                     />
-                  </span>
+                  </dd>
                 </div>
               ))}
             </dl>

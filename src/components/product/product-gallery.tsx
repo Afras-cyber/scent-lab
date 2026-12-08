@@ -117,7 +117,9 @@ export function ProductGallery({
             src={image.src}
             alt={image.alt}
             fill
-            priority={!compact}
+            // The main photo is the page's largest paint (not in quick view).
+            loading={compact ? undefined : "eager"}
+            fetchPriority={compact ? undefined : "high"}
             sizes={
               compact
                 ? "(min-width: 1024px) 420px, 90vw"

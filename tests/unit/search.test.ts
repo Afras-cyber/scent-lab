@@ -12,7 +12,8 @@ import type {
   ProductCardData,
 } from "@/features/catalog/types";
 import { addRecent, MAX_RECENT, removeRecent } from "@/features/search/recent";
-import { searchHref, searchQuerySchema } from "@/features/search/schemas";
+import { searchHref } from "@/features/search/href";
+import { searchQuerySchema } from "@/features/search/schemas";
 import { highlightParts, searchCatalog } from "@/features/search/search";
 
 function card(overrides: Partial<ProductCardData>): ProductCardData {

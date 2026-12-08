@@ -17,9 +17,16 @@ export const siteConfig = {
   currency: { code: "LKR", symbol: "Rs", decimals: 0 },
 
   brand: {
-    logoText: "AYAD",
-    logoLetterSpacing: "0.42em",
     themeColor: "#081B1A",
+    backgroundColor: "#F6F4EE",
+    logo: {
+      compactDark: "/images/web/logo/ayad-logo-compact-dark.svg",
+      compactLight: "/images/web/logo/ayad-logo-compact-light.svg",
+      fullDark: "/images/web/logo/ayad-logo-full-dark.svg",
+      darkPng: "/images/web/logo/ayad-logo-dark.png",
+      printLight: "/images/web/logo/ayad-logo-light-flat.svg",
+      square: "/images/web/logo/ayad-logo-square.png",
+    },
   },
 
   contact: {

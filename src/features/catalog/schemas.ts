@@ -1,16 +1,6 @@
 import { z } from "zod";
 
-export const SHOP_SORTS = [
-  "featured",
-  "trending",
-  "newest",
-  "price-asc",
-  "price-desc",
-  "rating",
-] as const;
-export type ShopSort = (typeof SHOP_SORTS)[number];
-
-export const GENDERS = ["men", "women", "unisex"] as const;
+import { GENDERS, SHOP_SORTS } from "./shop-options";
 
 const slug = z
   .string()
