@@ -74,6 +74,12 @@ export const adminConfig = {
       label: "Customers",
       items: [
         {
+          label: "Customers",
+          href: "/admin/customers",
+          icon: "customers",
+          area: "customers",
+        },
+        {
           label: "Reviews",
           href: "/admin/reviews",
           icon: "reviews",
@@ -181,6 +187,16 @@ export const adminConfig = {
     recent: {
       title: "Recent orders",
       empty: "No other orders yet.",
+    },
+    topCustomers: {
+      title: "Top customers",
+      text: "By delivered orders.",
+      month: "This month",
+      allTime: "All time",
+      viewAll: "All customers",
+      empty: "No delivered orders yet.",
+      // {count}
+      orders: { one: "{count} order", other: "{count} orders" },
     },
     today: {
       title: "Today",
@@ -729,6 +745,88 @@ export const adminConfig = {
       EMPTY_SCOPE: "Pick at least one collection or product.",
       DISCOUNT_TOO_LARGE:
         "The amount must be below the lowest price this offer covers.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  customers: {
+    title: "Customers",
+    text: "Everyone who has ordered, one per phone number. Spend and orders count delivered orders only.",
+    search: {
+      label: "Search customers",
+      placeholder: "Search by phone or name…",
+      clear: "Clear search",
+    },
+    sort: {
+      label: "Sort by",
+      options: {
+        spend: "Top spend",
+        orders: "Most orders",
+        recent: "Latest order",
+        name: "Name",
+      },
+    },
+    tags: { label: "Tag", all: "All" },
+    export: "Export CSV",
+    columns: {
+      customer: "Customer",
+      orders: "Delivered orders",
+      spend: "Spend",
+      lastOrder: "Last order",
+    },
+    // {delivered}, {all}
+    ordersOf: "{delivered} of {all}",
+    // {count}
+    orderCount: { one: "{count} order", other: "{count} orders" },
+    empty: "No customers yet. They appear here with their first order.",
+    emptyFiltered: "No customers match these filters.",
+
+    detail: {
+      back: "All customers",
+      stats: {
+        spend: "Total spend",
+        delivered: "Delivered orders",
+        open: "Open orders",
+        average: "Average order",
+      },
+      // {date}
+      since: "Customer since {date}",
+      lastOrder: "Last order {date}",
+      contact: "Contact",
+      phone: "Phone",
+      whatsapp: "WhatsApp",
+      email: "Email",
+      address: "Latest address",
+      chat: "Chat on WhatsApp",
+      // {name}
+      chatMessage: "Hi {name}, this is AYAD Scent Lab.",
+      orders: "Orders",
+      noOrders: "No orders linked.",
+    },
+
+    notes: {
+      title: "Notes and tags",
+      text: "Only staff with access to customers see these.",
+      notes: "Notes",
+      notesPlaceholder: "e.g. Prefers oud. Usually orders for Eid.",
+      tags: "Tags",
+      tagsPlaceholder: "Add a tag and press Enter",
+      addTag: "Add",
+      removeTag: "Remove tag",
+      suggestions: "Suggestions",
+      suggested: ["vip", "wholesale", "gift buyer", "repeat"],
+      save: "Save notes",
+      // {date}, {name}
+      changed: "Last changed {date} by {name}",
+      // {date}
+      changedNoName: "Last changed {date}",
+      neverChanged: "No notes yet.",
+    },
+
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      CUSTOMER_NOT_FOUND:
+        "This customer no longer exists. Go back to the list and try again.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

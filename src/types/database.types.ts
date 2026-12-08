@@ -47,6 +47,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"customers": {
+                  Row: {
+                    "address_line": string,"city": string,"created_at": string,"district": string,"email": string | null,"first_order_at": string,"id": string,"last_order_at": string,"name": string,"notes": string | null,"notes_updated_at": string | null,"notes_updated_by": string | null,"phone_e164": string,"tags": (string)[],"updated_at": string,"whatsapp_e164": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address_line": string,"city": string,"created_at"?: string,"district": string,"email"?: string | null,"first_order_at": string,"id"?: string,"last_order_at": string,"name": string,"notes"?: string | null,"notes_updated_at"?: string | null,"notes_updated_by"?: string | null,"phone_e164": string,"tags"?: (string)[],"updated_at"?: string,"whatsapp_e164"?: string | null
+                  }
+                  Update: {
+                    "address_line"?: string,"city"?: string,"created_at"?: string,"district"?: string,"email"?: string | null,"first_order_at"?: string,"id"?: string,"last_order_at"?: string,"name"?: string,"notes"?: string | null,"notes_updated_at"?: string | null,"notes_updated_by"?: string | null,"phone_e164"?: string,"tags"?: (string)[],"updated_at"?: string,"whatsapp_e164"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customers_notes_updated_by_fkey"
+      columns: ["notes_updated_by"]
+isOneToOne: false
+      referencedRelation: "admin_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"delivery_zones": {
                   Row: {
                     "district": string,"estimated_days": string,"fee_lkr": number,"flash_available": boolean,"id": string,"is_active": boolean,"sort_order": number
@@ -221,17 +241,29 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address_line": string,"city": string,"code": string,"created_at": string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method": Database["public"]['Enums']["delivery_method"],"discount_lkr": number,"district": string,"email": string | null,"id": string,"idempotency_key": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"phone_e164": string,"status": Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at": string,"whatsapp_e164": string | null
+                    "address_line": string,"city": string,"code": string,"created_at": string,"customer_id": string | null,"customer_name": string,"delivery_fee_lkr": number,"delivery_method": Database["public"]['Enums']["delivery_method"],"discount_lkr": number,"district": string,"email": string | null,"id": string,"idempotency_key": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"phone_e164": string,"status": Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at": string,"whatsapp_e164": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_line": string,"city": string,"code"?: string,"created_at"?: string,"customer_name": string,"delivery_fee_lkr": number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"discount_lkr"?: number,"district": string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164": string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at"?: string,"whatsapp_e164"?: string | null
+                    "address_line": string,"city": string,"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"delivery_fee_lkr": number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"discount_lkr"?: number,"district": string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164": string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr": number,"total_lkr": number,"updated_at"?: string,"whatsapp_e164"?: string | null
                   }
                   Update: {
-                    "address_line"?: string,"city"?: string,"code"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee_lkr"?: number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"discount_lkr"?: number,"district"?: string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164"?: string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr"?: number,"total_lkr"?: number,"updated_at"?: string,"whatsapp_e164"?: string | null
+                    "address_line"?: string,"city"?: string,"code"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"delivery_fee_lkr"?: number,"delivery_method"?: Database["public"]['Enums']["delivery_method"],"discount_lkr"?: number,"district"?: string,"email"?: string | null,"id"?: string,"idempotency_key"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_slip_path"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone_e164"?: string,"status"?: Database["public"]['Enums']["order_status"],"subtotal_lkr"?: number,"total_lkr"?: number,"updated_at"?: string,"whatsapp_e164"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "orders_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customer_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"payments": {
                   Row: {
@@ -434,11 +466,28 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "customer_summaries": {
+                  Row: {
+                    "address_line": string,"all_orders": number | null,"city": string,"delivered_orders": number | null,"district": string,"email": string | null,"first_order_at": string,"id": string,"last_delivered_at": string | null,"last_order_at": string,"name": string,"notes": string | null,"notes_updated_at": string | null,"notes_updated_by": string | null,"open_orders": number | null,"phone_e164": string,"spend_lkr": number | null,"tags": (string)[],"whatsapp_e164": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "customers_notes_updated_by_fkey"
+      columns: ["notes_updated_by"]
+isOneToOne: false
+      referencedRelation: "admin_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "create_order":
 { Args: { "p_address_line": string,"p_city": string,"p_customer_name": string,"p_delivery_method"?: Database["public"]['Enums']["delivery_method"],"p_district": string,"p_email"?: string,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_phone_e164": string,"p_slip_path"?: string,"p_whatsapp_e164"?: string }; Returns: Json
+                           },
+"customer_tags_valid":
+{ Args: { "p_tags": (string)[] }; Returns: boolean
                            },
 "delete_product":
 { Args: { "p_product_id": string }; Returns: Json
@@ -488,6 +537,11 @@ isOneToOne: false
                            },
 "submit_review":
 { Args: { "p_body": string,"p_customer_name": string,"p_location"?: string,"p_order_id": string,"p_product_id": string,"p_rating": number,"p_title"?: string }; Returns: Json
+                           },
+"top_customers":
+{ Args: { "p_limit"?: number,"p_since"?: string }; Returns: {
+              "id": string,"name": string,"orders": number,"phone_e164": string,"spend_lkr": number
+            }[]
                            },
 "update_order_status":
 { Args: { "p_changed_by": string,"p_from": Database["public"]['Enums']["order_status"],"p_note"?: string,"p_order_id": string,"p_to": Database["public"]['Enums']["order_status"] }; Returns: Json

@@ -4,6 +4,7 @@ import type { DeliveryMethod } from "@/config";
 import { availableDocuments } from "@/features/invoices/queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { documentUrl } from "@/lib/invoice-token";
+import { likePattern } from "@/lib/like-pattern";
 import { normalizeOrderCode } from "@/lib/order-code";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -28,11 +29,6 @@ export type OrderListRow = {
   itemCount: number;
   placedAt: string;
 };
-
-/** `%`, `_` and `\` match literally in an ilike pattern. */
-function likePattern(text: string): string {
-  return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
-}
 
 /**
  * One page of orders, newest first. `q` finds orders whose number or phone
@@ -222,7 +218,7 @@ export async function getAdminOrder(code: string) {
   const { data, error } = await createSupabaseAdminClient()
     .from("orders")
     .select(
-      `id, code, customer_name, phone_e164, whatsapp_e164, email, address_line, city,
+      `id, code, customer_id, customer_name, phone_e164, whatsapp_e164, email, address_line, city,
        district, notes, payment_method, payment_slip_path, delivery_method, payment_status, status, subtotal_lkr, delivery_fee_lkr, total_lkr,
        created_at, updated_at,
        order_items (id, product_name, variant_label, sku, quantity, unit_price_lkr, line_total_lkr),
@@ -255,6 +251,8 @@ export async function getAdminOrder(code: string) {
         : ("image" as const),
     placedAt: data.created_at,
     customer: {
+      /** The customer record (by phone), for the Customers page link. */
+      id: data.customer_id,
       name: data.customer_name,
       phone: data.phone_e164,
       /** Stored only when it differs from the phone. */

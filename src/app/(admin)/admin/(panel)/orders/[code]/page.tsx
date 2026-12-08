@@ -6,6 +6,7 @@ import { AutoRefresh } from "@/components/admin/orders/auto-refresh";
 import { OrderDetail } from "@/components/admin/orders/order-detail";
 import { getAdminOrder } from "@/features/orders/admin-queries";
 import { requireAdmin } from "@/lib/auth/guards";
+import { canAccess } from "@/lib/auth/permissions";
 import { normalizeOrderCode } from "@/lib/order-code";
 
 export async function generateMetadata({
@@ -32,11 +33,20 @@ async function Order({
 }: {
   params: PageProps<"/admin/orders/[code]">["params"];
 }) {
-  await requireAdmin("orders");
+  const admin = await requireAdmin("orders");
   const code = normalizeOrderCode(decodeURIComponent((await params).code));
   const order = code ? await getAdminOrder(code) : null;
   if (!order) notFound();
-  return <OrderDetail order={order} />;
+  return (
+    <OrderDetail
+      order={order}
+      customerHref={
+        order.customer.id && canAccess(admin.role, "customers")
+          ? `/admin/customers/${order.customer.id}`
+          : undefined
+      }
+    />
+  );
 }
 
 function OrderSkeleton() {

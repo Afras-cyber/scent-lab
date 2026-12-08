@@ -112,6 +112,7 @@ export const legalConfig = {
           "To check your bank transfer against your order.",
           "To contact you about your order on WhatsApp or by phone.",
           "To prepare your invoice and receipt.",
+          "To keep your order history together under your phone number, so we can help you faster and understand which products sell best. Only our staff see it.",
           "To prevent fraud and misuse of the site.",
         ],
         note: "We don't sell your information, and we don't send marketing messages.",

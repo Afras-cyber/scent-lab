@@ -2,6 +2,7 @@
 
 import {
   BadgePercent,
+  Contact,
   Image,
   LayoutDashboard,
   Layers,
@@ -31,6 +32,7 @@ export const navIcons = {
   delivery: Truck,
   settings: Settings,
   staff: Users,
+  customers: Contact,
 } as const;
 
 type ConfigGroup = (typeof adminConfig.navGroups)[number];

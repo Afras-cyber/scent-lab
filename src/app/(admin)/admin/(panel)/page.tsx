@@ -11,6 +11,7 @@ import { Suspense } from "react";
 
 import { ConfirmOrderButton } from "@/components/admin/dashboard/confirm-order-button";
 import { DashboardOrderRow } from "@/components/admin/dashboard/dashboard-order-row";
+import { TopCustomers } from "@/components/admin/dashboard/top-customers";
 import { OrderSearchTrigger } from "@/components/admin/order-search";
 import { AutoRefresh } from "@/components/admin/orders/auto-refresh";
 import { OrderStatusBadge } from "@/components/admin/orders/order-badges";
@@ -28,6 +29,7 @@ import {
   type DashboardOrder,
   type TodaySummary,
 } from "@/features/admin/dashboard";
+import { getTopCustomers } from "@/features/customers/admin-queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { canAccess } from "@/lib/auth/permissions";
 import { formatLKR } from "@/lib/format";
@@ -76,10 +78,11 @@ function greeting(name: string): string {
 async function Dashboard() {
   const admin = await requireAdmin();
   const withOrders = canAccess(admin.role, "orders");
-  const [stats, lists, today] = await Promise.all([
+  const [stats, lists, today, top] = await Promise.all([
     getDashboardStats(),
     withOrders ? getDashboardLists() : null,
     withOrders ? getTodaySummary() : null,
+    canAccess(admin.role, "customers") ? getTopCustomers() : null,
   ]);
 
   const cards: StatCardProps[] = [
@@ -139,7 +142,10 @@ async function Dashboard() {
       {lists && today && (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <OrderLists {...lists} />
-          <TodayPanel today={today} ordersToday={stats.ordersToday} />
+          <div className="flex flex-col gap-6">
+            <TodayPanel today={today} ordersToday={stats.ordersToday} />
+            {top && <TopCustomers {...top} />}
+          </div>
         </div>
       )}
     </div>
