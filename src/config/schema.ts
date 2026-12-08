@@ -28,7 +28,10 @@ export const siteConfigSchema = z.object({
   tagline: z.string().min(1),
   description: z.string().min(50).max(200),
   url,
-  domain: z.string().min(1),
+  // A host name only: no protocol, path or trailing slash.
+  domain: z
+    .string()
+    .regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, "Domain must be a bare host name"),
   language: z.string().length(2),
   locale: z.string().min(2),
   timezone: z.string().min(1),

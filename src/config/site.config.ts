@@ -3,14 +3,24 @@ import type { SiteConfig } from "./schema";
 // Brand and contact details. Change the phone, WhatsApp number or logo here
 // only; components read them from `@/config`.
 // Values containing TODO or **** fail the production build (see schema.ts).
+// The live address. On Vercel: the project's production domain, which Vercel
+// sets at build time (scent-lab-eight.vercel.app now; ayadscentlab.com once it
+// is attached to the project and redeployed). Elsewhere (local dev, CI): the
+// launch domain. The NEXT_PUBLIC_ name is spelled out so Next inlines it into
+// browser bundles, keeping server and client links identical.
+const domain =
+  process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ||
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+  "ayadscentlab.com";
+
 export const siteConfig = {
   name: "AYAD",
   legalName: "AYAD Scent Lab",
   tagline: "Smell Expensive. Feel Confident.",
   description:
     "Long-lasting oud, musk and amber attars and Arabic-inspired perfumes in Sri Lanka. Island-wide delivery with cash on delivery or bank transfer.",
-  url: "https://ayadscentlab.com",
-  domain: "ayadscentlab.com",
+  url: `https://${domain}`,
+  domain,
   language: "en",
   locale: "en-LK",
   timezone: "Asia/Colombo",
