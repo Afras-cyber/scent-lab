@@ -24,6 +24,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: seoConfig.twitterHandle || undefined,
   },
+  verification: seoConfig.googleSiteVerification
+    ? { google: seoConfig.googleSiteVerification }
+    : undefined,
 };
 
 export const viewport: Viewport = {

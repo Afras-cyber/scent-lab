@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { SiteJsonLd } from "@/components/common/site-json-ld";
@@ -13,6 +14,10 @@ import { TrackOrderCard } from "@/components/home/track-order-card";
 import { Trending } from "@/components/home/trending";
 import { WhyAyad } from "@/components/home/why-ayad";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /** Placeholder while a catalog section streams in. */
 function SectionFallback({ className }: { className?: string }) {

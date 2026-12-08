@@ -10,5 +10,8 @@ export const seoConfig = {
     line: "Oud · Attar · Arabic perfumes · Sri Lanka",
   },
   twitterHandle: "",
+  // Paste the code from Search Console (Settings → Ownership verification →
+  // HTML tag) to verify the site; DNS verification needs nothing here.
+  googleSiteVerification: "",
   noIndexPaths: ["/admin", "/api", "/checkout", "/cart", "/order-success"],
 } as const satisfies SeoConfig;

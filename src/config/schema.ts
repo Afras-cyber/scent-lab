@@ -204,6 +204,9 @@ export const seoConfigSchema = z.object({
     line: z.string().min(1).max(60),
   }),
   twitterHandle: z.string(),
+  // The content of Google Search Console's "HTML tag" verification method
+  // (only the code, not the whole <meta> tag). Empty: no tag.
+  googleSiteVerification: z.string().regex(/^[\w-]*$/),
   noIndexPaths: z.array(href).readonly(),
 });
 
