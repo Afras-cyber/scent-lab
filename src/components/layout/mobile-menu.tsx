@@ -21,16 +21,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { featuresConfig, navigationConfig, siteConfig } from "@/config";
+import { featuresConfig, siteConfig } from "@/config";
+import type { MainNavItem } from "@/features/navigation/resolve";
 import { useSearchStore } from "@/features/search/store";
 
-type Props = { whatsappHref: string };
+type Props = { whatsappHref: string; mainNav: MainNavItem[] };
 
-export function MobileMenu({ whatsappHref }: Props) {
+export function MobileMenu({ whatsappHref, mainNav }: Props) {
   const [open, setOpen] = useState(false);
-  const links = [
+  const links: MainNavItem[] = [
     { label: "Shop All", href: "/shop" },
-    ...navigationConfig.mainNav,
+    ...mainNav,
   ];
 
   return (
@@ -67,14 +68,14 @@ export function MobileMenu({ whatsappHref }: Props) {
         <nav aria-label="Main" className="mt-3">
           <ul>
             {links.map((item, i) => (
-              <li key={item.href} className="border-b border-border">
+              <li key={`${i}-${item.href}`} className="border-b border-border">
                 <SheetClose asChild>
                   <Link
                     href={item.href}
                     className={`flex h-[59px] items-center gap-2 text-lg text-heading ${i === 0 ? "font-semibold" : ""}`}
                   >
                     {item.label}
-                    {"badge" in item && item.badge && (
+                    {item.badge && (
                       <span className="rounded-md bg-gold px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-brand-deep uppercase">
                         {item.badge}
                       </span>

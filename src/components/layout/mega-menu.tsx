@@ -5,36 +5,37 @@ import Image from "next/image";
 import Link from "next/link";
 import { NavigationMenu } from "radix-ui";
 
-import { navigationConfig } from "@/config";
-import type { NavigationConfig } from "@/config/schema";
+import type { ResolvedNavigation } from "@/features/navigation/resolve";
 import { cn } from "@/lib/utils";
 
-const { megaMenu } = navigationConfig;
-const mainNav: NavigationConfig["mainNav"] = navigationConfig.mainNav;
+type Props = ResolvedNavigation;
 
 // Desktop nav row: "Shop All" opens the full-width mega menu; the other links
 // go straight to their page. Radix handles hover intent, Esc and arrow keys.
-export function MegaMenu() {
+// Both come from /admin/menus (`getNavigation`).
+export function MegaMenu({ mainNav, megaMenu }: Props) {
   return (
     <NavigationMenu.Root className="relative" delayDuration={100}>
       <div className="container-page flex h-14 items-center gap-4">
         <NavigationMenu.List className="flex items-center gap-1 xl:gap-2">
-          <NavigationMenu.Item>
-            <NavigationMenu.Trigger className="group inline-flex h-9 items-center gap-2 rounded-full bg-gold pr-3 pl-4 text-[13px] font-semibold text-brand-deep transition-colors hover:bg-gold/90 xl:text-sm">
-              <Menu className="size-4" aria-hidden />
-              Shop All
-              <ChevronDown
-                className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180"
-                aria-hidden
-              />
-            </NavigationMenu.Trigger>
-            <NavigationMenu.Content className="data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in">
-              <MegaMenuPanel />
-            </NavigationMenu.Content>
-          </NavigationMenu.Item>
+          {megaMenu.groups.length > 0 && (
+            <NavigationMenu.Item>
+              <NavigationMenu.Trigger className="group inline-flex h-9 items-center gap-2 rounded-full bg-gold pr-3 pl-4 text-[13px] font-semibold text-brand-deep transition-colors hover:bg-gold/90 xl:text-sm">
+                <Menu className="size-4" aria-hidden />
+                Shop All
+                <ChevronDown
+                  className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180"
+                  aria-hidden
+                />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content className="data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in">
+                <MegaMenuPanel {...megaMenu} />
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          )}
 
-          {mainNav.map((item) => (
-            <NavigationMenu.Item key={item.href}>
+          {mainNav.map((item, i) => (
+            <NavigationMenu.Item key={`${i}-${item.href}`}>
               <NavigationMenu.Link asChild>
                 <Link
                   href={item.href}
@@ -63,18 +64,23 @@ export function MegaMenu() {
   );
 }
 
-function MegaMenuPanel() {
-  const { featured } = megaMenu;
+function MegaMenuPanel({ groups, featured }: Props["megaMenu"]) {
   return (
-    <div className="container-page grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,340px)] gap-8 py-10">
-      {megaMenu.groups.map((group) => (
-        <div key={group.title} className="flex flex-col gap-4">
+    <div
+      className="container-page grid gap-8 py-10"
+      // One column per group (1–4), then the featured card.
+      style={{
+        gridTemplateColumns: `repeat(${Math.max(groups.length, 3)}, minmax(0, 1fr))${featured ? " minmax(0, 340px)" : ""}`,
+      }}
+    >
+      {groups.map((group, i) => (
+        <div key={`${i}-${group.title}`} className="flex flex-col gap-4">
           <p className="text-[13px] font-semibold tracking-[0.12em] text-heading uppercase xl:text-sm">
             {group.title}
           </p>
           <ul className="flex flex-col gap-2.5">
-            {group.links.map((link) => (
-              <li key={link.href}>
+            {group.links.map((link, j) => (
+              <li key={`${j}-${link.href}`}>
                 <NavigationMenu.Link asChild>
                   <Link
                     href={link.href}
@@ -85,7 +91,7 @@ function MegaMenuPanel() {
                 </NavigationMenu.Link>
               </li>
             ))}
-            {"viewAll" in group && group.viewAll && (
+            {group.viewAll && (
               <li>
                 <NavigationMenu.Link asChild>
                   <Link
@@ -101,30 +107,32 @@ function MegaMenuPanel() {
         </div>
       ))}
 
-      <div className="relative flex flex-col items-start gap-2 self-start overflow-hidden rounded-[20px] bg-brand-gradient p-7 text-brand-foreground">
-        <p className="text-[11px] font-semibold tracking-[0.12em] text-brand-foreground/80 uppercase xl:text-xs">
-          {featured.eyebrow}
-        </p>
-        <p className="font-serif text-xl xl:text-2xl">{featured.title}</p>
-        <p className="text-[13px] text-brand-foreground/80 xl:text-sm">
-          {featured.text}
-        </p>
-        <NavigationMenu.Link asChild>
-          <Link
-            href={featured.cta.href}
-            className="mt-3 inline-flex h-10 items-center rounded-full bg-white px-5 text-[13px] font-semibold text-brand-deep transition-colors hover:bg-white/90 xl:text-sm"
-          >
-            {featured.cta.label}
-          </Link>
-        </NavigationMenu.Link>
-        <Image
-          src="/images/collections/Bottle.png"
-          alt=""
-          width={70}
-          height={98}
-          className="absolute top-7 right-7 h-auto w-16"
-        />
-      </div>
+      {featured && (
+        <div className="relative col-start-[-2] flex flex-col items-start gap-2 self-start overflow-hidden rounded-[20px] bg-brand-gradient p-7 text-brand-foreground">
+          <p className="text-[11px] font-semibold tracking-[0.12em] text-brand-foreground/80 uppercase xl:text-xs">
+            {featured.eyebrow}
+          </p>
+          <p className="font-serif text-xl xl:text-2xl">{featured.title}</p>
+          <p className="text-[13px] text-brand-foreground/80 xl:text-sm">
+            {featured.text}
+          </p>
+          <NavigationMenu.Link asChild>
+            <Link
+              href={featured.cta.href}
+              className="mt-3 inline-flex h-10 items-center rounded-full bg-white px-5 text-[13px] font-semibold text-brand-deep transition-colors hover:bg-white/90 xl:text-sm"
+            >
+              {featured.cta.label}
+            </Link>
+          </NavigationMenu.Link>
+          <Image
+            src="/images/collections/Bottle.png"
+            alt=""
+            width={70}
+            height={98}
+            className="absolute top-7 right-7 h-auto w-16"
+          />
+        </div>
+      )}
     </div>
   );
 }

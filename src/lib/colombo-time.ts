@@ -30,6 +30,12 @@ export function isoToColomboInput(iso: string): string {
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 
+/** Midnight on the 1st of this month in Sri Lanka, as an ISO timestamp. */
+export function startOfMonthColombo(now = new Date()): string {
+  const month = isoToColomboInput(now.toISOString()).slice(0, 7);
+  return colomboInputToIso(`${month}-01T00:00`);
+}
+
 /** A filled `datetime-local` value. */
 export const colomboDateTime = z
   .string()

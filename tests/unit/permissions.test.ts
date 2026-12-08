@@ -6,6 +6,7 @@ const areas: AdminArea[] = [
   "orders",
   "reviews",
   "catalog",
+  "customers",
   "settings",
   "staff",
 ];

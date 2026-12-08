@@ -2,10 +2,12 @@
 
 import {
   BadgePercent,
+  Contact,
   Image,
   LayoutDashboard,
   Layers,
   Package,
+  PanelTop,
   Settings,
   ShoppingBag,
   Star,
@@ -26,9 +28,11 @@ export const navIcons = {
   collections: Layers,
   banners: Image,
   offers: BadgePercent,
+  menus: PanelTop,
   delivery: Truck,
   settings: Settings,
   staff: Users,
+  customers: Contact,
 } as const;
 
 type ConfigGroup = (typeof adminConfig.navGroups)[number];

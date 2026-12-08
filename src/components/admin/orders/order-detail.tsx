@@ -63,7 +63,14 @@ function Card({
 }
 
 /** The admin order page: what was bought, by whom, and what to do next. */
-export function OrderDetail({ order }: { order: AdminOrder }) {
+export function OrderDetail({
+  order,
+  customerHref,
+}: {
+  order: AdminOrder;
+  /** The customer's page, for roles that can open Customers. */
+  customerHref?: string;
+}) {
   const firstName = order.customer.name.split(" ")[0] ?? order.customer.name;
   const messages = whatsappConfig.messages;
   const days = commerceConfig.documentLinkDays;
@@ -269,9 +276,18 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
           <Card title={detail.customer} className="max-xl:order-3">
             <div className="flex flex-col gap-3 sm:text-sm">
               <div className="flex flex-col">
-                <span className="font-semibold text-heading">
-                  {order.customer.name}
-                </span>
+                {customerHref ? (
+                  <Link
+                    href={customerHref}
+                    className="w-fit font-semibold text-heading underline-offset-2 hover:underline"
+                  >
+                    {order.customer.name}
+                  </Link>
+                ) : (
+                  <span className="font-semibold text-heading">
+                    {order.customer.name}
+                  </span>
+                )}
                 <a
                   href={`tel:${order.customer.phone}`}
                   className="w-fit text-gold-ink underline-offset-2 hover:underline"
