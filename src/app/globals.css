@@ -14,7 +14,7 @@
   --popover: #ffffff;
   --popover-foreground: #3a3a38;
   --muted: #f4f0e9;
-  --muted-foreground: #6a6a66;
+  --muted-foreground: #63635f;
   --primary: #243533;
   --primary-foreground: #ffffff;
   --secondary: #e3e9e7;
@@ -35,7 +35,7 @@
   --gold: #bda23d;
   /* Gold for small text on light surfaces (#bda23d is too faint on white). */
   --gold-ink: #85691b;
-  --whatsapp: #16a34a;
+  --whatsapp: #15803d;
   --whatsapp-soft: #e8f8ee;
 
   /* Admin accents: stat card top bars and soft status pills. */

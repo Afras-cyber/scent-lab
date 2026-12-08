@@ -71,7 +71,8 @@ export function CollectionHero({
             alt=""
             width={140}
             height={196}
-            priority
+            loading="eager"
+            fetchPriority="high"
             className="relative h-20 w-auto object-contain drop-shadow-xl lg:h-44"
           />
         </div>

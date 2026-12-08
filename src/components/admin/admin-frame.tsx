@@ -1,5 +1,7 @@
 "use client";
 
+// Before any form validates (see the file).
+import "@/lib/zod-config";
 import {
   ChevronLeft,
   ChevronRight,

@@ -15,7 +15,14 @@ export async function Hero() {
   const [banner] = await getBanners("hero");
   if (!banner) return null;
 
-  const common = { alt: banner.alt, sizes: "100vw", priority: true };
+  // The banner is the page's largest paint: fetch it first. (`priority` is
+  // deprecated in Next 16 and no longer raises the fetch priority.)
+  const common = {
+    alt: banner.alt,
+    sizes: "100vw",
+    loading: "eager",
+    fetchPriority: "high",
+  } as const;
   const {
     props: { srcSet: desktop },
   } = getImageProps({ ...common, ...DESKTOP, src: banner.imageDesktop });

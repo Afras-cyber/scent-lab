@@ -4,7 +4,7 @@ import { ArrowUpDown, Check, ChevronDown } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 
 import { shopConfig } from "@/config";
-import { SHOP_SORTS, type ShopSort } from "@/features/catalog/schemas";
+import { SHOP_SORTS, type ShopSort } from "@/features/catalog/shop-options";
 import { cn } from "@/lib/utils";
 
 import type { ListingScope } from "./shop-href";

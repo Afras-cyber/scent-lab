@@ -18,7 +18,7 @@ import {
   parseShopFilters,
   type SearchParamsRecord,
 } from "@/features/catalog/schemas";
-import { searchHref } from "@/features/search/schemas";
+import { searchHref } from "@/features/search/href";
 import { searchMatches } from "@/features/search/search";
 import { fillMessage } from "@/lib/whatsapp/link";
 

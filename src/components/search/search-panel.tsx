@@ -26,7 +26,7 @@ import { searchConfig } from "@/config";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSearchResults } from "@/features/search/hooks";
 import { useRecentSearches } from "@/features/search/recent";
-import { MIN_QUERY_LENGTH, searchHref } from "@/features/search/schemas";
+import { MIN_QUERY_LENGTH, searchHref } from "@/features/search/href";
 import type { SearchResults } from "@/features/search/search";
 import { fillMessage } from "@/lib/whatsapp/link";
 import { cn } from "@/lib/utils";

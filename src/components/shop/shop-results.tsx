@@ -127,9 +127,10 @@ export async function ShopResults({
                 className="lg:order-2 lg:justify-end"
               />
               {total > 0 && (
-                <p className="text-sm text-muted-foreground lg:order-1 lg:text-[15px]">
+                // An h2 so the product cards' h3 headings follow in order.
+                <h2 className="font-sans text-sm font-normal text-muted-foreground lg:order-1 lg:text-[15px]">
                   Showing {first}–{last} of {numberFormat.format(total)}
-                </p>
+                </h2>
               )}
             </div>
 
