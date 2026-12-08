@@ -1,33 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { StatusPage } from "@/components/errors/status-page";
+import { NotFoundContent } from "@/components/errors/not-found-content";
 import { StorefrontShell } from "@/components/layout/storefront-shell";
-import { Button } from "@/components/ui/button";
 import { errorsConfig } from "@/config";
 
-const copy = errorsConfig.notFound;
+export const metadata: Metadata = { title: errorsConfig.notFound.title };
 
-export const metadata: Metadata = { title: copy.title };
-
-// Unknown URLs and notFound() from storefront pages. It renders outside the
-// storefront layout, so it brings the chrome itself. Admin pages have their
-// own (admin/(panel)/not-found.tsx).
+// Unknown URLs. They render outside the storefront layout, so this page
+// brings the chrome itself. notFound() from a storefront page uses
+// (storefront)/not-found.tsx instead, and the admin panel has its own
+// (admin/(panel)/not-found.tsx).
 export default function NotFound() {
   return (
     <StorefrontShell>
-      <StatusPage
-        eyebrow={copy.eyebrow}
-        heading={copy.heading}
-        text={copy.text}
-      >
-        <Button asChild variant="gold" size="lg">
-          <Link href="/shop">{copy.shop}</Link>
-        </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link href="/">{copy.home}</Link>
-        </Button>
-      </StatusPage>
+      <NotFoundContent />
     </StorefrontShell>
   );
 }
