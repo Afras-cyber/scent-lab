@@ -6,6 +6,7 @@ import { documentsConfig } from "./documents.config";
 import { errorsConfig } from "./errors.config";
 import { featuresConfig } from "./features.config";
 import { homeConfig } from "./home.config";
+import { infoConfig } from "./info.config";
 import { legalConfig } from "./legal.config";
 import { navigationConfig } from "./navigation.config";
 import { offersConfig } from "./offers.config";
@@ -39,6 +40,7 @@ export const allConfigs = {
   documents: documentsConfig,
   admin: adminConfig,
   legal: legalConfig,
+  info: infoConfig,
 };
 
 /** Throws when any config is invalid, or (strict) still has placeholders. */
