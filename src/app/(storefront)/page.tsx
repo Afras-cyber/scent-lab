@@ -13,10 +13,20 @@ import { Reviews } from "@/components/home/reviews";
 import { TrackOrderCard } from "@/components/home/track-order-card";
 import { Trending } from "@/components/home/trending";
 import { WhyAyad } from "@/components/home/why-ayad";
+import { seoConfig, siteConfig } from "@/config";
+import { openGraph } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  // The home page carries the brand line itself, not "… · AYAD".
+  title: { absolute: seoConfig.defaultTitle },
+  description: siteConfig.description,
   alternates: { canonical: "/" },
+  openGraph: openGraph({
+    url: "/",
+    title: seoConfig.defaultTitle,
+    description: siteConfig.description,
+  }),
 };
 
 /** Placeholder while a catalog section streams in. */

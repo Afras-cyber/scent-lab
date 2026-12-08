@@ -42,7 +42,7 @@ export function Footer() {
     <footer className="bg-brand-deep pb-[calc(5rem+env(safe-area-inset-bottom))] text-brand-foreground lg:pb-0">
       <div className="container-page grid gap-10 pt-14 pb-10 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:gap-8 lg:pt-16">
         <div className="flex flex-col gap-5">
-          <Logo className="text-brand-foreground" />
+          <Logo className="h-10" />
           <p className="max-w-xs text-[15px] leading-relaxed text-brand-foreground/70">
             {navigationConfig.footer.blurb}
           </p>

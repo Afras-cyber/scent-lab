@@ -38,9 +38,19 @@ export const siteConfigSchema = z.object({
     decimals: z.literal(0),
   }),
   brand: z.object({
-    logoText: z.string().min(1),
-    logoLetterSpacing: z.string().regex(/^\d*\.?\d+em$/),
     themeColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    // Files in public/. `compact` is AYAD + bottle for small sizes; `full`
+    // adds SCENT LAB and the tagline; `darkPng` is AYAD + SCENT LAB (share
+    // image); `square` is the icon for search engines.
+    logo: z.object({
+      compactDark: z.string().regex(/^\/.+\.svg$/),
+      compactLight: z.string().regex(/^\/.+\.svg$/),
+      fullDark: z.string().regex(/^\/.+\.(svg|png)$/),
+      darkPng: z.string().regex(/^\/.+\.png$/),
+      printLight: z.string().regex(/^\/.+\.svg$/),
+      square: z.string().regex(/^\/.+\.png$/),
+    }),
   }),
   contact: z.object({
     phoneDisplay: z.string().min(1),
@@ -202,6 +212,22 @@ export const seoConfigSchema = z.object({
   ogImage: z.object({
     alt: z.string().min(1),
     line: z.string().min(1).max(60),
+    photo: z.string().regex(/^\/.+\.jpe?g$/),
+  }),
+  descriptions: z.object({
+    product: z.string().includes("{name}"),
+    productPrice: z.string().includes("{price}"),
+    from: z.string(),
+    gender: z.object({
+      men: z.string(),
+      women: z.string(),
+      unisex: z.string(),
+    }),
+    notes: z.string().includes("{list}"),
+    and: z.string().min(1),
+    collection: z.string().includes("{name}"),
+    collectionEmpty: z.string().includes("{name}"),
+    collectionSuffix: z.string().includes("{price}"),
   }),
   twitterHandle: z.string(),
   // The content of Google Search Console's "HTML tag" verification method

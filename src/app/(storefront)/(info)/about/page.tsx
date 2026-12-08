@@ -1,11 +1,12 @@
 import { Banknote, Clock, Droplet, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { fillInfo } from "@/components/info/fill";
 import { InfoLink, InfoSection } from "@/components/info/info-section";
 import { WhatsappCta } from "@/components/info/whatsapp-cta";
-import { infoConfig } from "@/config";
+import { infoConfig, siteConfig } from "@/config";
 
 const page = infoConfig.about;
 const icons = { drop: Droplet, clock: Clock, cash: Banknote, truck: Truck };
@@ -24,6 +25,14 @@ export default function AboutPage() {
       />
 
       <header className="flex flex-col gap-4 rounded-[20px] bg-brand-gradient p-6 text-brand-foreground sm:p-10 lg:p-14">
+        <Image
+          src={siteConfig.brand.logo.fullDark}
+          alt=""
+          width={1366}
+          height={590}
+          unoptimized
+          className="mb-2 h-24 w-auto self-start sm:h-28 lg:h-36"
+        />
         <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-[0.12em] uppercase">
           {page.eyebrow}
         </span>

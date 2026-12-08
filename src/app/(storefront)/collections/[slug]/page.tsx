@@ -7,6 +7,7 @@ import {
   CollectionHeroSkeleton,
 } from "@/components/collections/collection-hero";
 import { collectionHref } from "@/components/collections/collection-href";
+import { CollectionJsonLd } from "@/components/collections/collection-json-ld";
 import { CollectionPills } from "@/components/collections/collection-pills";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { ShopResults } from "@/components/shop/shop-results";
@@ -19,6 +20,12 @@ import {
   getCollectionBySlug,
   listCollections,
 } from "@/features/catalog/queries";
+import { collectionDescription } from "@/features/catalog/seo";
+import type {
+  CatalogCollection,
+  ProductCardData,
+} from "@/features/catalog/types";
+import { openGraph } from "@/lib/seo";
 import { fillMessage } from "@/lib/whatsapp/link";
 
 export async function generateStaticParams() {
@@ -30,20 +37,39 @@ export async function generateMetadata({
   params,
 }: PageProps<"/collections/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const collection = await getCollectionBySlug(slug);
+  const [collection, catalog] = await Promise.all([
+    getCollectionBySlug(slug),
+    getCatalog(),
+  ]);
   if (!collection) return {};
-  const description =
-    collection.description ?? `${collection.name} from ${siteConfig.name}.`;
+  const description = describeCollection(collection, catalog);
+  // The collection's own image, else its first product's photo, else the
+  // brand card (openGraph() adds it).
+  const image =
+    collection.image ??
+    catalog.find((p) => p.collectionSlugs.includes(slug))?.image.src;
   return {
     title: collection.name,
     description,
     alternates: { canonical: collectionHref(slug) },
-    openGraph: {
-      title: collection.name,
+    openGraph: openGraph({
+      url: collectionHref(slug),
+      title: `${collection.name} · ${siteConfig.name}`,
       description,
-      images: collection.image ? [collection.image] : undefined,
-    },
+      ...(image ? { images: [{ url: image, alt: collection.name }] } : {}),
+    }),
   };
+}
+
+function describeCollection(
+  collection: CatalogCollection,
+  catalog: ProductCardData[],
+) {
+  return collectionDescription(
+    collection.name,
+    collection.description,
+    collectionStats(catalog).get(collection.slug),
+  );
 }
 
 export default function CollectionPage({
@@ -101,6 +127,11 @@ async function CollectionContent({ params, searchParams }: Props) {
           { label: collection.name },
         ]}
         className="max-lg:hidden"
+      />
+      <CollectionJsonLd
+        collection={collection}
+        products={catalog.filter((p) => p.collectionSlugs.includes(slug))}
+        description={describeCollection(collection, catalog)}
       />
       <CollectionHero
         collection={collection}

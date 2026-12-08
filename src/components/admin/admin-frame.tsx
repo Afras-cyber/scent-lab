@@ -184,15 +184,29 @@ export function AdminFrame({
   );
 }
 
+/** The logo inside an admin link (the link carries the accessible name). */
+function AdminLogo() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- small static SVG
+    <img
+      src={siteConfig.brand.logo.compactDark}
+      alt=""
+      width={1236}
+      height={344}
+      className="h-7 w-auto"
+    />
+  );
+}
+
 function BrandMark({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Link
       href="/admin"
       onClick={onNavigate}
-      className="flex items-center gap-2.5 text-xl font-bold uppercase"
-      style={{ letterSpacing: siteConfig.brand.logoLetterSpacing }}
+      aria-label={`${siteConfig.legalName} ${adminConfig.title}`}
+      className="flex items-center gap-2.5"
     >
-      {siteConfig.brand.logoText}
+      <AdminLogo />
       <span className="rounded-full bg-gold px-2.5 py-0.5 font-display text-[11px] tracking-[0.08em] text-brand-deep">
         {adminConfig.title}
       </span>
@@ -293,10 +307,9 @@ function MobileTopBar({
       </button>
       <Link
         href="/admin"
-        className="text-xl font-bold uppercase"
-        style={{ letterSpacing: siteConfig.brand.logoLetterSpacing }}
+        aria-label={`${siteConfig.legalName} ${adminConfig.title}`}
       >
-        {siteConfig.brand.logoText}
+        <AdminLogo />
       </Link>
       <button
         type="button"

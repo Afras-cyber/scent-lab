@@ -33,12 +33,14 @@ export function PackingSlip({ order }: { order: AdminOrder }) {
       <article className="mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-[20px] border bg-white p-6 text-neutral-900 sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0">
         <header className="flex items-start justify-between gap-4 border-b border-neutral-300 pb-4">
           <div className="flex flex-col">
-            <span
-              className="text-xl font-bold uppercase"
-              style={{ letterSpacing: siteConfig.brand.logoLetterSpacing }}
-            >
-              {siteConfig.brand.logoText}
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- prints; static SVG */}
+            <img
+              src={siteConfig.brand.logo.printLight}
+              alt={siteConfig.legalName}
+              width={1366}
+              height={500}
+              className="h-12 w-auto"
+            />
             <span className="text-xs text-neutral-600">
               {siteConfig.documents.businessName} ·{" "}
               {siteConfig.contact.whatsapp.display}
