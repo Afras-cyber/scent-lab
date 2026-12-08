@@ -17,13 +17,15 @@ import {
 import { filterProducts } from "@/features/catalog/filter";
 import { getCatalog, listCollections } from "@/features/catalog/queries";
 import type { ShopFilters } from "@/features/catalog/schemas";
+import { getNavigation } from "@/features/navigation/queries";
 import { countLabel } from "@/lib/count";
 import { waLink } from "@/lib/whatsapp/link";
 
 export async function Header() {
-  const [collections, catalog] = await Promise.all([
+  const [collections, catalog, nav] = await Promise.all([
     listCollections(),
     getCatalog(),
+    getNavigation(),
   ]);
   const whatsappHref = waLink();
   const quickLinks = searchConfig.quickLinks.map((link) => {
@@ -46,7 +48,7 @@ export async function Header() {
     <header className="sticky top-0 z-40 bg-brand-deep text-brand-foreground">
       <div className="container-page flex h-16 items-center gap-3 lg:h-[92px] lg:gap-10">
         <div className="flex flex-1 lg:hidden">
-          <MobileMenu whatsappHref={whatsappHref} />
+          <MobileMenu whatsappHref={whatsappHref} mainNav={nav.mainNav} />
         </div>
 
         <Logo className="text-xl text-brand-foreground sm:text-[22px] md:text-2xl lg:text-[24px]" />
@@ -83,7 +85,7 @@ export async function Header() {
       </div>
 
       <div className="border-t border-white/10 max-lg:hidden">
-        <MegaMenu />
+        <MegaMenu mainNav={nav.mainNav} megaMenu={nav.megaMenu} />
       </div>
 
       <SearchDialog

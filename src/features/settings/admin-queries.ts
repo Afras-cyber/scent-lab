@@ -18,11 +18,11 @@ type SettingRow = {
   admin_users: { name: string } | null;
 };
 
-const changeOf = (row: SettingRow | undefined): SettingChange =>
+export const changeOf = (row: SettingRow | undefined): SettingChange =>
   row ? { at: row.updated_at, by: row.admin_users?.name ?? null } : null;
 
 /** Stored setting rows for `keys`, with who saved them. */
-async function settingRows(keys: string[]): Promise<SettingRow[]> {
+export async function settingRows(keys: string[]): Promise<SettingRow[]> {
   const { data, error } = await createSupabaseAdminClient()
     .from("site_settings")
     .select("key, value, updated_at, admin_users (name)")

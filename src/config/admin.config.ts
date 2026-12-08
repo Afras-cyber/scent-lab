@@ -62,6 +62,12 @@ export const adminConfig = {
           icon: "offers",
           area: "catalog",
         },
+        {
+          label: "Menus",
+          href: "/admin/menus",
+          icon: "menus",
+          area: "catalog",
+        },
       ],
     },
     {
@@ -508,7 +514,8 @@ export const adminConfig = {
       descriptionHint:
         "One line under the name on the collection page and cards.",
       isActive: "Shown in the shop",
-      isActiveHint: "Turn off to hide the collection and its page.",
+      isActiveHint:
+        "Turn off to hide the collection, its page and its links in the header menus.",
       // {label}
       decantHint:
         "Products in this collection show the “{label}” badge on their cards and page. Changing the URL name removes it.",
@@ -722,6 +729,86 @@ export const adminConfig = {
       EMPTY_SCOPE: "Pick at least one collection or product.",
       DISCOUNT_TOO_LARGE:
         "The amount must be below the lowest price this offer covers.",
+      SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+  },
+
+  menus: {
+    title: "Menus",
+    text: "The links in the header: the row next to Shop All (also the phone menu) and the Shop All menu itself. Changes show on the site as soon as you save.",
+    usingDefaults:
+      "These are the menus from setup. Save to make them your own.",
+    nav: {
+      title: "Header links",
+      text: "The row next to Shop All on computers, and the list in the phone menu.",
+      badge: "Badge",
+      badgePlaceholder: "e.g. Sale",
+      add: "Add link",
+      empty: "No links yet. Only Shop All shows.",
+    },
+    groups: {
+      title: "Shop All menu",
+      text: "The columns in the Shop All menu. A column whose links are all hidden collections is left out.",
+      column: "Column",
+      columnTitle: "Column title",
+      columnTitlePlaceholder: "e.g. By Category",
+      viewAll: "View all link",
+      viewAllHint: "Optional. A page path, e.g. /collections",
+      addLink: "Add link",
+      add: "Add column",
+      remove: "Remove column",
+      empty: "No columns yet. The Shop All button is hidden until you add one.",
+    },
+    featured: {
+      title: "Featured card",
+      text: "The dark card at the right of the Shop All menu.",
+      enabled: "Show the featured card",
+      enabledHint: "It's also left out when its link is a hidden collection.",
+      eyebrow: "Small label",
+      eyebrowPlaceholder: "e.g. Featured",
+      heading: "Title",
+      headingPlaceholder: "e.g. The Oud Edit",
+      body: "Text",
+      bodyPlaceholder: "e.g. Rich, smoky, regal.",
+      button: "Button",
+    },
+    link: {
+      kind: "Links to",
+      kinds: { collection: "Collection", path: "Page" },
+      collection: "Collection",
+      choose: "Choose a collection",
+      hidden: "hidden",
+      hiddenNote:
+        "This collection is hidden, so this link doesn't show on the site.",
+      path: "Page path",
+      pathPlaceholder: "/shop?sale=true",
+      label: "Label",
+      buttonLabel: "Button text",
+      labelFromCollection: "Collection name",
+    },
+    // Suggested page paths in the link picker.
+    paths: [
+      { label: "All perfumes", href: "/shop" },
+      { label: "New & Trending", href: "/shop?sort=trending" },
+      { label: "Men", href: "/shop?gender=men" },
+      { label: "Women", href: "/shop?gender=women" },
+      { label: "Offers", href: "/shop?sale=true" },
+      { label: "All collections", href: "/collections" },
+      { label: "Track Order", href: "/track-order" },
+    ],
+    moveUp: "Move up",
+    moveDown: "Move down",
+    remove: "Remove",
+    reset: {
+      button: "Use the setup menus",
+      confirm:
+        "Replace your menus with the ones from setup? Your changes here will be lost.",
+    },
+    save: "Save menus",
+    errors: {
+      INVALID_INPUT: "Please check the highlighted fields.",
+      UNKNOWN_COLLECTION:
+        "A collection in these menus was deleted. Reload the page and try again.",
       SERVER_ERROR: "Something went wrong. Please try again.",
     },
   },

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { colomboDateTime } from "@/lib/colombo-time";
+import { SITE_PATH, SITE_PATH_MESSAGE } from "@/lib/site-path";
 
 // One schema for the admin banner form (React Hook Form) and the server
 // action. Only `hero` banners are edited here: the home page shows the first
@@ -16,12 +17,11 @@ export const bannerFormSchema = z
       .trim()
       .min(3, "Describe the image for screen readers")
       .max(200),
-    // Same-site paths only: `//evil.example` would leave the shop.
     ctaHref: z
       .string()
       .trim()
       .max(300)
-      .regex(/^\/(?!\/)\S*$/, "Use a shop path that starts with /, e.g. /shop")
+      .regex(SITE_PATH, SITE_PATH_MESSAGE)
       .or(z.literal("")),
     isActive: z.boolean(),
     startsAt: when,
