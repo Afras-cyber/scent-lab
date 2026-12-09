@@ -242,6 +242,19 @@ export const seoConfigSchema = z.object({
   noIndexPaths: z.array(href).readonly(),
 });
 
+export const comingSoonConfigSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  eyebrow: z.string().min(1),
+  heading: z.string().min(1),
+  text: z.string().min(1),
+  launch: z.string().min(1),
+  whatsapp: z.string().min(1),
+  whatsappMessage: z.string().min(1),
+  instagram: z.string().min(1),
+  footer: z.string().min(1),
+});
+
 export const errorsConfigSchema = z.object({
   notFound: z.object({
     title: z.string().min(1),
@@ -1802,6 +1815,7 @@ export type WhatsappConfig = z.infer<typeof whatsappConfigSchema>;
 export type NavigationConfig = z.infer<typeof navigationConfigSchema>;
 export type SeoConfig = z.infer<typeof seoConfigSchema>;
 export type ErrorsConfig = z.infer<typeof errorsConfigSchema>;
+export type ComingSoonConfig = z.infer<typeof comingSoonConfigSchema>;
 export type FeaturesConfig = z.infer<typeof featuresConfigSchema>;
 export type HomeConfig = z.infer<typeof homeConfigSchema>;
 export type ShopConfig = z.infer<typeof shopConfigSchema>;
@@ -1988,6 +2002,7 @@ type ConfigBundle = {
   track: unknown;
   offers: unknown;
   errors: unknown;
+  comingSoon: unknown;
   documents: unknown;
   admin: unknown;
   legal: unknown;
@@ -2010,6 +2025,7 @@ const schemas = {
   track: trackConfigSchema,
   offers: offersConfigSchema,
   errors: errorsConfigSchema,
+  comingSoon: comingSoonConfigSchema,
   documents: documentsConfigSchema,
   admin: adminConfigSchema,
   legal: legalConfigSchema,

@@ -29,6 +29,8 @@ export const serverEnvSchema = publicEnvSchema.extend({
 
   // later: Phase 1 (on-demand revalidation)
   REVALIDATE_SECRET: secret.optional(),
+  // Comma list of hosts that show only the coming soon page (src/proxy.ts).
+  COMING_SOON_HOSTS: z.string().optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

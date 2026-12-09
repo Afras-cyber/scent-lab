@@ -1,6 +1,7 @@
 export { adminConfig } from "./admin.config";
 export { checkoutConfig } from "./checkout.config";
 export { collectionsConfig } from "./collections.config";
+export { comingSoonConfig } from "./coming-soon.config";
 export { commerceConfig } from "./commerce.config";
 export { documentsConfig } from "./documents.config";
 export { errorsConfig } from "./errors.config";
@@ -21,6 +22,7 @@ export type {
   AdminConfig,
   CheckoutConfig,
   CollectionsConfig,
+  ComingSoonConfig,
   CommerceConfig,
   DeliveryMethod,
   DocumentsConfig,
