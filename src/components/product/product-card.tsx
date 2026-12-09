@@ -62,7 +62,7 @@ export function ProductCard({
           fetchPriority={eager ? "high" : undefined}
           sizes="(min-width: 1024px) 280px, (min-width: 768px) 20vw, 40vw"
           className={cn(
-            "object-contain p-4 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06]",
+            "xs:object-cover xs:p-0 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06] md:object-contain md:p-4",
             !product.inStock && "opacity-60 grayscale",
           )}
         />
