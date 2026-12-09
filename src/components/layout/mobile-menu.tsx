@@ -57,7 +57,7 @@ export function MobileMenu({ whatsappHref, mainNav }: Props) {
         </SheetDescription>
 
         <div className="flex h-11 items-center">
-          <Logo className="h-8" surface="auto" />
+          <Logo className="h-11" surface="auto" />
         </div>
 
         <HeaderSearch

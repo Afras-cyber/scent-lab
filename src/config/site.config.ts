@@ -30,6 +30,8 @@ export const siteConfig = {
     themeColor: "#081B1A",
     backgroundColor: "#F6F4EE",
     logo: {
+      dark: "/images/web/logo/ayad-logo-dark.svg",
+      light: "/images/web/logo/ayad-logo-light.svg",
       compactDark: "/images/web/logo/ayad-logo-compact-dark.svg",
       compactLight: "/images/web/logo/ayad-logo-compact-light.svg",
       fullDark: "/images/web/logo/ayad-logo-full-dark.svg",

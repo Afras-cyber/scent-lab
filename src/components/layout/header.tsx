@@ -51,7 +51,7 @@ export async function Header() {
           <MobileMenu whatsappHref={whatsappHref} mainNav={nav.mainNav} />
         </div>
 
-        <Logo className="h-7 sm:h-8 lg:h-9" />
+        <Logo className="h-10 sm:h-11 lg:h-14" />
 
         <HeaderSearch
           collections={collections}

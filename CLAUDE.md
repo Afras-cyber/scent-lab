@@ -78,7 +78,7 @@ Build switches: `ALLOW_CONFIG_PLACEHOLDERS=true` lets `next build` pass with `TO
   - Staff-editable overrides (delivery fees, bank details) live in the `site_settings` table, which takes precedence over config.
   - Secrets live only in `.env`, validated by `src/lib/env.ts`.
   - The production build must fail while placeholders (`TODO`, `****`) remain in config.
-- The logo is the gold AYAD + bottle redrawn as SVG (`public/images/web/logo/`; paths in `siteConfig.brand.logo`). `components/layout/logo.tsx` renders the compact lockup (AYAD + bottle; SCENT LAB would be unreadable at header size), sized by a height class, `surface="auto"` on theme-following surfaces. Admin frame and packing slip use the same files. Icons: `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` (bottle on brand green), `app/manifest.ts`.
+- The logo is the gold AYAD + bottle redrawn as SVG (`public/images/web/logo/`; paths in `siteConfig.brand.logo`). `components/layout/logo.tsx` renders the AYAD + SCENT LAB + bottle lockup without the tagline (`logo.dark` / `logo.light`, from the client's "website header and footer" sample), sized by a height class, `surface="auto"` on theme-following surfaces. The compact lockup (AYAD + bottle) is only for the admin sidebar; the packing slip uses `printLight`. Icons: `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` (bottle on brand green), `app/manifest.ts`.
 
 ## Design
 

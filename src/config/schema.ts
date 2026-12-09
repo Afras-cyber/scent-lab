@@ -43,10 +43,13 @@ export const siteConfigSchema = z.object({
   brand: z.object({
     themeColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-    // Files in public/. `compact` is AYAD + bottle for small sizes; `full`
-    // adds SCENT LAB and the tagline; `darkPng` is AYAD + SCENT LAB (share
-    // image); `square` is the icon for search engines.
+    // Files in public/. `dark` / `light` is AYAD + SCENT LAB + bottle, the
+    // site lockup; `compact` is AYAD + bottle for tight spots (admin sidebar);
+    // `full` adds the tagline; `darkPng` is AYAD + SCENT LAB (share image);
+    // `square` is the icon for search engines.
     logo: z.object({
+      dark: z.string().regex(/^\/.+\.svg$/),
+      light: z.string().regex(/^\/.+\.svg$/),
       compactDark: z.string().regex(/^\/.+\.svg$/),
       compactLight: z.string().regex(/^\/.+\.svg$/),
       fullDark: z.string().regex(/^\/.+\.(svg|png)$/),
