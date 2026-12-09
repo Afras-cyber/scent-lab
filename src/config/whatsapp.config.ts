@@ -6,8 +6,6 @@ import type { WhatsappConfig } from "./schema";
 export const whatsappConfig = {
   messages: {
     product: "Hello AYAD, I'd like to order {product} ({size}).\n{url}",
-    productOrder:
-      "Hello AYAD, I'd like to order:\n{qty} × {product} ({size}) – {total}\n{url}",
     share: "{product} from AYAD: {url}",
     // Customer to shop from the success page: the whole order, one line per
     // template. Items stop with "+N more" if the message would get too long.

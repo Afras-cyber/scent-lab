@@ -4,7 +4,6 @@ import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { BuyBox } from "@/components/product/buy-box";
-import { DeliveryChecker } from "@/components/product/delivery-checker";
 import { discountPercent } from "@/components/product/price";
 import { badgeFor, productHref } from "@/components/product/product-card";
 import { ProductDetails } from "@/components/product/product-details";
@@ -18,12 +17,7 @@ import { SpecStrip } from "@/components/product/spec-strip";
 import { collectionsConfig, siteConfig } from "@/config";
 import { decantBadge, decantText } from "@/features/catalog/decant";
 import { productDescription } from "@/features/catalog/seo";
-import {
-  getCatalog,
-  getDeliverySettings,
-  getDeliveryZones,
-  getProductBySlug,
-} from "@/features/catalog/queries";
+import { getCatalog, getProductBySlug } from "@/features/catalog/queries";
 import { openGraph } from "@/lib/seo";
 
 export async function generateStaticParams() {
@@ -70,12 +64,7 @@ async function ProductContent({
   params,
 }: Pick<PageProps<"/product/[slug]">, "params">) {
   const { slug } = await params;
-  const [product, zones, { freeDeliveryThreshold: freeThreshold }] =
-    await Promise.all([
-      getProductBySlug(slug),
-      getDeliveryZones(),
-      getDeliverySettings(),
-    ]);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
   const collection = product.collections[0];
@@ -126,13 +115,7 @@ async function ProductContent({
               <SpecStrip product={product} />
             </div>
           </div>
-          <BuyBox
-            product={product}
-            syncUrl
-            extra={
-              <DeliveryChecker zones={zones} freeThreshold={freeThreshold} />
-            }
-          />
+          <BuyBox product={product} syncUrl />
           <div className="lg:hidden">
             <SpecStrip product={product} />
           </div>

@@ -20,9 +20,6 @@ export const productConfig = {
     inCart: "In Cart ({count})",
     viewCart: "View Cart",
     inCartNote: "{count} in your cart · change the quantity in the cart",
-    orderWhatsapp: "Order via WhatsApp",
-    orderWhatsappNote:
-      "Opens WhatsApp with your order details. Replies are quick.",
     notifyWhatsapp: "Notify me on WhatsApp",
     notifyWhatsappNote: "We will message you on WhatsApp as soon as it's back.",
     share: "Share:",
@@ -37,16 +34,6 @@ export const productConfig = {
     { icon: "shield", label: "100% Authentic" },
     { icon: "clock", label: "Long Lasting" },
   ],
-
-  delivery: {
-    title: "Check delivery to your district",
-    placeholder: "Select district",
-    check: "Check",
-    // {district}, {fee}, {days}
-    result: "Delivery to {district}: {fee} · {days}",
-    // {threshold}
-    free: "Free delivery on orders over {threshold}.",
-  },
 
   specs: {
     longevity: "Longevity",

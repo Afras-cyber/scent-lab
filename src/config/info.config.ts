@@ -106,7 +106,7 @@ export const infoConfig = {
           },
           {
             q: "Can I order on WhatsApp instead?",
-            a: "Yes. Every product page has an “Order via WhatsApp” button that opens a chat with the product already filled in.",
+            a: "Ordering on the website is quickest: add to cart and check out. If you need help choosing or ordering, message us on WhatsApp and we will help.",
           },
           {
             q: "How do I track my order?",

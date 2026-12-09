@@ -15,13 +15,7 @@ import {
   Truck,
 } from "lucide-react";
 import Link from "next/link";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Countdown } from "@/components/offers/countdown";
 import { Button } from "@/components/ui/button";
@@ -92,14 +86,11 @@ export function BuyBox({
   product,
   compact = false,
   syncUrl = false,
-  extra,
 }: {
   product: ProductDetail;
-  /** Quick view: no trust badges, share row or `extra`. */
+  /** Quick view: no trust badges or share row. */
   compact?: boolean;
   syncUrl?: boolean;
-  /** Rendered under the trust badges, e.g. the delivery checker. */
-  extra?: ReactNode;
 }) {
   // Start from the shared `?size=`, if any. Read on the client only, so the
   // page stays static (no searchParams on the server).
@@ -160,15 +151,6 @@ export function BuyBox({
     .filter(Boolean)
     .join(" · ");
 
-  const orderLink = waLink(
-    fillMessage(whatsappConfig.messages.productOrder, {
-      qty,
-      product: product.name,
-      size: variant.label,
-      total: formatLKR(variant.price * qty),
-      url,
-    }),
-  );
   const notifyLink = waLink(
     fillMessage(whatsappConfig.messages.notifyStock, {
       product: product.name,
@@ -401,29 +383,24 @@ export function BuyBox({
           )}
         </p>
 
-        {soldOut ? (
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="border-2 border-whatsapp text-whatsapp hover:bg-whatsapp/5"
-          >
-            <a href={notifyLink} target="_blank" rel="noopener noreferrer">
-              <BellRing aria-hidden />
-              {copy.notifyWhatsapp}
-            </a>
-          </Button>
-        ) : (
-          <Button asChild variant="whatsapp" size="lg">
-            <a href={orderLink} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="size-5" aria-hidden />
-              {copy.orderWhatsapp}
-            </a>
-          </Button>
+        {soldOut && (
+          <>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="border-2 border-whatsapp text-whatsapp hover:bg-whatsapp/5"
+            >
+              <a href={notifyLink} target="_blank" rel="noopener noreferrer">
+                <BellRing aria-hidden />
+                {copy.notifyWhatsapp}
+              </a>
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              {copy.notifyWhatsappNote}
+            </p>
+          </>
         )}
-        <p className="text-center text-xs text-muted-foreground">
-          {soldOut ? copy.notifyWhatsappNote : copy.orderWhatsappNote}
-        </p>
       </div>
 
       {!compact && (
@@ -442,7 +419,6 @@ export function BuyBox({
               );
             })}
           </ul>
-          {extra}
           <ShareRow name={product.name} url={url} />
           <div
             className={cn(
@@ -478,16 +454,6 @@ export function BuyBox({
               </Button>
             ) : (
               <>
-                <Button
-                  asChild
-                  variant="whatsapp"
-                  size="icon"
-                  aria-label={copy.orderWhatsapp}
-                >
-                  <a href={orderLink} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="size-5" aria-hidden />
-                  </a>
-                </Button>
                 {inCart > 0 ? (
                   <Button
                     variant="outline"

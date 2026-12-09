@@ -130,7 +130,6 @@ const waMessage = z.string().min(1).max(1000);
 export const whatsappConfigSchema = z.object({
   messages: z.object({
     product: waMessage, // {product}, {size}, {url}
-    productOrder: waMessage, // {qty}, {product}, {size}, {total}, {url}
     share: waMessage, // {product}, {url}
     orderConfirm: z.object({
       intro: waMessage,
@@ -512,8 +511,6 @@ export const productConfigSchema = z.object({
     inCart: z.string().includes("{count}"),
     viewCart: z.string().min(1),
     inCartNote: z.string().includes("{count}"),
-    orderWhatsapp: z.string().min(1),
-    orderWhatsappNote: z.string().min(1),
     notifyWhatsapp: z.string().min(1),
     notifyWhatsappNote: z.string().min(1),
     share: z.string().min(1),
@@ -531,13 +528,6 @@ export const productConfigSchema = z.object({
     .min(1)
     .max(4)
     .readonly(),
-  delivery: z.object({
-    title: z.string().min(1),
-    placeholder: z.string().min(1),
-    check: z.string().min(1),
-    result: z.string().min(1), // {district}, {fee}, {days}
-    free: z.string().includes("{threshold}"),
-  }),
   specs: z.object({
     longevity: z.string().min(1),
     projection: z.string().min(1),
