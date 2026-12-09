@@ -157,7 +157,7 @@ export function OptionCard({
   label: string;
   badge?: string;
   text: string;
-  /** Why the option can't be picked. */
+  /** Why the option can't be picked, or an extra charge. */
   note?: string;
   /** `note` says it isn't available (not just "pick a district first"). */
   noteWarn?: boolean;

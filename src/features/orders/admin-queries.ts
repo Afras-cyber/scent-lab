@@ -219,7 +219,7 @@ export async function getAdminOrder(code: string) {
     .from("orders")
     .select(
       `id, code, customer_id, customer_name, phone_e164, whatsapp_e164, email, address_line, city,
-       district, notes, payment_method, payment_slip_path, delivery_method, payment_status, status, subtotal_lkr, delivery_fee_lkr, total_lkr,
+       district, notes, payment_method, payment_slip_path, delivery_method, payment_status, status, subtotal_lkr, delivery_fee_lkr, handling_fee_lkr, total_lkr,
        created_at, updated_at,
        order_items (id, product_name, variant_label, sku, quantity, unit_price_lkr, line_total_lkr),
        order_events (id, status, note, created_at, admin_users (name)),
@@ -275,6 +275,7 @@ export async function getAdminOrder(code: string) {
     })),
     subtotal: data.subtotal_lkr,
     deliveryFee: data.delivery_fee_lkr,
+    handlingFee: data.handling_fee_lkr,
     total: data.total_lkr,
     paid,
     balance: Math.max(0, data.total_lkr - paid),

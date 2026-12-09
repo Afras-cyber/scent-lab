@@ -24,6 +24,8 @@ export const whatsappConfig = {
       courier: "Delivery: Courier to {city}, {district} · {fee}",
       free: "FREE",
       flash: "Delivery: Flash, I'll book an Uber or PickMe pickup",
+      // {amount}: Cash on Delivery only, when staff charge it.
+      handling: "Handling charges: {amount}",
       // {method}
       payment: "Payment: {method}",
       paymentSlip: "Payment: {method}, slip uploaded",

@@ -137,6 +137,14 @@ export function OrderSuccess({
                       : formatLKR(order.deliveryFee)}
                 </dd>
               </div>
+              {order.handlingFee > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <dt>{checkoutConfig.summary.handling}</dt>
+                  <dd className="font-semibold text-heading">
+                    {formatLKR(order.handlingFee)}
+                  </dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between pt-1">
                 <dt className="text-base font-bold text-heading">
                   {checkoutConfig.summary.total}

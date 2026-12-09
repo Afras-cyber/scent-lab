@@ -117,6 +117,8 @@ export const checkoutConfig = {
 
   // Flash riders are booked by the customer, so nobody collects the cash.
   codFlashNote: "Not available with Flash delivery",
+  // {amount}: staff set it at /admin/delivery.
+  codHandlingNote: "+ {amount} handling charges",
 
   bank: {
     bankName: "Bank",
@@ -149,6 +151,7 @@ export const checkoutConfig = {
     deliveryPending: "Select district",
     flash: "You arrange pickup",
     free: "FREE",
+    handling: "Handling charges",
     total: "Total",
     savingsLabel: "Offer savings",
     // {amount}: what offers take off this order.

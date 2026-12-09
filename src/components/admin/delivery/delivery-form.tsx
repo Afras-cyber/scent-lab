@@ -21,8 +21,8 @@ const t = adminConfig.delivery;
 
 /**
  * Everything about delivery in one form, saved together by
- * `save_delivery_settings`: free delivery, Flash, store pickup (shown only)
- * and every district's fee, time, on/off and Flash.
+ * `save_delivery_settings`: free delivery, Flash, COD handling charges, store
+ * pickup (shown only) and every district's fee, time, on/off and Flash.
  */
 export function DeliveryForm({
   defaultValues,
@@ -46,9 +46,9 @@ export function DeliveryForm({
     defaultValues,
   });
   const { fields } = useFieldArray({ control, name: "zones" });
-  const [zones, freeEnabled, flashEnabled] = useWatch({
+  const [zones, freeEnabled, flashEnabled, handlingEnabled] = useWatch({
     control,
-    name: ["zones", "freeEnabled", "flash.enabled"],
+    name: ["zones", "freeEnabled", "flash.enabled", "codHandling.enabled"],
   });
   const on = zones.filter((z) => z.isActive).length;
   const flashDistricts = zones.filter(
@@ -68,7 +68,7 @@ export function DeliveryForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-      <div className="grid items-start gap-6 xl:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Section title={t.free.title} hint={t.free.text}>
           <Toggle
             label={t.free.enabled}
@@ -153,6 +153,33 @@ export function DeliveryForm({
                   )}
             </p>
           </div>
+        </Section>
+
+        <Section title={t.handling.title} hint={t.handling.text}>
+          <Toggle
+            label={t.handling.enabled}
+            hint={t.handling.enabledHint}
+            {...register("codHandling.enabled")}
+          />
+          <Field
+            id={`${id}-handling`}
+            label={t.handling.fee}
+            hint={t.handling.feeHint}
+            error={errors.codHandling?.fee}
+          >
+            <input
+              id={`${id}-handling`}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              // Kept (and saved) while off, so switching back on restores it.
+              readOnly={!handlingEnabled}
+              {...register("codHandling.fee", { valueAsNumber: true })}
+              aria-invalid={errors.codHandling?.fee ? true : undefined}
+              className={cn(inputClass, !handlingEnabled && "opacity-50")}
+            />
+          </Field>
         </Section>
 
         <Section title={t.pickup.title} hint={t.pickup.text}>

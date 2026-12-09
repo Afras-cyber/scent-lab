@@ -101,6 +101,8 @@ export type DeliverySettings = {
   /** Free courier delivery from `threshold`; `null` when switched off. */
   freeDeliveryThreshold: number | null;
   flash: FlashSettings;
+  /** Handling charges added to Cash on Delivery orders; `null` when off. */
+  codHandlingFee: number | null;
 };
 
 export type FlashSettings = {

@@ -1,3 +1,5 @@
+import type { PaymentMethod } from "@/config/schema";
+
 import type { DeliverySettings, DeliveryZone } from "../catalog/types";
 
 export type CheckoutDeliveryMethod = "courier" | "flash";
@@ -36,4 +38,19 @@ export function deliveryFee({
     return 0;
   }
   return zone ? zone.fee : null;
+}
+
+/**
+ * Handling charges, mirroring `create_order`: added to Cash on Delivery
+ * orders while staff have them on, whatever the delivery fee. `0` otherwise,
+ * including before a payment method is picked.
+ */
+export function handlingFee({
+  paymentMethod,
+  settings,
+}: {
+  paymentMethod: PaymentMethod | undefined;
+  settings: Pick<DeliverySettings, "codHandlingFee">;
+}): number {
+  return paymentMethod === "cod" ? (settings.codHandlingFee ?? 0) : 0;
 }

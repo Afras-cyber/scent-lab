@@ -26,6 +26,7 @@ export const documentsConfig = {
   free: "FREE",
   // Flash: the customer pays the Uber/PickMe rider, not us.
   flashFee: "Paid to your rider",
+  handling: "Handling charges",
   total: "Total",
   payment: "Payment",
   paidStamp: "PAID",

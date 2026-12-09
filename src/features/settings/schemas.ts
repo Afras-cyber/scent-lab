@@ -17,6 +17,10 @@ export const deliverySettingsSchema = z
       hours: z.string().trim().max(60, "Use at most 60 characters"),
       pickupArea: z.string().trim().max(80, "Use at most 80 characters"),
     }),
+    codHandling: z.object({
+      enabled: z.boolean(),
+      fee: rupees.max(100_000),
+    }),
     zones: z
       .array(
         z.object({

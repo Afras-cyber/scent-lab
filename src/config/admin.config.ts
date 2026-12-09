@@ -267,6 +267,7 @@ export const adminConfig = {
       qty: "Qty",
       subtotal: "Subtotal",
       deliveryFee: "Delivery",
+      handlingFee: "Handling charges",
       free: "Free",
       total: "Total",
       paid: "Paid",
@@ -938,6 +939,14 @@ export const adminConfig = {
         other: "Offered in {count} districts",
       },
       noDistricts: "Tick at least one district under Flash below.",
+    },
+    handling: {
+      title: "Handling charges",
+      text: "An extra amount added to every Cash on Delivery order, on top of delivery. Free delivery doesn't remove it.",
+      enabled: "Add handling charges to Cash on Delivery",
+      enabledHint: "When off, Cash on Delivery orders pay no extra.",
+      fee: "Amount (Rs)",
+      feeHint: "Shown at checkout when the customer picks Cash on Delivery.",
     },
     pickup: {
       title: "Store pickup",

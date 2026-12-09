@@ -17,6 +17,7 @@ const order: OrderMessageInput = {
   subtotal: 6980,
   discount: 0,
   deliveryFee: 350,
+  handlingFee: 0,
   total: 7330,
   items: [
     {
@@ -69,6 +70,20 @@ describe("buildOrderConfirmMessage", () => {
     });
     expect(text).toContain("Payment: Cash on Delivery\n");
     expect(text).not.toContain("slip");
+  });
+
+  it("adds handling charges before the payment line when there are any", () => {
+    expect(
+      buildOrderConfirmMessage({
+        ...order,
+        paymentMethod: "cod",
+        hasSlip: false,
+        handlingFee: 150,
+        total: 7480,
+      }),
+    ).toContain(
+      "Rs 350\nHandling charges: Rs 150\nPayment: Cash on Delivery\nTotal: Rs 7,480",
+    );
   });
 
   it("describes Flash pickup instead of a fee", () => {

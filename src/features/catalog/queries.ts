@@ -316,6 +316,7 @@ const DELIVERY_SETTING_KEYS = [
   "free_delivery_threshold_lkr",
   "free_delivery_enabled",
   "flash_delivery",
+  "cod_handling",
 ] as const;
 
 const flashSettingSchema = z.object({
@@ -324,10 +325,15 @@ const flashSettingSchema = z.object({
   pickupArea: z.string(),
 });
 
+const codHandlingSchema = z.object({
+  enabled: z.boolean(),
+  fee: z.number().int().min(0),
+});
+
 /**
  * Free-delivery threshold (`null` when staff switch free delivery off) and
- * the Flash delivery settings. Missing rows fall back to the config
- * threshold, free delivery on and Flash off.
+ * the Flash delivery settings and COD handling charges. Missing rows fall
+ * back to the config threshold, free delivery on, Flash and handling off.
  */
 export async function getDeliverySettings(): Promise<DeliverySettings> {
   "use cache";
@@ -344,6 +350,7 @@ export async function getDeliverySettings(): Promise<DeliverySettings> {
 
   const threshold = Number(value("free_delivery_threshold_lkr"));
   const flash = flashSettingSchema.safeParse(value("flash_delivery"));
+  const handling = codHandlingSchema.safeParse(value("cod_handling"));
   return {
     freeDeliveryThreshold:
       value("free_delivery_enabled") === false
@@ -355,5 +362,9 @@ export async function getDeliverySettings(): Promise<DeliverySettings> {
       flash.success && flash.data.enabled
         ? flash.data
         : { enabled: false, hours: "", pickupArea: "" },
+    codHandlingFee:
+      handling.success && handling.data.enabled && handling.data.fee > 0
+        ? handling.data.fee
+        : null,
   };
 }

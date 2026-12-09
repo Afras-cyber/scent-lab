@@ -16,7 +16,11 @@ const zone = (over: object = {}) => ({
 });
 
 const flashOff = { enabled: false, hours: "", pickupArea: "" };
-const base = { freeEnabled: true, flash: flashOff };
+const base = {
+  freeEnabled: true,
+  flash: flashOff,
+  codHandling: { enabled: false, fee: 0 },
+};
 
 describe("deliverySettingsSchema", () => {
   it("accepts whole-rupee fees and trims delivery times", () => {
@@ -46,6 +50,20 @@ describe("deliverySettingsSchema", () => {
       zones: [zone({ isActive: false })],
     });
     expect(result.error?.issues[0]?.path).toEqual(["zones"]);
+  });
+
+  it("takes whole-rupee handling charges", () => {
+    const parse = (fee: number) =>
+      deliverySettingsSchema.safeParse({
+        ...base,
+        codHandling: { enabled: true, fee },
+        freeThreshold: 5000,
+        zones: [zone()],
+      }).success;
+    expect(parse(150)).toBe(true);
+    expect(parse(0)).toBe(true);
+    expect(parse(-1)).toBe(false);
+    expect(parse(12.5)).toBe(false);
   });
 
   it("needs hours and a pickup area while Flash is on", () => {

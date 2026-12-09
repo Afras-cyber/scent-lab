@@ -29,7 +29,11 @@ import { useCartDrawerStore } from "@/features/cart/drawer-store";
 import type { useCart } from "@/features/cart/hooks";
 import { useCartStore } from "@/features/cart/store";
 import { placeOrder } from "@/features/checkout/actions";
-import { deliveryFee, flashAvailability } from "@/features/checkout/delivery";
+import {
+  deliveryFee,
+  flashAvailability,
+  handlingFee,
+} from "@/features/checkout/delivery";
 import {
   forgetDetails,
   loadSavedDetails,
@@ -158,13 +162,15 @@ export function CheckoutForm({
     freeDeliveryThreshold: settings.freeDeliveryThreshold,
   });
   const fee = method === "flash" ? 0 : courierFee;
-  const total = cart.subtotal + (fee ?? 0);
+  const handling = handlingFee({ paymentMethod, settings });
+  const total = cart.subtotal + (fee ?? 0) + handling;
   const summary = {
     rows: cart.rows,
     subtotal: cart.subtotal,
     savings: cart.savings,
     method,
     fee,
+    handling,
     total,
     highlightId: error?.variantId,
   };
@@ -517,6 +523,7 @@ export function CheckoutForm({
             register={register("paymentMethod")}
             value={paymentMethod}
             deliveryMethod={method}
+            codHandlingFee={settings.codHandlingFee}
           >
             <BankDetailsList bank={bank} />
             <SlipUpload

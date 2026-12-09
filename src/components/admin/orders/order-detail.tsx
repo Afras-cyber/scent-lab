@@ -193,6 +193,12 @@ export function OrderDetail({
                     : formatLKR(order.deliveryFee)
                 }
               />
+              {order.handlingFee > 0 && (
+                <Row
+                  label={detail.handlingFee}
+                  value={formatLKR(order.handlingFee)}
+                />
+              )}
               <Row label={detail.total} value={formatLKR(order.total)} strong />
               {order.paid > 0 && (
                 <Row label={detail.paid} value={formatLKR(order.paid)} />

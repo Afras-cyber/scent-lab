@@ -223,6 +223,12 @@ export function OrderDocument({ doc }: { doc: OrderDocumentData }) {
                   : formatLKR(doc.deliveryFee)}
             </Text>
           </View>
+          {doc.handlingFee > 0 && (
+            <View style={s.totalRow}>
+              <Text style={s.small}>{copy.handling}</Text>
+              <Text>{formatLKR(doc.handlingFee)}</Text>
+            </View>
+          )}
           <View style={s.grandTotal}>
             <Text style={s.grandText}>{copy.total}</Text>
             <Text style={s.grandText}>{formatLKR(doc.total)}</Text>

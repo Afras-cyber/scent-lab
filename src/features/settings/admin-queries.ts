@@ -32,8 +32,8 @@ export async function settingRows(keys: string[]): Promise<SettingRow[]> {
 }
 
 /**
- * The /admin/delivery form: free delivery, Flash and every district. Live,
- * not cached.
+ * The /admin/delivery form: free delivery, Flash, COD handling charges and
+ * every district. Live, not cached.
  */
 export async function getAdminDeliverySettings(): Promise<{
   values: DeliverySettingsValues;
@@ -52,6 +52,7 @@ export async function getAdminDeliverySettings(): Promise<{
       "free_delivery_threshold_lkr",
       "free_delivery_enabled",
       "flash_delivery",
+      "cod_handling",
     ]),
   ]);
   if (zones.error) throw new Error(`Zones lookup failed: ${zones.error.code}`);
@@ -59,6 +60,8 @@ export async function getAdminDeliverySettings(): Promise<{
   const row = (key: string) => rows.find((r) => r.key === key);
   const threshold = Number(row("free_delivery_threshold_lkr")?.value);
   const flash = row("flash_delivery")?.value as Record<string, unknown> | null;
+  const handling = row("cod_handling")?.value as Record<string, unknown> | null;
+  const handlingFee = Number(handling?.fee);
 
   return {
     values: {
@@ -71,6 +74,11 @@ export async function getAdminDeliverySettings(): Promise<{
         enabled: flash?.enabled === true,
         hours: text(flash?.hours),
         pickupArea: text(flash?.pickupArea),
+      },
+      codHandling: {
+        enabled: handling?.enabled === true,
+        fee:
+          Number.isInteger(handlingFee) && handlingFee >= 0 ? handlingFee : 0,
       },
       zones: zones.data.map((z) => ({
         id: z.id,

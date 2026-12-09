@@ -21,6 +21,8 @@ export type SummaryProps = {
   method: CheckoutDeliveryMethod;
   /** `null` until a district is chosen (courier). */
   fee: number | null;
+  /** Cash on Delivery handling charges; 0 when none. */
+  handling: number;
   total: number;
   /** The last order attempt failed on this line. */
   highlightId?: string;
@@ -111,6 +113,7 @@ export function SummaryTotals({
   savings,
   method,
   fee,
+  handling,
   total,
 }: SummaryProps) {
   return (
@@ -139,6 +142,12 @@ export function SummaryTotals({
                 : formatLKR(fee)}
         </dd>
       </div>
+      {handling > 0 && (
+        <div className="flex justify-between text-muted-foreground">
+          <dt>{copy.handling}</dt>
+          <dd className="font-semibold text-heading">{formatLKR(handling)}</dd>
+        </div>
+      )}
       <div className="flex items-baseline justify-between border-t pt-3">
         <dt className="text-base font-bold text-heading">{copy.total}</dt>
         <dd className="text-2xl font-bold text-heading">{formatLKR(total)}</dd>

@@ -17,6 +17,7 @@ const zones: DeliveryZone[] = [
 const settings: DeliverySettings = {
   freeDeliveryThreshold: null,
   flash: { enabled: true, hours: "11 AM – 6 PM", pickupArea: "Dehiwala" },
+  codHandlingFee: null,
 };
 
 const values: CheckoutFormValues = {

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { DeliverySettings, DeliveryZone } from "@/features/catalog/types";
-import { deliveryFee, flashAvailability } from "@/features/checkout/delivery";
+import {
+  deliveryFee,
+  flashAvailability,
+  handlingFee,
+} from "@/features/checkout/delivery";
 import {
   checkoutFormSchema,
   placeOrderSchema,
@@ -113,7 +117,18 @@ describe("delivery fee", () => {
   const flashOn: DeliverySettings = {
     freeDeliveryThreshold: 5000,
     flash: { enabled: true, hours: "11 AM – 6:30 PM", pickupArea: "Dehiwala" },
+    codHandlingFee: null,
   };
+
+  it("adds handling charges to Cash on Delivery only", () => {
+    const settings = { codHandlingFee: 150 };
+    expect(handlingFee({ paymentMethod: "cod", settings })).toBe(150);
+    expect(handlingFee({ paymentMethod: "bank_transfer", settings })).toBe(0);
+    expect(handlingFee({ paymentMethod: undefined, settings })).toBe(0);
+    expect(
+      handlingFee({ paymentMethod: "cod", settings: { codHandlingFee: null } }),
+    ).toBe(0);
+  });
 
   it("charges the district fee below the threshold", () => {
     expect(

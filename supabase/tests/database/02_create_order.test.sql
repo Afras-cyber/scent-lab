@@ -1,6 +1,6 @@
 -- create_order and record_payment run as the server (service_role).
 begin;
-select plan(29);
+select plan(34);
 
 -- The seed's sample offer would change these prices; 10_offers covers offers.
 delete from public.offers;
@@ -180,6 +180,52 @@ select 'no-free', public.create_order(
   p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'oud-royale'), 'quantity', 3))
 );
 select is((select (body ->> 'delivery_fee_lkr')::int from t_result where name = 'no-free'), 450, 'with free delivery off the district fee applies');
+
+-- Handling charges: COD only, and free delivery doesn't remove them.
+update public.site_settings set value = 'true' where key = 'free_delivery_enabled';
+update public.site_settings set value = '{"enabled": true, "fee": 150}' where key = 'cod_handling';
+insert into t_result
+select 'cod-handling', public.create_order(
+  p_idempotency_key => 'test-key-0000000014',
+  p_customer_name => 'Cash Customer',
+  p_phone_e164 => '+94771234572',
+  p_address_line => '12 Temple Road',
+  p_city => 'Kandy',
+  p_district => 'Kandy',
+  p_payment_method => 'cod',
+  p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'oud-royale'), 'quantity', 3))
+);
+select is((select (body ->> 'delivery_fee_lkr')::int from t_result where name = 'cod-handling'), 0, 'free delivery still waives the courier fee');
+select is((select (body ->> 'handling_fee_lkr')::int from t_result where name = 'cod-handling'), 150, 'COD pays the handling charges');
+select is((select (body ->> 'total_lkr')::int from t_result where name = 'cod-handling'), 3 * 2490 + 150, 'total includes the handling charges');
+
+insert into t_result
+select 'bank-handling', public.create_order(
+  p_idempotency_key => 'test-key-0000000015',
+  p_customer_name => 'Bank Customer',
+  p_phone_e164 => '+94771234573',
+  p_address_line => '12 Temple Road',
+  p_city => 'Kandy',
+  p_district => 'Kandy',
+  p_payment_method => 'bank_transfer',
+  p_slip_path => 'slips/00000000-0000-4000-8000-000000000015/slip.webp',
+  p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'white-musk-attar'), 'quantity', 1))
+);
+select is((select (body ->> 'handling_fee_lkr')::int from t_result where name = 'bank-handling'), 0, 'bank transfers pay no handling charges');
+
+update public.site_settings set value = '{"enabled": false, "fee": 150}' where key = 'cod_handling';
+insert into t_result
+select 'handling-off', public.create_order(
+  p_idempotency_key => 'test-key-0000000016',
+  p_customer_name => 'Cash Customer',
+  p_phone_e164 => '+94771234572',
+  p_address_line => '12 Temple Road',
+  p_city => 'Kandy',
+  p_district => 'Kandy',
+  p_payment_method => 'cod',
+  p_items => jsonb_build_array(jsonb_build_object('variant_id', (select id from t_variants where slug = 'white-musk-attar'), 'quantity', 1))
+);
+select is((select (body ->> 'handling_fee_lkr')::int from t_result where name = 'handling-off'), 0, 'no handling charges while switched off');
 
 -- Rejections.
 select throws_ok(

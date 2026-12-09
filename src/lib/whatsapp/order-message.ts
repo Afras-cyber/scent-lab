@@ -29,6 +29,8 @@ export type OrderMessageInput = {
   /** Offer savings, already taken off the subtotal. */
   discount: number;
   deliveryFee: number;
+  /** Cash on Delivery handling charges; 0 when none. */
+  handlingFee: number;
   total: number;
   items: {
     name: string;
@@ -70,6 +72,9 @@ export function buildOrderConfirmMessage(
           district: order.district,
           fee: order.deliveryFee === 0 ? t.free : formatLKR(order.deliveryFee),
         }),
+    ...(order.handlingFee > 0
+      ? [fillMessage(t.handling, { amount: formatLKR(order.handlingFee) })]
+      : []),
     fillMessage(order.hasSlip ? t.paymentSlip : t.payment, { method }),
     fillMessage(t.total, { total: formatLKR(order.total) }),
   ].join("\n");

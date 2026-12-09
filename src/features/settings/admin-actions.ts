@@ -16,8 +16,9 @@ import {
 } from "./schemas";
 
 /**
- * Saves the free-delivery switch and threshold, the Flash delivery settings
- * and every district's fee, state and Flash availability.
+ * Saves the free-delivery switch and threshold, the Flash delivery settings,
+ * the COD handling charges and every district's fee, state and Flash
+ * availability.
  */
 export async function saveDeliverySettings(
   input: DeliverySettingsValues,
@@ -32,6 +33,7 @@ export async function saveDeliverySettings(
       p_free_enabled: parsed.data.freeEnabled,
       p_free_threshold_lkr: parsed.data.freeThreshold,
       p_flash: parsed.data.flash,
+      p_cod_handling: parsed.data.codHandling,
       p_zones: parsed.data.zones.map((z) => ({
         id: z.id,
         fee_lkr: z.fee,
