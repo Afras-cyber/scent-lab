@@ -54,7 +54,11 @@ export const checkoutConfig = {
     whatsapp: { label: "WhatsApp number", placeholder: "77 123 4567" },
     email: { label: "Email (optional)", placeholder: "you@example.com" },
     address: { title: "Delivery address" },
-    district: { label: "District", placeholder: "Select district" },
+    district: {
+      label: "District",
+      placeholder: "Type or select district",
+      notInList: "Choose a district from the list",
+    },
     city: { label: "City / town", placeholder: "e.g. Dehiwala" },
     street: { label: "Address", placeholder: "House no, street" },
     notes: {

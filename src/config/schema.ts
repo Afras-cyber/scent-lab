@@ -640,7 +640,7 @@ export const checkoutConfigSchema = z.object({
     whatsapp: fieldCopy,
     email: fieldCopy,
     address: z.object({ title: z.string().min(1) }),
-    district: fieldCopy,
+    district: fieldCopy.extend({ notInList: z.string().min(1) }),
     city: fieldCopy,
     street: fieldCopy,
     notes: fieldCopy,

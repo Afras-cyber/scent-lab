@@ -155,6 +155,10 @@ export function CheckoutForm({
   });
 
   const zone = zones.find((z) => z.district === district);
+  // The browser's own suggestions (<datalist>), A–Z.
+  const districtNames = zones
+    .map((z) => z.district)
+    .sort((a, b) => a.localeCompare(b));
   const courierFee = deliveryFee({
     method: "courier",
     zone,
@@ -186,6 +190,15 @@ export function CheckoutForm({
   const onSubmit = (e: FormEvent<HTMLFormElement>) =>
     handleSubmit(
       async (values, event) => {
+        // Typed text is free; only a district from the list can be ordered.
+        if (!zones.some((z) => z.district === values.district)) {
+          form.setError(
+            "district",
+            { message: copy.form.district.notInList },
+            { shouldFocus: true },
+          );
+          return;
+        }
         if (values.paymentMethod === "bank_transfer" && !slip) {
           missingSlip();
           return;
@@ -406,14 +419,25 @@ export function CheckoutForm({
               errors={errors}
             >
               <div className="relative">
-                <select
+                <input
+                  list={`${id}-districts`}
+                  autoComplete="off"
+                  autoCapitalize="words"
+                  placeholder={copy.form.district.placeholder}
                   {...register("district", {
-                    // A Flash choice can't follow the customer to a district
-                    // without Flash.
                     onChange: (e: { target: { value: string } }) => {
+                      // "colombo " → "Colombo", so the fee shows at once.
+                      const typed = e.target.value.trim().toLowerCase();
                       const next = zones.find(
-                        (z) => z.district === e.target.value,
+                        (z) => z.district.toLowerCase() === typed,
                       );
+                      if (next && next.district !== e.target.value) {
+                        setValue("district", next.district, {
+                          shouldValidate: true,
+                        });
+                      }
+                      // A Flash choice can't follow the customer to a
+                      // district without Flash.
                       if (flashAvailability(settings, next) !== true) {
                         setValue("deliveryMethod", "courier");
                       }
@@ -422,19 +446,16 @@ export function CheckoutForm({
                   {...field("district")}
                   className={cn(
                     inputClass,
-                    "appearance-none pr-10",
-                    !district && "text-muted-foreground/80",
+                    // Chrome's own list button stays clickable under the
+                    // chevron, but invisible.
+                    "pr-10 [&::-webkit-calendar-picker-indicator]:opacity-0",
                   )}
-                >
-                  <option value="" disabled>
-                    {copy.form.district.placeholder}
-                  </option>
-                  {zones.map((z) => (
-                    <option key={z.district} value={z.district}>
-                      {z.district}
-                    </option>
+                />
+                <datalist id={`${id}-districts`}>
+                  {districtNames.map((name) => (
+                    <option key={name} value={name} />
                   ))}
-                </select>
+                </datalist>
                 <ChevronDown
                   className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground"
                   aria-hidden
