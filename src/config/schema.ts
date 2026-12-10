@@ -91,6 +91,7 @@ export const commerceConfigSchema = z.object({
   invoicePrefix: z.string().regex(/^[A-Z]{2,5}$/),
   receiptPrefix: z.string().regex(/^[A-Z]{2,5}$/),
   documentLinkDays: z.int().min(1).max(90),
+  reviewLinkDays: z.int().min(1).max(180),
   maxQtyPerLine: z.int().min(1).max(20),
   maxLinesPerOrder: z.int().min(1).max(50),
   freeDeliveryThresholdLkr: z.int().nonnegative(),
@@ -157,6 +158,7 @@ export const whatsappConfigSchema = z.object({
     invoice: waMessage.includes("{url}"), // {name}, {orderCode}, {total}, {url}, {days}
     receipt: waMessage.includes("{url}"), // {name}, {orderCode}, {url}, {days}
     customerChat: waMessage, // {name}, {orderCode}
+    reviewRequest: waMessage.includes("{url}"), // {name}, {orderCode}, {url}
   }),
 });
 
@@ -265,6 +267,76 @@ export const comingSoonConfigSchema = z.object({
   whatsapp: z.string().min(1),
   whatsappMessage: z.string().min(1),
   footer: z.string().min(1),
+});
+
+const reviewErrors = z.object({
+  INVALID_INPUT: z.string().min(1),
+  LINK_EXPIRED: z.string().min(1),
+  NOT_REVIEWABLE: z.string().min(1),
+  ALREADY_REVIEWED: z.string().min(1),
+  RATE_LIMITED: z.string().min(1),
+  SERVER_ERROR: z.string().min(1),
+});
+const stateCopy = z.object({
+  title: z.string().min(1),
+  text: z.string().min(1),
+});
+
+export const reviewsConfigSchema = z.object({
+  card: z.object({
+    verified: z.string().min(1),
+    whatsapp: z.string().min(1),
+    shop: z.string().min(1),
+    voiceNote: z.string().min(1),
+    play: z.string().includes("{name}"),
+    pause: z.string().min(1),
+    screenshot: z.string().min(1),
+    screenshotAlt: z.string().includes("{name}"),
+    close: z.string().min(1),
+  }),
+  link: z.object({
+    title: z.string().min(1),
+    eyebrow: z.string().min(1),
+    greeting: z.string().includes("{name}"),
+    order: z.string().includes("{orderCode}"),
+    intro: z.string().min(1),
+    ratingLegend: z.string().includes("{product}"),
+    ratingWords: z.array(z.string().min(1)).length(5).readonly(),
+    stars: z.string().includes("{count}"),
+    bodyLabel: z.string().min(1),
+    bodyPlaceholder: z.string().min(1),
+    bodyShort: z.string().includes("{count}"),
+    shop: z.object({
+      title: z.string().min(1),
+      text: z.string().min(1),
+      optional: z.string().min(1),
+      placeholder: z.string().min(1),
+    }),
+    you: z.string().min(1),
+    name: z.string().min(1),
+    location: z.string().min(1),
+    locationPlaceholder: z.string().min(1),
+    done: z.string().min(1),
+    submit: z.string().min(1),
+    submitMany: z.string().includes("{count}"),
+    submitting: z.string().min(1),
+    needOne: z.string().min(1),
+    thanks: z.object({
+      title: z.string().includes("{name}"),
+      text: z.string().min(1),
+      shop: z.string().min(1),
+      close: z.string().min(1),
+    }),
+    states: z.object({
+      expired: stateCopy,
+      notDelivered: stateCopy,
+      allDone: stateCopy,
+      whatsapp: z.string().min(1),
+      shop: z.string().min(1),
+      whatsappMessage: z.string().min(1),
+    }),
+    errors: reviewErrors,
+  }),
 });
 
 export const errorsConfigSchema = z.object({
@@ -1199,6 +1271,7 @@ export const adminConfigSchema = z.object({
         chat: z.string().min(1),
         invoice: z.string().min(1),
         receipt: z.string().min(1),
+        review: z.string().min(1),
         hint: z.string().min(1),
       }),
       documents: z.object({
@@ -1733,10 +1806,61 @@ export const adminConfigSchema = z.object({
     unpublish: z.string().min(1),
     delete: z.string().min(1),
     confirmDelete: z.string().min(1),
+    add: z.string().min(1),
+    edit: z.string().min(1),
+    shopReview: z.string().min(1),
+    sources: z.object({ website: s, whatsapp: s }),
+    voiceNote: s,
+    screenshot: s,
     errors: z.object({
       INVALID_INPUT: z.string().min(1),
       NOT_FOUND: z.string().min(1),
       SERVER_ERROR: z.string().min(1),
+    }),
+    form: z.object({
+      newTitle: s,
+      editTitle: s,
+      back: s,
+      about: s,
+      aboutHint: s,
+      product: s,
+      shopOption: s,
+      archived: s,
+      customerName: s,
+      customerNameHint: s,
+      location: s,
+      locationPlaceholder: s,
+      rating: s,
+      body: s,
+      bodyHint: s,
+      receivedOn: s,
+      proof: s,
+      proofHint: s,
+      orderCode: s,
+      orderCodeHint: s,
+      screenshot: s,
+      screenshotHint: s,
+      choose: s,
+      change: s,
+      remove: s,
+      consent: s,
+      consentHint: s,
+      save: s,
+      create: s,
+      saving: s,
+      saved: s,
+      unsaved: s,
+      errors: z.object({
+        INVALID_INPUT: s,
+        NOT_FOUND: s,
+        ORDER_NOT_FOUND: s,
+        ORDER_NOT_DELIVERED: s,
+        PRODUCT_NOT_IN_ORDER: s,
+        ALREADY_REVIEWED: s,
+        CONSENT_REQUIRED: s,
+        IMAGE_INVALID: s,
+        SERVER_ERROR: s,
+      }),
     }),
   }),
   staff: z.object({
@@ -1841,6 +1965,7 @@ export type CollectionsConfig = z.infer<typeof collectionsConfigSchema>;
 export type ProductConfig = z.infer<typeof productConfigSchema>;
 export type CheckoutConfig = z.infer<typeof checkoutConfigSchema>;
 export type TrackConfig = z.infer<typeof trackConfigSchema>;
+export type ReviewsConfig = z.infer<typeof reviewsConfigSchema>;
 export type OffersConfig = z.infer<typeof offersConfigSchema>;
 export type DocumentsConfig = z.infer<typeof documentsConfigSchema>;
 export type AdminConfig = z.infer<typeof adminConfigSchema>;
@@ -2017,6 +2142,7 @@ type ConfigBundle = {
   product: unknown;
   checkout: unknown;
   track: unknown;
+  reviews: unknown;
   offers: unknown;
   errors: unknown;
   comingSoon: unknown;
@@ -2040,6 +2166,7 @@ const schemas = {
   product: productConfigSchema,
   checkout: checkoutConfigSchema,
   track: trackConfigSchema,
+  reviews: reviewsConfigSchema,
   offers: offersConfigSchema,
   errors: errorsConfigSchema,
   comingSoon: comingSoonConfigSchema,

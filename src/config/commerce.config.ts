@@ -9,6 +9,8 @@ export const commerceConfig = {
   // Invoice/receipt PDF links expire after this many days. PDFs are built
   // when opened, never stored; Track Order always gives a fresh link.
   documentLinkDays: 14,
+  // "Ask for review" links sent on WhatsApp work for this many days.
+  reviewLinkDays: 30,
   maxQtyPerLine: 20,
   maxLinesPerOrder: 30,
   freeDeliveryThresholdLkr: 5000,

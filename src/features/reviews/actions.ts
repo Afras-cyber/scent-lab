@@ -3,12 +3,17 @@
 import { headers } from "next/headers";
 
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { verifyReviewLink } from "@/lib/review-link-token";
 import { verifyReview } from "@/lib/review-token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import {
+  shopCardKey,
   SUBMIT_REVIEW_ERRORS,
+  submitLinkReviewsSchema,
   submitReviewSchema,
+  type SubmitLinkReviewsInput,
+  type SubmitLinkReviewsResult,
   type SubmitReviewError,
   type SubmitReviewInput,
   type SubmitReviewResult,
@@ -52,4 +57,53 @@ export async function submitReview(
     return { ok: false, error: code };
   }
   return { ok: true };
+}
+
+/**
+ * Reviews from the WhatsApp review link: one per rated card, the shop card as
+ * a shop review (`p_product_id` null). The signed link stands in for Order
+ * ID + phone; `submit_review` checks delivery and the products, card by card,
+ * so one refused card doesn't lose the others. All wait for moderation.
+ */
+export async function submitLinkReviews(
+  input: SubmitLinkReviewsInput,
+): Promise<SubmitLinkReviewsResult> {
+  const ip = getClientIp(await headers());
+  if (!(await rateLimit("review", ip)).ok) {
+    return { ok: false, error: "RATE_LIMITED" };
+  }
+
+  const parsed = submitLinkReviewsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "INVALID_INPUT" };
+  const { token, name, location, cards } = parsed.data;
+  const link = verifyReviewLink(token);
+  if (!link.ok) return { ok: false, error: "LINK_EXPIRED" };
+
+  const supabase = createSupabaseAdminClient();
+  const done: string[] = [];
+  const failed: Record<string, SubmitReviewError> = {};
+  for (const card of cards) {
+    const key = card.productId ?? shopCardKey;
+    if (done.includes(key) || key in failed) continue;
+    const { error } = await supabase.rpc("submit_review", {
+      p_order_id: link.orderId,
+      // null is a shop review; the generated type doesn't know it may be null.
+      p_product_id: card.productId as string,
+      p_customer_name: name,
+      p_rating: card.rating,
+      p_body: card.body,
+      p_location: location || undefined,
+    });
+    const code: SubmitReviewError | null = error
+      ? (SUBMIT_REVIEW_ERRORS.find((c) => c === error.message) ??
+        "SERVER_ERROR")
+      : null;
+    if (!code || code === "ALREADY_REVIEWED") done.push(key);
+    else {
+      if (code === "SERVER_ERROR")
+        console.error("submit_review failed", error?.code);
+      failed[key] = code;
+    }
+  }
+  return { ok: true, done, failed };
 }

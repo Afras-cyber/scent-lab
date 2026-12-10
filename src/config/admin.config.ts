@@ -322,6 +322,7 @@ export const adminConfig = {
         chat: "Chat",
         invoice: "Send invoice",
         receipt: "Send receipt",
+        review: "Ask for review",
         hint: "Opens WhatsApp with the message ready. Check it, then tap send.",
       },
       documents: {
@@ -1000,7 +1001,7 @@ export const adminConfig = {
 
   reviews: {
     title: "Reviews",
-    text: "Customers review delivered orders from Track Order. Nothing shows on the site until you approve it.",
+    text: "Customers review delivered orders from Track Order or the review link you send on WhatsApp; those wait for your approval. Reviews you add yourself go live at once.",
     statuses: {
       pending: "To moderate",
       approved: "Published",
@@ -1022,10 +1023,66 @@ export const adminConfig = {
     unpublish: "Unpublish",
     delete: "Delete",
     confirmDelete: "Delete this review for good? This can't be undone.",
+    add: "Add review",
+    edit: "Edit",
+    shopReview: "Shop review",
+    sources: { website: "Website", whatsapp: "WhatsApp" },
+    voiceNote: "Voice note",
+    screenshot: "Screenshot",
     errors: {
       INVALID_INPUT: "That didn't work. Refresh the page and try again.",
       NOT_FOUND: "This review no longer exists.",
       SERVER_ERROR: "Something went wrong. Please try again.",
+    },
+    form: {
+      newTitle: "Add a review from WhatsApp",
+      editTitle: "Edit review",
+      back: "All reviews",
+      about: "The review",
+      aboutHint:
+        "Copy what the customer wrote, or type what they said in a voice note. It goes live on the website when you save.",
+      product: "Perfume",
+      shopOption: "Shop review (service, delivery, packing)",
+      archived: "archived",
+      customerName: "Customer name",
+      customerNameHint: "First name and an initial is enough, e.g. Fathima R.",
+      location: "City",
+      locationPlaceholder: "e.g. Kandy (optional)",
+      rating: "Stars",
+      body: "Review",
+      bodyHint: "At least 10 characters. Fix spelling, keep their words.",
+      receivedOn: "Received on",
+      proof: "Proof (optional)",
+      proofHint:
+        "Link the order to show “Verified order”, and attach the chat screenshot customers can open.",
+      orderCode: "Order ID",
+      orderCodeHint: "Must be a delivered order.",
+      screenshot: "Chat screenshot",
+      screenshotHint:
+        "Crop out the phone number and anything private before uploading. JPG, PNG or WebP, up to 5 MB.",
+      choose: "Choose screenshot",
+      change: "Change",
+      remove: "Remove",
+      consent: "The customer agreed to share this on the website",
+      consentHint: "Needed while a screenshot or voice note is attached.",
+      save: "Save changes",
+      create: "Publish review",
+      saving: "Saving…",
+      saved: "Saved. It's live on the website.",
+      unsaved: "Unsaved changes",
+      errors: {
+        INVALID_INPUT: "Please check the highlighted fields.",
+        NOT_FOUND: "This review no longer exists.",
+        ORDER_NOT_FOUND: "No order with that ID.",
+        ORDER_NOT_DELIVERED:
+          "That order isn't delivered yet. Leave the Order ID empty or mark it delivered first.",
+        PRODUCT_NOT_IN_ORDER: "That perfume isn't in this order.",
+        ALREADY_REVIEWED: "This order already has a review for that perfume.",
+        CONSENT_REQUIRED:
+          "Tick the box to confirm the customer agreed to share the screenshot or voice note.",
+        IMAGE_INVALID: "Use a JPG, PNG or WebP image up to 5 MB.",
+        SERVER_ERROR: "Something went wrong. Please try again.",
+      },
     },
   },
   staff: {

@@ -58,7 +58,7 @@ const DETAIL_COLUMNS = `
 
 // Column grants on `reviews`: list columns explicitly, never "*".
 const REVIEW_COLUMNS =
-  "id, customer_name, location, rating, title, body, is_verified, created_at";
+  "id, product_id, customer_name, location, rating, title, body, is_verified, created_at, source, audio_path, audio_seconds, image_path";
 
 // Products are cached for hours, offers only until the next start or end.
 // Offers are applied here, outside the products cache: an outer "use cache"
@@ -204,6 +204,7 @@ export async function getBanners(
 
 type ReviewRow = {
   id: string;
+  product_id: string | null;
   customer_name: string;
   location: string | null;
   rating: number;
@@ -211,6 +212,10 @@ type ReviewRow = {
   body: string;
   is_verified: boolean;
   created_at: string;
+  source: string;
+  audio_path: string | null;
+  audio_seconds: number | null;
+  image_path: string | null;
   products?: { slug: string; name: string } | null;
 };
 
@@ -225,6 +230,16 @@ function toReview(r: ReviewRow): Review {
     isVerified: r.is_verified,
     createdAt: r.created_at,
     product: r.products ?? undefined,
+    fromWhatsapp: r.source === "whatsapp",
+    isShopReview: r.product_id === null,
+    voiceNote:
+      r.audio_path && r.audio_seconds
+        ? {
+            src: resolveImagePath(r.audio_path, "reviews"),
+            seconds: r.audio_seconds,
+          }
+        : null,
+    screenshot: r.image_path ? resolveImagePath(r.image_path, "reviews") : null,
   };
 }
 

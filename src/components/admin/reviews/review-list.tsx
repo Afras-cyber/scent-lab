@@ -1,4 +1,11 @@
-import { BadgeCheck } from "lucide-react";
+import {
+  BadgeCheck,
+  ImageIcon,
+  MessageCircle,
+  Mic,
+  PenLine,
+  Store,
+} from "lucide-react";
 import Link from "next/link";
 
 import { Stars } from "@/components/product/rating";
@@ -86,7 +93,12 @@ export function ReviewList({
                 >
                   {r.product.name}
                 </Link>
-              ) : null}
+              ) : (
+                <span className="inline-flex items-center gap-1.5 font-display text-lg font-semibold text-heading">
+                  <Store className="size-4 text-gold-ink" aria-hidden />
+                  {copy.shopReview}
+                </span>
+              )}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span className="sr-only">
                   {fillMessage(copy.stars, { count: r.rating })}
@@ -104,6 +116,24 @@ export function ReviewList({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
+              {r.source === "whatsapp" && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-whatsapp px-2.5 py-1 font-semibold text-white">
+                  <MessageCircle className="size-3.5" aria-hidden />
+                  {copy.sources.whatsapp}
+                </span>
+              )}
+              {r.hasAudio && (
+                <span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold text-heading">
+                  <Mic className="size-3.5" aria-hidden />
+                  {copy.voiceNote}
+                </span>
+              )}
+              {r.hasImage && (
+                <span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold text-heading">
+                  <ImageIcon className="size-3.5" aria-hidden />
+                  {copy.screenshot}
+                </span>
+              )}
               {r.isVerified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-whatsapp/15 px-2.5 py-1 font-semibold text-whatsapp">
                   <BadgeCheck className="size-3.5" aria-hidden />
@@ -133,7 +163,22 @@ export function ReviewList({
           </div>
 
           <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
-            <ReviewActions id={r.id} status={r.status} canDelete={canDelete} />
+            <div className="flex flex-wrap items-center gap-2">
+              <ReviewActions
+                id={r.id}
+                status={r.status}
+                canDelete={canDelete}
+              />
+              {r.source === "whatsapp" && (
+                <Link
+                  href={`/admin/reviews/${r.id}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium text-heading hover:bg-muted"
+                >
+                  <PenLine className="size-4" aria-hidden />
+                  {copy.edit}
+                </Link>
+              )}
+            </div>
             {r.moderatedAt && r.moderatedBy && (
               <span className="text-xs text-muted-foreground">
                 {copy.statuses[r.status]} ·{" "}

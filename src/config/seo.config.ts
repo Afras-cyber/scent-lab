@@ -37,5 +37,12 @@ export const seoConfig = {
   // Paste the code from Search Console (Settings → Ownership verification →
   // HTML tag) to verify the site; DNS verification needs nothing here.
   googleSiteVerification: "",
-  noIndexPaths: ["/admin", "/api", "/checkout", "/cart", "/order-success"],
+  noIndexPaths: [
+    "/admin",
+    "/api",
+    "/checkout",
+    "/cart",
+    "/order-success",
+    "/review",
+  ],
 } as const satisfies SeoConfig;

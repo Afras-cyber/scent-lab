@@ -1,9 +1,12 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/admin/page-header";
 import { AdminPagination } from "@/components/admin/pagination";
 import { ReviewList, ReviewTabs } from "@/components/admin/reviews/review-list";
+import { Button } from "@/components/ui/button";
 import { adminConfig } from "@/config";
 import {
   getReviewCounts,
@@ -22,7 +25,18 @@ export default function AdminReviewsPage({
 }: PageProps<"/admin/reviews">) {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={copy.title} text={copy.text} />
+      <PageHeader
+        title={copy.title}
+        text={copy.text}
+        actions={
+          <Button asChild variant="gold">
+            <Link href="/admin/reviews/new">
+              <Plus aria-hidden />
+              {copy.add}
+            </Link>
+          </Button>
+        }
+      />
       <Suspense fallback={<ReviewsSkeleton />}>
         <Reviews searchParams={searchParams} />
       </Suspense>

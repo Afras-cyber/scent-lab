@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import { documentUrl } from "@/lib/invoice-token";
 import { likePattern } from "@/lib/like-pattern";
 import { normalizeOrderCode } from "@/lib/order-code";
+import { reviewLinkUrl } from "@/lib/review-link-token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import { parseOrderQuery } from "./quick-search";
@@ -299,6 +300,8 @@ export async function getAdminOrder(code: string) {
       invoice: docs.invoice ? documentUrl(data.id, "invoice") : null,
       receipt: docs.receipt ? documentUrl(data.id, "receipt") : null,
     },
+    // A fresh 30-day review page link once delivered ("Ask for review").
+    reviewLink: data.status === "delivered" ? reviewLinkUrl(data.id) : null,
   };
 }
 

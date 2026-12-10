@@ -123,6 +123,12 @@ export type Review = {
   isVerified: boolean;
   createdAt: string;
   product?: { slug: string; name: string };
+  /** Added by staff from a WhatsApp message. */
+  fromWhatsapp: boolean;
+  /** About the shop (service, delivery), not one perfume. */
+  isShopReview: boolean;
+  voiceNote: { src: string; seconds: number } | null;
+  screenshot: string | null;
 };
 
 export type ReviewSummary = {

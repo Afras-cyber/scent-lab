@@ -7,6 +7,7 @@ import {
   Printer,
   Receipt,
   RefreshCw,
+  Star,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -99,6 +100,15 @@ export function OrderDetail({
         orderCode: order.code,
         url: new URL(order.documents.receipt, siteConfig.url).href,
         days,
+      }),
+    },
+    order.reviewLink && {
+      label: detail.whatsapp.review,
+      icon: Star,
+      text: fillMessage(messages.reviewRequest, {
+        name: firstName,
+        orderCode: order.code,
+        url: new URL(order.reviewLink, siteConfig.url).href,
       }),
     },
   ].filter((x) => !!x);

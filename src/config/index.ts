@@ -12,6 +12,7 @@ export { legalConfig } from "./legal.config";
 export { navigationConfig } from "./navigation.config";
 export { offersConfig } from "./offers.config";
 export { productConfig } from "./product.config";
+export { reviewsConfig } from "./reviews.config";
 export { searchConfig } from "./search.config";
 export { seoConfig } from "./seo.config";
 export { shopConfig } from "./shop.config";
@@ -35,6 +36,7 @@ export type {
   OffersConfig,
   PaymentMethod,
   ProductConfig,
+  ReviewsConfig,
   SearchConfig,
   SeoConfig,
   ShopConfig,

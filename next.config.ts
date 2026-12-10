@@ -29,6 +29,8 @@ const csp = [
   // blob: previews admin uploads before they are saved.
   `img-src 'self' data: blob: ${supabaseOrigin}`,
   "font-src 'self'",
+  // Review voice notes from the public reviews bucket.
+  `media-src 'self' ${supabaseOrigin}`,
   `connect-src 'self' ${supabaseOrigin}`,
   // The admin payment slip dialog shows PDFs in a same-site iframe.
   `frame-src 'self' ${turnstile}`,
@@ -86,7 +88,7 @@ const nextConfig: NextConfig = {
   images: {
     dangerouslyAllowLocalIP: localSupabase,
     remotePatterns: supabaseUrl
-      ? ["products", "banners"].map(
+      ? ["products", "banners", "reviews"].map(
           (bucket) =>
             new URL(
               `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/**`,
