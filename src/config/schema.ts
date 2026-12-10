@@ -291,6 +291,11 @@ export const featuresConfigSchema = z.object({
   reviews: z.boolean(),
   newsletter: z.boolean(),
   turnstile: z.boolean(),
+  snow: z.object({
+    enabled: z.boolean(),
+    from: z.iso.datetime({ offset: true }),
+    until: z.iso.datetime({ offset: true }),
+  }),
 });
 
 const slugRef = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);

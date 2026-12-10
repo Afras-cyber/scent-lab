@@ -131,8 +131,11 @@
   --animate-slide-out-bottom: slide-out-bottom 200ms ease-in;
   /* The light that sweeps across the offer bar, then rests. */
   --animate-offer-shine: offer-shine 7s var(--ease-brand) infinite;
-  /* Coming soon page: gold snow (duration per flake), baubles, sparkles. */
+  /* Coming soon page: gold snow (duration per flake), baubles, sparkles.
+     The storefront's seasonal snow uses snow-fall too, plus sway and spin. */
   --animate-snow-fall: snow-fall 12s linear infinite;
+  --animate-snow-sway: snow-sway 4s ease-in-out infinite alternate;
+  --animate-snow-spin: snow-spin 10s linear infinite;
   --animate-bauble-swing: bauble-swing 6s ease-in-out infinite alternate;
   --animate-twinkle: twinkle 3.2s ease-in-out infinite;
 
@@ -179,6 +182,19 @@
   @keyframes snow-fall {
     to {
       transform: translate3d(var(--drift, 2rem), 110dvh, 0);
+    }
+  }
+  @keyframes snow-sway {
+    from {
+      transform: translateX(calc(var(--sway, 1rem) * -1));
+    }
+    to {
+      transform: translateX(var(--sway, 1rem));
+    }
+  }
+  @keyframes snow-spin {
+    to {
+      rotate: 360deg;
     }
   }
   @keyframes bauble-swing {
