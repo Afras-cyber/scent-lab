@@ -264,7 +264,6 @@ export const comingSoonConfigSchema = z.object({
   }),
   whatsapp: z.string().min(1),
   whatsappMessage: z.string().min(1),
-  instagram: z.string().min(1),
   footer: z.string().min(1),
 });
 

@@ -1,7 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import type { CSSProperties } from "react";
 
-import { InstagramIcon } from "@/components/common/brand-icons";
 import { Button } from "@/components/ui/button";
 import { comingSoonConfig, siteConfig } from "@/config";
 import { cn } from "@/lib/utils";
@@ -260,21 +259,6 @@ export function ComingSoon() {
               {copy.whatsapp}
             </a>
           </Button>
-          {siteConfig.social.instagram && (
-            <Button
-              asChild
-              className="w-full border border-white/20 bg-white/5 text-brand-foreground hover:bg-white/10 sm:w-auto lg:h-12 lg:px-7 lg:text-base"
-            >
-              <a
-                href={siteConfig.social.instagram}
-                target="_blank"
-                rel="noopener"
-              >
-                <InstagramIcon className="size-4" aria-hidden />
-                {copy.instagram}
-              </a>
-            </Button>
-          )}
         </div>
       </div>
 
