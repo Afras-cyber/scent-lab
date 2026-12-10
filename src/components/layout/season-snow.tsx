@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
-import { useSyncExternalStore } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 
 import { featuresConfig } from "@/config";
 import { cn } from "@/lib/utils";
@@ -78,6 +78,16 @@ function Flake({
  * hidden for reduced motion and on checkout.
  */
 export function SeasonSnow() {
+  // usePathname suspends on routes with params unknown at build time (e.g.
+  // /order-success/[code]); the snow renders nothing on the server anyway.
+  return (
+    <Suspense fallback={null}>
+      <Snowfall />
+    </Suspense>
+  );
+}
+
+function Snowfall() {
   const show = useSyncExternalStore(noop, inSeason, serverSnapshot);
   const pathname = usePathname();
   if (!show || pathname.startsWith("/checkout")) return null;
