@@ -1,6 +1,5 @@
 import { OfferBarView } from "@/components/offers/offer-bar-view";
 import { offerBadge, offerHref } from "@/features/offers/display";
-import { offerCloseKey } from "@/features/offers/dismiss";
 import { getBarOffer } from "@/features/offers/queries";
 
 /**
@@ -10,7 +9,6 @@ import { getBarOffer } from "@/features/offers/queries";
 export async function OfferBar() {
   const offer = await getBarOffer();
   if (!offer) return null;
-  const closeKey = offerCloseKey(offer);
 
   return (
     <OfferBarView
@@ -18,7 +16,6 @@ export async function OfferBar() {
       title={offer.title}
       endsAt={offer.endsAt}
       href={offerHref(offer)}
-      closeKey={closeKey}
     />
   );
 }

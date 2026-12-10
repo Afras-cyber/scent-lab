@@ -3,11 +3,10 @@
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { offersConfig } from "@/config";
 import { useNow } from "@/features/offers/clock";
-import { closeOffer, offerHiddenCss } from "@/features/offers/dismiss";
 import { cn } from "@/lib/utils";
 
 import { Countdown } from "./countdown";
@@ -19,44 +18,42 @@ const copy = offersConfig;
  * a slow shine, a glowing gold pill, the title and a countdown chip that
  * turns gold in the last day. Two lines on phones, one centred line on
  * desktop with a "Shop now" pill. The whole strip links to the offer; the X
- * closes it until the offer changes (see features/offers/dismiss.ts). It
- * hides itself when the offer ends and refreshes the page's prices.
+ * hides it until the next page load (the client wants it back on reload; it
+ * stays closed during client navigation, since the layout keeps it mounted).
+ * It hides itself when the offer ends and refreshes the page's prices.
  */
 export function OfferBarView({
   badge,
   title,
   endsAt,
   href,
-  closeKey,
   className,
 }: {
   badge: string;
   title: string;
   endsAt: string;
   href: string;
-  closeKey: string;
   className?: string;
 }) {
   const router = useRouter();
   const now = useNow();
+  const [closed, setClosed] = useState(false);
   const ended = now !== null && Date.parse(endsAt) <= now;
 
   useEffect(() => {
     if (ended) router.refresh();
   }, [ended, router]);
 
-  if (ended) return null;
+  if (ended || closed) return null;
 
   return (
     <aside
       aria-label={title}
-      data-offer-bar
       className={cn(
         "relative isolate overflow-hidden border-b border-gold/40 bg-offer-gradient text-white",
         className,
       )}
     >
-      <style>{offerHiddenCss(closeKey)}</style>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-[35%] animate-offer-shine bg-gradient-to-r from-transparent via-white/15 to-transparent motion-reduce:hidden"
@@ -91,7 +88,7 @@ export function OfferBarView({
         </Link>
         <button
           type="button"
-          onClick={() => closeOffer(closeKey)}
+          onClick={() => setClosed(true)}
           aria-label={copy.close}
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white lg:size-9"
         >

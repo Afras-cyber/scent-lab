@@ -9,7 +9,6 @@ import {
 import type { ProductRow } from "@/features/catalog/types";
 import { formatCountdown } from "@/features/offers/countdown";
 import { offerBadge, offerHref } from "@/features/offers/display";
-import { offerCloseKey, offerHiddenCss } from "@/features/offers/dismiss";
 import {
   bestOfferPrice,
   offerApply,
@@ -257,12 +256,5 @@ describe("offer bar", () => {
       offerHref({ ...oudTen, collectionSlugs: ["oud", "attar-oils"] }),
     ).toBe("/shop?offer=oud-ten");
     expect(offerHref(allTwenty)).toBe("/shop?offer=all-twenty");
-  });
-
-  it("keys closing to the offer version, so an edit shows it again", () => {
-    expect(offerCloseKey(oudTen)).toBe("oud-ten:2026-12-05T00:00:00Z");
-    expect(offerHiddenCss("a:b")).toBe(
-      'html[data-offer-closed="a:b"] [data-offer-bar]{display:none}',
-    );
   });
 });

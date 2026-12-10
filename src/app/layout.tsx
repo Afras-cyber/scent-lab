@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
 import { seoConfig, siteConfig } from "@/config";
-import { offerClosedInitScript } from "@/features/offers/dismiss";
 import { inter, playfair } from "@/lib/fonts";
 import { openGraph } from "@/lib/seo";
 import { themeInitScript } from "@/lib/theme";
@@ -39,7 +38,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script dangerouslySetInnerHTML={{ __html: offerClosedInitScript }} />
       </head>
       <body className="flex min-h-dvh flex-col">
         <AppProviders>{children}</AppProviders>
