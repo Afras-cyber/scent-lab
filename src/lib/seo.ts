@@ -23,11 +23,18 @@ export const defaultOgImage = {
  * A page's Open Graph data with the site fields kept. Next merges metadata
  * shallowly, so a page that sets `openGraph` would otherwise drop the root
  * layout's siteName, locale and type, and the opengraph-image card too.
+ *
+ * A segment with its own opengraph-image file passes `ownImage: true`: Next
+ * uses that file only when `openGraph` has no `images` key at all (even
+ * `images: undefined` hides it).
  */
-export function openGraph(page: OpenGraph): OpenGraph {
+export function openGraph(
+  page: OpenGraph,
+  { ownImage = false }: { ownImage?: boolean } = {},
+): OpenGraph {
   return {
     ...baseOpenGraph,
-    images: [defaultOgImage],
+    ...(ownImage ? {} : { images: [defaultOgImage] }),
     ...page,
   } as OpenGraph;
 }

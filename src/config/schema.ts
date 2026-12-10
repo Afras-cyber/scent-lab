@@ -243,12 +243,25 @@ export const seoConfigSchema = z.object({
 });
 
 export const comingSoonConfigSchema = z.object({
+  // ISO timestamp with its offset, e.g. "2026-12-23T10:00:00+05:30".
+  launchAt: z.iso.datetime({ offset: true }),
   title: z.string().min(1),
   description: z.string().min(1),
   eyebrow: z.string().min(1),
   heading: z.string().min(1),
   text: z.string().min(1),
   launch: z.string().min(1),
+  countdown: z.object({
+    label: z.string().min(1),
+    units: z.object({
+      days: z.string().min(1),
+      hours: z.string().min(1),
+      minutes: z.string().min(1),
+      seconds: z.string().min(1),
+    }),
+    live: z.string().min(1),
+    liveCta: z.string().min(1),
+  }),
   whatsapp: z.string().min(1),
   whatsappMessage: z.string().min(1),
   instagram: z.string().min(1),

@@ -5,9 +5,10 @@ import { JsonLd } from "./json-ld";
 
 /**
  * schema.org Organization and WebSite (with the search box Google can show
- * under the result), for the home page.
+ * under the result), for the home page. The coming soon page passes
+ * `search={false}`: search isn't open there yet.
  */
-export function SiteJsonLd() {
+export function SiteJsonLd({ search = true }: { search?: boolean }) {
   const sameAs = Object.values(siteConfig.social).filter(Boolean);
   return (
     <JsonLd
@@ -57,14 +58,16 @@ export function SiteJsonLd() {
             url: siteConfig.url,
             inLanguage: siteConfig.language,
             publisher: { "@id": `${siteConfig.url}/#organization` },
-            potentialAction: {
-              "@type": "SearchAction",
-              target: {
-                "@type": "EntryPoint",
-                urlTemplate: `${siteConfig.url}/search?q={search_term_string}`,
-              },
-              "query-input": "required name=search_term_string",
-            },
+            potentialAction: search
+              ? {
+                  "@type": "SearchAction",
+                  target: {
+                    "@type": "EntryPoint",
+                    urlTemplate: `${siteConfig.url}/search?q={search_term_string}`,
+                  },
+                  "query-input": "required name=search_term_string",
+                }
+              : undefined,
           },
         ],
       }}

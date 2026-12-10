@@ -7,6 +7,8 @@ import { comingSoonConfig, siteConfig } from "@/config";
 import { cn } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp/link";
 
+import { Countdown } from "./countdown";
+
 const copy = comingSoonConfig;
 
 // Falling gold flakes, spread evenly by index (no randomness, so the server
@@ -111,9 +113,10 @@ function Sparkle({
 
 /**
  * The pre-launch page: deep green with gold snow, hanging baubles and
- * sparkles around the logo, the New Year message and ways to reach the
- * shop meanwhile. Server-rendered; all motion is CSS and stops for reduced
- * motion.
+ * sparkles around the logo, the message, the countdown to launch, ways to
+ * reach the shop meanwhile, all in one screen.
+ * Server-rendered apart from the countdown; all motion is CSS and stops for
+ * reduced motion.
  */
 export function ComingSoon() {
   return (
@@ -199,7 +202,8 @@ export function ComingSoon() {
         />
       </div>
 
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 pt-28 pb-10 text-center sm:px-8 lg:pt-24">
+      {/* Sized by the screen height so the whole page fits one view. */}
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-[clamp(10px,2.2dvh,22px)] px-5 pt-[clamp(28px,6dvh,64px)] pb-3 text-center sm:px-8 lg:max-w-5xl lg:gap-[clamp(12px,2.4dvh,30px)] [@media(max-height:700px)]:gap-2 [@media(max-height:700px)]:pt-7">
         {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, nothing to optimise */}
         <img
           src={siteConfig.brand.logo.fullDark}
@@ -207,59 +211,66 @@ export function ComingSoon() {
           width={1366}
           height={590}
           fetchPriority="high"
-          className="h-auto w-56 sm:w-72 lg:w-80"
+          className="h-[clamp(48px,10dvh,104px)] w-auto lg:h-[clamp(110px,18dvh,210px)] [@media(max-height:700px)]:h-[8dvh]"
         />
 
-        <span className="mt-8 rounded-full border border-gold/40 bg-white/5 px-4 py-1.5 text-[11px] font-semibold tracking-[0.2em] text-gold uppercase sm:mt-10">
+        <span className="rounded-full border border-gold/40 bg-white/5 px-3.5 py-1 text-[10px] font-semibold tracking-[0.2em] text-gold uppercase sm:text-[11px] lg:px-4 lg:py-1.5 lg:text-xs">
           {copy.eyebrow}
         </span>
 
-        <h1 className="mt-5 text-[34px] leading-[1.1] text-brand-foreground sm:text-5xl lg:text-[64px]">
-          {copy.heading}
-        </h1>
-
-        <p className="mt-5 max-w-xl text-[15px] text-brand-foreground/75 sm:text-lg">
-          {copy.text}
-        </p>
-
-        <div aria-hidden className="mt-8 flex items-center gap-3">
-          <span className="h-px w-14 bg-gradient-to-r from-transparent to-gold sm:w-20" />
-          <svg viewBox="0 0 24 24" className="size-4 text-gold">
-            <path
-              fill="currentColor"
-              d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"
-            />
-          </svg>
-          <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold sm:w-20" />
+        <div>
+          <h1 className="text-[26px] leading-[1.15] text-balance text-brand-foreground sm:text-4xl lg:text-[clamp(44px,7dvh,68px)]">
+            {copy.heading}
+          </h1>
+          <p className="mx-auto mt-2.5 max-w-lg text-[13px] leading-relaxed text-brand-foreground/70 sm:text-[15px] lg:mt-4 lg:max-w-2xl lg:text-[clamp(16px,2.2dvh,20px)]">
+            {copy.text}
+          </p>
         </div>
 
-        <p className="mt-4 font-serif text-lg tracking-[0.08em] text-gold sm:text-xl">
-          {copy.launch}
-        </p>
+        <Countdown />
 
-        <div className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-          <Button asChild variant="gold" size="lg" className="w-full sm:w-auto">
+        <div className="flex flex-col items-center gap-1.5">
+          <div aria-hidden className="flex items-center gap-3">
+            <span className="h-px w-12 bg-gradient-to-r from-transparent to-gold sm:w-16" />
+            <svg viewBox="0 0 24 24" className="size-3 text-gold">
+              <path
+                fill="currentColor"
+                d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"
+              />
+            </svg>
+            <span className="h-px w-12 bg-gradient-to-l from-transparent to-gold sm:w-16" />
+          </div>
+          <p className="font-serif text-sm tracking-[0.04em] text-gold sm:text-base lg:text-xl">
+            {copy.launch}
+          </p>
+        </div>
+
+        <div className="flex w-full max-w-sm flex-col items-center gap-2 sm:w-auto sm:max-w-none sm:flex-row">
+          <Button
+            asChild
+            variant="gold"
+            className="w-full sm:w-auto lg:h-12 lg:px-7 lg:text-base"
+          >
             <a
               href={waLink(copy.whatsappMessage)}
               target="_blank"
               rel="noopener"
             >
-              <MessageCircle className="size-5" aria-hidden />
+              <MessageCircle className="size-4" aria-hidden />
               {copy.whatsapp}
             </a>
           </Button>
           {siteConfig.social.instagram && (
             <Button
               asChild
-              size="lg"
-              className="w-full border border-white/20 bg-white/5 text-brand-foreground hover:bg-white/10 sm:w-auto"
+              className="w-full border border-white/20 bg-white/5 text-brand-foreground hover:bg-white/10 sm:w-auto lg:h-12 lg:px-7 lg:text-base"
             >
               <a
                 href={siteConfig.social.instagram}
                 target="_blank"
                 rel="noopener"
               >
-                <InstagramIcon className="size-5" aria-hidden />
+                <InstagramIcon className="size-4" aria-hidden />
                 {copy.instagram}
               </a>
             </Button>
@@ -267,7 +278,7 @@ export function ComingSoon() {
         </div>
       </div>
 
-      <footer className="px-5 pb-6 text-center text-xs tracking-wide text-brand-foreground/55 sm:pb-8 sm:text-sm">
+      <footer className="px-5 pb-4 text-center text-[11px] tracking-wide text-brand-foreground/55 sm:pb-5 sm:text-xs lg:text-sm [@media(max-height:700px)]:pb-3">
         {copy.footer}
         <span className="max-sm:hidden"> · </span>
         <span className="block sm:inline">{siteConfig.legalName}</span>
