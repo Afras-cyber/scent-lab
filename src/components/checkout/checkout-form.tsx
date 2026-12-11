@@ -162,7 +162,7 @@ export function CheckoutForm({
   const courierFee = deliveryFee({
     method: "courier",
     zone,
-    subtotal: cart.subtotal,
+    subtotal: cart.freeDeliverySubtotal,
     freeDeliveryThreshold: settings.freeDeliveryThreshold,
   });
   const fee = method === "flash" ? 0 : courierFee;

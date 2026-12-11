@@ -84,6 +84,13 @@ export const siteConfigSchema = z.object({
 });
 
 export const paymentMethodSchema = z.enum(["cod", "bank_transfer"]);
+// Mirrors the `product_type` enum in Postgres.
+export const productTypeSchema = z.enum([
+  "decant",
+  "full_bottle",
+  "miniature",
+  "pocket",
+]);
 export const deliveryMethodSchema = z.enum(["courier", "flash", "pickup"]);
 
 export const commerceConfigSchema = z.object({
@@ -95,6 +102,7 @@ export const commerceConfigSchema = z.object({
   maxQtyPerLine: z.int().min(1).max(20),
   maxLinesPerOrder: z.int().min(1).max(50),
   freeDeliveryThresholdLkr: z.int().nonnegative(),
+  freeDeliveryTypes: z.array(productTypeSchema).readonly(),
   lowStockThreshold: z.int().min(1),
   productsPerPage: z.int().min(4).max(48),
   paymentMethods: z.array(paymentMethodSchema).min(1).readonly(),
@@ -677,10 +685,13 @@ export const productConfigSchema = z.object({
     error: z.string().min(1),
   }),
   decantBadge: z.object({
-    collectionSlug: slugRef,
     size: z.string().min(1).max(8),
     detail: z.string().min(1).max(16),
   }),
+  types: z.record(
+    productTypeSchema,
+    z.object({ label: z.string().min(1), plural: z.string().min(1) }),
+  ),
 });
 
 const fieldCopy = z.object({
@@ -717,8 +728,9 @@ export const checkoutConfigSchema = z.object({
     }),
   }),
   freeDelivery: z.object({
-    remaining: z.string().includes("{amount}"),
+    remaining: z.string().includes("{amount}").includes("{types}"),
     unlocked: z.string().min(1),
+    noneCounted: z.string().includes("{amount}").includes("{types}"),
   }),
   page: z.object({
     title: z.string().min(1),
@@ -1351,6 +1363,8 @@ export const adminConfigSchema = z.object({
       isActiveHint: s,
       isFeatured: s,
       isFeaturedHint: s,
+      productType: s,
+      productTypeHint: s,
       gender: s,
       genderNone: s,
       genders: z.object({ men: s, women: s, unisex: s }),
@@ -1445,7 +1459,6 @@ export const adminConfigSchema = z.object({
       descriptionHint: s,
       isActive: s,
       isActiveHint: s,
-      decantHint: z.string().includes("{label}"),
     }),
     image: z.object({
       title: s,
@@ -1721,6 +1734,7 @@ export const adminConfigSchema = z.object({
       enabledHint: s,
       threshold: s,
       thresholdHint: s,
+      types: s,
     }),
     flash: z.object({
       title: s,
@@ -1970,6 +1984,7 @@ export type OffersConfig = z.infer<typeof offersConfigSchema>;
 export type DocumentsConfig = z.infer<typeof documentsConfigSchema>;
 export type AdminConfig = z.infer<typeof adminConfigSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+export type ProductType = z.infer<typeof productTypeSchema>;
 export type DeliveryMethod = z.infer<typeof deliveryMethodSchema>;
 
 const legalSection = z.object({
@@ -2030,7 +2045,10 @@ export const infoConfigSchema = z.object({
     intro: z.string().min(1),
     highlights: z.object({
       courier: infoHighlight,
-      free: infoHighlight.extend({ title: z.string().includes("{amount}") }),
+      free: infoHighlight.extend({
+        title: z.string().includes("{amount}"),
+        text: z.string().includes("{types}"),
+      }),
       flash: infoHighlight,
     }),
     fees: z.object({

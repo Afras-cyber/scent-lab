@@ -1,6 +1,7 @@
 import "server-only";
 
 import { commerceConfig } from "@/config";
+import { productTypeSchema } from "@/config/schema";
 import { requireAdmin } from "@/lib/auth/guards";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -51,6 +52,7 @@ export async function getAdminDeliverySettings(): Promise<{
     settingRows([
       "free_delivery_threshold_lkr",
       "free_delivery_enabled",
+      "free_delivery_types",
       "flash_delivery",
       "cod_handling",
     ]),
@@ -62,6 +64,9 @@ export async function getAdminDeliverySettings(): Promise<{
   const flash = row("flash_delivery")?.value as Record<string, unknown> | null;
   const handling = row("cod_handling")?.value as Record<string, unknown> | null;
   const handlingFee = Number(handling?.fee);
+  const freeTypes = productTypeSchema
+    .array()
+    .safeParse(row("free_delivery_types")?.value);
 
   return {
     values: {
@@ -70,6 +75,9 @@ export async function getAdminDeliverySettings(): Promise<{
         Number.isInteger(threshold) && threshold >= 0
           ? threshold
           : commerceConfig.freeDeliveryThresholdLkr,
+      freeTypes: freeTypes.success
+        ? freeTypes.data
+        : [...commerceConfig.freeDeliveryTypes],
       flash: {
         enabled: flash?.enabled === true,
         hours: text(flash?.hours),

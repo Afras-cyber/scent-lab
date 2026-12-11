@@ -6,7 +6,7 @@ export const navigationConfig = {
   topBar: {
     left: [
       {
-        label: "Islandwide Delivery · Free over Rs 5,000",
+        label: "Islandwide Delivery · Free on decants over Rs 5,000",
         short: "Islandwide Delivery",
         icon: "truck",
       },

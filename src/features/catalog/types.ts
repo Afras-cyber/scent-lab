@@ -1,3 +1,4 @@
+import type { ProductType } from "@/config/schema";
 import type { AppliedOffer } from "@/features/offers/types";
 
 export type Gender = "men" | "women" | "unisex";
@@ -38,6 +39,7 @@ export type ProductCardData = {
   shortDescription: string | null;
   gender: Gender | null;
   occasions: string[];
+  productType: ProductType;
   isFeatured: boolean;
   ratingAvg: number;
   ratingCount: number;
@@ -98,8 +100,13 @@ export type DeliveryZone = {
 
 /** Delivery rules staff edit at /admin/delivery. */
 export type DeliverySettings = {
-  /** Free courier delivery from `threshold`; `null` when switched off. */
+  /**
+   * Free courier delivery once the lines of `freeDeliveryTypes` reach it;
+   * `null` when switched off or no type counts.
+   */
   freeDeliveryThreshold: number | null;
+  /** Product types whose lines count towards the threshold (never empty). */
+  freeDeliveryTypes: ProductType[];
   flash: FlashSettings;
   /** Handling charges added to Cash on Delivery orders; `null` when off. */
   codHandlingFee: number | null;
@@ -159,6 +166,7 @@ export type ProductRow = {
   gender: string | null;
   occasions: string[];
   is_featured: boolean;
+  product_type: ProductType;
   rating_avg: number;
   rating_count: number;
   created_at: string;

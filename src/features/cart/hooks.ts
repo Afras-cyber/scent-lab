@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 
+import { freeDeliverySubtotal } from "../checkout/delivery";
 import { useQuickViewStore } from "../catalog/quick-view-store";
 import { useSearchStore } from "../search/store";
 import { useCartDrawerStore } from "./drawer-store";
@@ -32,6 +33,7 @@ export type CartRow = {
 /**
  * Cart lines with live price and stock from `/api/cart`. The subtotal counts
  * only lines that can be bought (found, in stock, quantity within stock);
+ * `freeDeliverySubtotal` only those of the types that earn free delivery;
  * `blocked` is true when any line needs attention before checkout.
  */
 export function useCart() {
@@ -59,6 +61,15 @@ export function useCart() {
     });
     const problem = (r: CartRow) =>
       !r.item || r.item.stock <= 0 || r.quantity > r.item.stock;
+    const buyable = rows.flatMap((r) =>
+      problem(r)
+        ? []
+        : {
+            productType: r.item!.product.type,
+            price: r.item!.price,
+            quantity: r.quantity,
+          },
+    );
     return {
       rows,
       loaded: query.data !== undefined,
@@ -78,6 +89,11 @@ export function useCart() {
         0,
       ),
       freeDeliveryThreshold: query.data?.freeDeliveryThreshold,
+      freeDeliveryTypes: query.data?.freeDeliveryTypes,
+      freeDeliverySubtotal: freeDeliverySubtotal(
+        buyable,
+        query.data?.freeDeliveryTypes ?? [],
+      ),
       blocked: rows.some(problem),
     };
   }, [

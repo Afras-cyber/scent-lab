@@ -417,6 +417,9 @@ export const adminConfig = {
       isActiveHint: "Shown in the shop. Turn off to archive.",
       isFeatured: "Featured",
       isFeaturedHint: "Shown in Trending on the home page.",
+      productType: "Type",
+      productTypeHint:
+        "Types ticked on the Delivery page count towards free delivery. Decants also get the decant badge.",
       gender: "For",
       genderNone: "Not set",
       genders: { men: "Men", women: "Women", unisex: "Unisex" },
@@ -534,9 +537,6 @@ export const adminConfig = {
       isActive: "Shown in the shop",
       isActiveHint:
         "Turn off to hide the collection, its page and its links in the header menus.",
-      // {label}
-      decantHint:
-        "Products in this collection show the “{label}” badge on their cards and page. Changing the URL name removes it.",
     },
 
     image: {
@@ -918,11 +918,13 @@ export const adminConfig = {
     text: "How orders reach customers. Changes reach checkout as soon as you save.",
     free: {
       title: "Free delivery",
-      text: "Courier delivery is free once the order subtotal reaches the minimum.",
+      text: "Courier delivery is free once the products of the ticked types reach the minimum. Other products in the same order ride free with them, but don't count towards it.",
       enabled: "Offer free delivery",
       enabledHint: "When off, every courier order pays its district's fee.",
       threshold: "Minimum order (Rs)",
-      thresholdHint: "Use 0 to make every courier delivery free.",
+      thresholdHint:
+        "Use 0 to make delivery free for any order with a ticked type.",
+      types: "Counts towards free delivery",
     },
     flash: {
       title: "Flash delivery",

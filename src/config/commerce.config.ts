@@ -14,6 +14,9 @@ export const commerceConfig = {
   maxQtyPerLine: 20,
   maxLinesPerOrder: 30,
   freeDeliveryThresholdLkr: 5000,
+  // Product types whose total counts towards free delivery, until staff
+  // save their own choice at /admin/delivery (`free_delivery_types`).
+  freeDeliveryTypes: ["decant"],
   lowStockThreshold: 5, // "Only 3 left" below this
   productsPerPage: 12,
   // Offered at checkout, in this order; none is preselected. Cash on

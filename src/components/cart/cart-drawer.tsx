@@ -12,6 +12,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { checkoutConfig } from "@/config";
+import type { ProductType } from "@/config/schema";
 import { useCartDrawerStore } from "@/features/cart/drawer-store";
 import { useCart } from "@/features/cart/hooks";
 import { useCartStore } from "@/features/cart/store";
@@ -31,9 +32,11 @@ const copy = checkoutConfig.drawer;
  */
 export function CartDrawer({
   freeDeliveryThreshold,
+  freeDeliveryTypes,
 }: {
-  /** Server value used until `/api/cart` answers; `null` when switched off. */
+  /** Server values used until `/api/cart` answers; `null` when switched off. */
   freeDeliveryThreshold: number | null;
+  freeDeliveryTypes: ProductType[];
 }) {
   const open = useCartDrawerStore((s) => s.open);
   const setOpen = useCartDrawerStore((s) => s.setOpen);
@@ -49,6 +52,7 @@ export function CartDrawer({
     cart.freeDeliveryThreshold !== undefined
       ? cart.freeDeliveryThreshold
       : freeDeliveryThreshold;
+  const types = cart.freeDeliveryTypes ?? freeDeliveryTypes;
   const empty = cart.rows.length === 0;
   const close = () => setOpen(false);
 
@@ -80,7 +84,11 @@ export function CartDrawer({
         ) : (
           <>
             {threshold !== null && (
-              <FreeDeliveryBar subtotal={cart.subtotal} threshold={threshold} />
+              <FreeDeliveryBar
+                subtotal={cart.freeDeliverySubtotal}
+                threshold={threshold}
+                types={types}
+              />
             )}
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

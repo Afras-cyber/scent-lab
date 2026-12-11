@@ -1,6 +1,7 @@
 import "server-only";
 
 import { commerceConfig } from "@/config";
+import type { ProductType } from "@/config/schema";
 import { requireAdmin } from "@/lib/auth/guards";
 import { resolveImagePath } from "@/lib/images";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -16,6 +17,7 @@ export type AdminProductRow = {
   image: string;
   isActive: boolean;
   isFeatured: boolean;
+  productType: ProductType;
   variantCount: number;
   minPrice: number | null;
   maxPrice: number | null;
@@ -39,7 +41,7 @@ export async function listAdminProducts(
   let query = createSupabaseAdminClient()
     .from("products")
     .select(
-      `id, slug, name, is_active, is_featured,
+      `id, slug, name, is_active, is_featured, product_type,
        product_variants (price_lkr, stock, is_active),
        product_images (path, sort_order)`,
       { count: "exact" },
@@ -71,6 +73,7 @@ export async function listAdminProducts(
         image: resolveImagePath(first?.path),
         isActive: p.is_active,
         isFeatured: p.is_featured,
+        productType: p.product_type,
         variantCount: p.product_variants.length,
         minPrice: prices.length ? Math.min(...prices) : null,
         maxPrice: prices.length ? Math.max(...prices) : null,
@@ -103,7 +106,7 @@ export async function getAdminProduct(id: string): Promise<{
   const { data, error } = await createSupabaseAdminClient()
     .from("products")
     .select(
-      `id, slug, name, short_description, description, gender, occasions,
+      `id, slug, name, short_description, description, product_type, gender, occasions,
        concentration, longevity, projection, sweetness, freshness, seasons,
        scent_story, is_active, is_featured, updated_at,
        product_variants (id, label, sku, price_lkr, compare_at_lkr, stock, sort_order, is_active),
@@ -127,6 +130,7 @@ export async function getAdminProduct(id: string): Promise<{
       slug: data.slug,
       shortDescription: data.short_description ?? "",
       description: data.description ?? "",
+      productType: data.product_type,
       gender: (data.gender as ProductFormValues["gender"]) ?? "",
       occasions: data.occasions as ProductFormValues["occasions"],
       concentration: data.concentration ?? "",

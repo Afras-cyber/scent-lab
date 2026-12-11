@@ -60,6 +60,7 @@ export async function saveProduct(
         name: v.name,
         short_description: v.shortDescription,
         description: v.description,
+        product_type: v.productType,
         gender: v.gender,
         occasions: v.occasions,
         concentration: v.concentration,

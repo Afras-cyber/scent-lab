@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { productTypeSchema } from "@/config/schema";
+
 // Admin settings forms (React Hook Form) and their server actions use the
 // same schemas. `save_delivery_settings` re-checks the delivery limits.
 
@@ -12,6 +14,8 @@ export const deliverySettingsSchema = z
   .object({
     freeEnabled: z.boolean(),
     freeThreshold: rupees.max(10_000_000),
+    /** Product types whose lines count towards the threshold. */
+    freeTypes: z.array(productTypeSchema).max(10),
     flash: z.object({
       enabled: z.boolean(),
       hours: z.string().trim().max(60, "Use at most 60 characters"),
@@ -44,6 +48,13 @@ export const deliverySettingsSchema = z
       }),
   })
   .superRefine((v, ctx) => {
+    if (v.freeEnabled && v.freeTypes.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["freeTypes"],
+        message: "Pick at least one type, or turn free delivery off",
+      });
+    }
     if (!v.flash.enabled) return;
     if (!v.flash.hours) {
       ctx.addIssue({

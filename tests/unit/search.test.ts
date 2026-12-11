@@ -24,6 +24,7 @@ function card(overrides: Partial<ProductCardData>): ProductCardData {
     shortDescription: null,
     gender: "unisex",
     occasions: [],
+    productType: "full_bottle",
     isFeatured: false,
     ratingAvg: 0,
     ratingCount: 0,

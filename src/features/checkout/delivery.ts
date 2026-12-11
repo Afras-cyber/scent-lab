@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "@/config/schema";
+import type { PaymentMethod, ProductType } from "@/config/schema";
 
 import type { DeliverySettings, DeliveryZone } from "../catalog/types";
 
@@ -17,9 +17,30 @@ export function flashAvailability(
 }
 
 /**
+ * What counts towards free delivery, mirroring `create_order`: the lines whose
+ * product type staff ticked (decants by default). Other lines still ship free
+ * once these reach the minimum.
+ */
+export function freeDeliverySubtotal(
+  lines: readonly {
+    productType: ProductType;
+    price: number;
+    quantity: number;
+  }[],
+  types: readonly ProductType[],
+): number {
+  return lines.reduce(
+    (sum, l) =>
+      types.includes(l.productType) ? sum + l.price * l.quantity : sum,
+    0,
+  );
+}
+
+/**
  * The delivery fee the checkout shows, mirroring `create_order` (which has the
  * final say): Flash is free (the customer pays the rider), courier is the
- * district's fee unless free delivery is on and the subtotal reaches it.
+ * district's fee unless free delivery is on and the counted subtotal
+ * (`freeDeliverySubtotal`) reaches it.
  * `null` when the courier fee depends on a district that isn't chosen yet.
  */
 export function deliveryFee({

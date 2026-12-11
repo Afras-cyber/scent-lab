@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 
 import { commerceConfig } from "@/config";
+import { productTypeSchema } from "@/config/schema";
 import { getLiveOffers, OFFERS_TAG } from "@/features/offers/queries";
 import { resolveImagePath } from "@/lib/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -38,7 +39,7 @@ export const CATALOG_TAGS = {
 
 const PRODUCT_COLUMNS = `
   id, slug, name, short_description, gender, occasions, is_featured,
-  rating_avg, rating_count, created_at,
+  product_type, rating_avg, rating_count, created_at,
   product_variants (id, label, price_lkr, compare_at_lkr, stock, sort_order),
   product_images (path, alt, width, height, sort_order),
   product_notes (sort_order, notes (slug, name)),
@@ -48,7 +49,7 @@ const PRODUCT_COLUMNS = `
 // The product page adds the long text, the scent profile and note tiers.
 const DETAIL_COLUMNS = `
   id, slug, name, short_description, description, gender, occasions, is_featured,
-  rating_avg, rating_count, created_at,
+  product_type, rating_avg, rating_count, created_at,
   concentration, longevity, projection, sweetness, freshness, seasons, scent_story,
   product_variants (id, label, price_lkr, compare_at_lkr, stock, sort_order),
   product_images (path, alt, width, height, sort_order),
@@ -330,6 +331,7 @@ export async function getDeliveryZones(): Promise<DeliveryZone[]> {
 const DELIVERY_SETTING_KEYS = [
   "free_delivery_threshold_lkr",
   "free_delivery_enabled",
+  "free_delivery_types",
   "flash_delivery",
   "cod_handling",
 ] as const;
@@ -340,6 +342,8 @@ const flashSettingSchema = z.object({
   pickupArea: z.string(),
 });
 
+const freeTypesSchema = z.array(productTypeSchema);
+
 const codHandlingSchema = z.object({
   enabled: z.boolean(),
   fee: z.number().int().min(0),
@@ -347,8 +351,10 @@ const codHandlingSchema = z.object({
 
 /**
  * Free-delivery threshold (`null` when staff switch free delivery off) and
- * the Flash delivery settings and COD handling charges. Missing rows fall
- * back to the config threshold, free delivery on, Flash and handling off.
+ * the product types that count towards it, the Flash delivery settings and
+ * COD handling charges. Missing rows fall back to the config threshold and
+ * types, free delivery on, Flash and handling off. No type ticked means no
+ * free delivery.
  */
 export async function getDeliverySettings(): Promise<DeliverySettings> {
   "use cache";
@@ -364,15 +370,20 @@ export async function getDeliverySettings(): Promise<DeliverySettings> {
     data.find((row) => row.key === key)?.value;
 
   const threshold = Number(value("free_delivery_threshold_lkr"));
+  const types = freeTypesSchema.safeParse(value("free_delivery_types"));
+  const freeDeliveryTypes = types.success
+    ? [...new Set(types.data)]
+    : [...commerceConfig.freeDeliveryTypes];
   const flash = flashSettingSchema.safeParse(value("flash_delivery"));
   const handling = codHandlingSchema.safeParse(value("cod_handling"));
   return {
     freeDeliveryThreshold:
-      value("free_delivery_enabled") === false
+      value("free_delivery_enabled") === false || freeDeliveryTypes.length === 0
         ? null
         : Number.isInteger(threshold) && threshold >= 0
           ? threshold
           : commerceConfig.freeDeliveryThresholdLkr,
+    freeDeliveryTypes,
     flash:
       flash.success && flash.data.enabled
         ? flash.data

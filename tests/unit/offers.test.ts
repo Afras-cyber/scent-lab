@@ -126,6 +126,7 @@ function row(overrides: Partial<ProductRow> = {}): ProductRow {
     gender: "unisex",
     occasions: [],
     is_featured: false,
+    product_type: "full_bottle",
     rating_avg: 0,
     rating_count: 0,
     created_at: "2026-11-01T00:00:00Z",

@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { ProductType } from "@/config/schema";
 import { wasPrice } from "@/features/offers/pricing";
 import { resolveImagePath } from "@/lib/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -15,6 +16,7 @@ type VariantRow = {
   products: {
     slug: string;
     name: string;
+    product_type: ProductType;
     product_images: { path: string; alt: string | null; sort_order: number }[];
     product_notes: { sort_order: number; notes: { name: string } | null }[];
   } | null;
@@ -37,7 +39,7 @@ export async function getCartItems(variantIds: string[]): Promise<CartItem[]> {
       .from("product_variants")
       .select(
         `id, label, price_lkr, compare_at_lkr, stock,
-         products!inner (slug, name,
+         products!inner (slug, name, product_type,
            product_images (path, alt, sort_order),
            product_notes (sort_order, notes (name)))`,
       )
@@ -68,6 +70,7 @@ export async function getCartItems(variantIds: string[]): Promise<CartItem[]> {
       product: {
         slug: product.slug,
         name: product.name,
+        type: product.product_type,
         image: {
           src: resolveImagePath(image?.path),
           alt: image?.alt ?? product.name,

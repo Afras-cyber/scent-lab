@@ -1,18 +1,25 @@
 import { Truck } from "lucide-react";
 
 import { checkoutConfig } from "@/config";
+import type { ProductType } from "@/config/schema";
+import { productTypesText } from "@/features/catalog/product-type";
 import { formatLKR } from "@/lib/format";
 import { fillMessage } from "@/lib/whatsapp/link";
 
 const copy = checkoutConfig.freeDelivery;
 
-/** Green band under the drawer title: progress towards free delivery. */
+/**
+ * Green band under the drawer title: progress towards free delivery.
+ * `subtotal` counts only the lines of `types` (see `freeDeliverySubtotal`).
+ */
 export function FreeDeliveryBar({
   subtotal,
   threshold,
+  types,
 }: {
   subtotal: number;
   threshold: number;
+  types: readonly ProductType[];
 }) {
   const unlocked = subtotal >= threshold;
   const progress = threshold > 0 ? Math.min(1, subtotal / threshold) : 1;
@@ -26,8 +33,11 @@ export function FreeDeliveryBar({
         <Truck className="size-[18px] shrink-0" aria-hidden />
         {unlocked
           ? copy.unlocked
-          : fillMessage(copy.remaining, {
-              amount: formatLKR(threshold - subtotal),
+          : fillMessage(subtotal > 0 ? copy.remaining : copy.noneCounted, {
+              amount: formatLKR(
+                subtotal > 0 ? threshold - subtotal : threshold,
+              ),
+              types: productTypesText(types),
             })}
       </p>
       <span

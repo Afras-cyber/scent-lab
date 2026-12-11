@@ -2,12 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, useState } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
-import { Field, Section, Toggle } from "@/components/admin/form-fields";
+import { Chips, Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass } from "@/components/admin/form-styles";
 import { SettingsFooter } from "@/components/admin/settings/settings-footer";
 import { adminConfig } from "@/config";
+import {
+  PRODUCT_TYPES,
+  productTypeLabel,
+} from "@/features/catalog/product-type";
 import { saveDeliverySettings } from "@/features/settings/admin-actions";
 import {
   deliverySettingsSchema,
@@ -94,6 +98,28 @@ export function DeliveryForm({
               className={cn(inputClass, !freeEnabled && "opacity-50")}
             />
           </Field>
+          <Controller
+            control={control}
+            name="freeTypes"
+            render={({ field }) => (
+              <div className={cn(!freeEnabled && "opacity-50")}>
+                <Chips
+                  label={t.free.types}
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={PRODUCT_TYPES.map((type) => ({
+                    value: type,
+                    label: productTypeLabel(type),
+                  }))}
+                />
+                {errors.freeTypes && (
+                  <p className="mt-2 text-xs text-destructive">
+                    {errors.freeTypes.message}
+                  </p>
+                )}
+              </div>
+            )}
+          />
         </Section>
 
         <Section title={t.flash.title} hint={t.flash.text}>

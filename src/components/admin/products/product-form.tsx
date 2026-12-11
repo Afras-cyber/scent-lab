@@ -11,6 +11,10 @@ import { Chips, Field, Section, Toggle } from "@/components/admin/form-fields";
 import { inputClass, labelClass } from "@/components/admin/form-styles";
 import { Button } from "@/components/ui/button";
 import { adminConfig, siteConfig } from "@/config";
+import {
+  PRODUCT_TYPES,
+  productTypeLabel,
+} from "@/features/catalog/product-type";
 import type { ProductFormOptions } from "@/features/products/admin-queries";
 import { createNote, saveProduct } from "@/features/products/admin-actions";
 import {
@@ -371,20 +375,39 @@ export function ProductForm({
             {...register("isFeatured")}
           />
         </div>
-        <Field id={`${id}-gender`} label={form.gender} className="sm:max-w-xs">
-          <select
-            id={`${id}-gender`}
-            {...register("gender")}
-            className={inputClass}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            id={`${id}-type`}
+            label={form.productType}
+            hint={form.productTypeHint}
           >
-            <option value="">{form.genderNone}</option>
-            {GENDERS.map((g) => (
-              <option key={g} value={g}>
-                {form.genders[g]}
-              </option>
-            ))}
-          </select>
-        </Field>
+            <select
+              id={`${id}-type`}
+              {...register("productType")}
+              className={inputClass}
+            >
+              {PRODUCT_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {productTypeLabel(t)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id={`${id}-gender`} label={form.gender}>
+            <select
+              id={`${id}-gender`}
+              {...register("gender")}
+              className={inputClass}
+            >
+              <option value="">{form.genderNone}</option>
+              {GENDERS.map((g) => (
+                <option key={g} value={g}>
+                  {form.genders[g]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
         <Controller
           control={control}
           name="collectionIds"

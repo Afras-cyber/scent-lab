@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { productTypeSchema } from "@/config/schema";
+
 export { IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/image-types";
 
 // One schema for the admin product form (React Hook Form) and the server
@@ -74,6 +76,7 @@ export const productFormSchema = z.object({
     .regex(SLUG, "Lowercase letters, numbers and dashes only"),
   shortDescription: text(300),
   description: text(5000),
+  productType: productTypeSchema,
   gender: z.enum(GENDERS).or(z.literal("")),
   occasions: z.array(z.enum(OCCASIONS)),
   concentration: text(60),
@@ -111,6 +114,7 @@ export const EMPTY_PRODUCT: ProductFormValues = {
   slug: "",
   shortDescription: "",
   description: "",
+  productType: "full_bottle",
   gender: "",
   occasions: [],
   concentration: "",

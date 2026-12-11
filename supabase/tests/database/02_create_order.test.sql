@@ -4,6 +4,9 @@ select plan(34);
 
 -- The seed's sample offer would change these prices; 10_offers covers offers.
 delete from public.offers;
+-- Every product type counts here; 13_product_types covers the types.
+update public.site_settings set value = '["decant", "full_bottle", "miniature", "pocket"]'
+where key = 'free_delivery_types';
 
 set local role service_role;
 

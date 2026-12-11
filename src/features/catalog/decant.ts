@@ -4,14 +4,12 @@ import type { ProductCardData } from "./types";
 
 export type DecantBadge = { size: string; detail: string };
 
-/** The decant badge (8ml, 100+ sprays) when the product is in the decant collection. */
+/** The decant badge (8ml, 100+ sprays) when the product is a decant. */
 export function decantBadge(
-  product: Pick<ProductCardData, "collectionSlugs">,
+  product: Pick<ProductCardData, "productType">,
 ): DecantBadge | null {
-  const { collectionSlug, size, detail } = productConfig.decantBadge;
-  return product.collectionSlugs.includes(collectionSlug)
-    ? { size, detail }
-    : null;
+  const { size, detail } = productConfig.decantBadge;
+  return product.productType === "decant" ? { size, detail } : null;
 }
 
 /** One-line badge text: "8ml · 100+ sprays". */

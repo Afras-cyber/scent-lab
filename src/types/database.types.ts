@@ -385,14 +385,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "concentration": string | null,"created_at": string,"description": string | null,"freshness": number | null,"gender": string | null,"id": string,"is_active": boolean,"is_featured": boolean,"longevity": string | null,"name": string,"occasions": (string)[],"projection": number | null,"rating_avg": number,"rating_count": number,"scent_story": string | null,"seasons": (string)[],"short_description": string | null,"slug": string,"sweetness": number | null,"updated_at": string
+                    "concentration": string | null,"created_at": string,"description": string | null,"freshness": number | null,"gender": string | null,"id": string,"is_active": boolean,"is_featured": boolean,"longevity": string | null,"name": string,"occasions": (string)[],"product_type": Database["public"]['Enums']["product_type"],"projection": number | null,"rating_avg": number,"rating_count": number,"scent_story": string | null,"seasons": (string)[],"short_description": string | null,"slug": string,"sweetness": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "concentration"?: string | null,"created_at"?: string,"description"?: string | null,"freshness"?: number | null,"gender"?: string | null,"id"?: string,"is_active"?: boolean,"is_featured"?: boolean,"longevity"?: string | null,"name": string,"occasions"?: (string)[],"projection"?: number | null,"rating_avg"?: number,"rating_count"?: number,"scent_story"?: string | null,"seasons"?: (string)[],"short_description"?: string | null,"slug": string,"sweetness"?: number | null,"updated_at"?: string
+                    "concentration"?: string | null,"created_at"?: string,"description"?: string | null,"freshness"?: number | null,"gender"?: string | null,"id"?: string,"is_active"?: boolean,"is_featured"?: boolean,"longevity"?: string | null,"name": string,"occasions"?: (string)[],"product_type"?: Database["public"]['Enums']["product_type"],"projection"?: number | null,"rating_avg"?: number,"rating_count"?: number,"scent_story"?: string | null,"seasons"?: (string)[],"short_description"?: string | null,"slug": string,"sweetness"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "concentration"?: string | null,"created_at"?: string,"description"?: string | null,"freshness"?: number | null,"gender"?: string | null,"id"?: string,"is_active"?: boolean,"is_featured"?: boolean,"longevity"?: string | null,"name"?: string,"occasions"?: (string)[],"projection"?: number | null,"rating_avg"?: number,"rating_count"?: number,"scent_story"?: string | null,"seasons"?: (string)[],"short_description"?: string | null,"slug"?: string,"sweetness"?: number | null,"updated_at"?: string
+                    "concentration"?: string | null,"created_at"?: string,"description"?: string | null,"freshness"?: number | null,"gender"?: string | null,"id"?: string,"is_active"?: boolean,"is_featured"?: boolean,"longevity"?: string | null,"name"?: string,"occasions"?: (string)[],"product_type"?: Database["public"]['Enums']["product_type"],"projection"?: number | null,"rating_avg"?: number,"rating_count"?: number,"scent_story"?: string | null,"seasons"?: (string)[],"short_description"?: string | null,"slug"?: string,"sweetness"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -533,7 +533,7 @@ isOneToOne: false
 { Args: { "p_amount_lkr": number,"p_method": Database["public"]['Enums']["payment_method"],"p_order_id": string,"p_recorded_by": string,"p_reference"?: string,"p_slip_path"?: string }; Returns: Json
                            },
 "save_delivery_settings":
-{ Args: { "p_admin_id": string,"p_cod_handling": Json,"p_flash": Json,"p_free_enabled": boolean,"p_free_threshold_lkr": number,"p_zones": Json }; Returns: undefined
+{ Args: { "p_admin_id": string,"p_cod_handling": Json,"p_flash": Json,"p_free_enabled": boolean,"p_free_threshold_lkr": number,"p_free_types": (string)[],"p_zones": Json }; Returns: undefined
                            },
 "save_offer":
 { Args: { "p_admin_id": string,"p_collection_ids": (string)[],"p_offer": Json,"p_offer_id": string,"p_product_ids": (string)[] }; Returns: Json
@@ -554,7 +554,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "admin_role": "admin"|"staff","delivery_method": "courier"|"flash"|"pickup","order_status": "pending"|"confirmed"|"packed"|"dispatched"|"delivered"|"cancelled"|"returned","payment_method": "cod"|"bank_transfer","payment_status": "unpaid"|"awaiting_verification"|"paid"|"refunded","review_status": "pending"|"approved"|"rejected"
+            "admin_role": "admin"|"staff","delivery_method": "courier"|"flash"|"pickup","order_status": "pending"|"confirmed"|"packed"|"dispatched"|"delivered"|"cancelled"|"returned","payment_method": "cod"|"bank_transfer","payment_status": "unpaid"|"awaiting_verification"|"paid"|"refunded","product_type": "decant"|"full_bottle"|"miniature"|"pocket","review_status": "pending"|"approved"|"rejected"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -670,7 +670,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "admin_role": ["admin", "staff"],"delivery_method": ["courier", "flash", "pickup"],"order_status": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled", "returned"],"payment_method": ["cod", "bank_transfer"],"payment_status": ["unpaid", "awaiting_verification", "paid", "refunded"],"review_status": ["pending", "approved", "rejected"]
+            "admin_role": ["admin", "staff"],"delivery_method": ["courier", "flash", "pickup"],"order_status": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled", "returned"],"payment_method": ["cod", "bank_transfer"],"payment_status": ["unpaid", "awaiting_verification", "paid", "refunded"],"product_type": ["decant", "full_bottle", "miniature", "pocket"],"review_status": ["pending", "approved", "rejected"]
           }
         }
 } as const

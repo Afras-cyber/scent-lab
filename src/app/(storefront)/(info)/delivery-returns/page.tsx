@@ -11,6 +11,7 @@ import {
   getDeliverySettings,
   getDeliveryZones,
 } from "@/features/catalog/queries";
+import { productTypesText } from "@/features/catalog/product-type";
 import { formatLKR } from "@/lib/format";
 
 const page = infoConfig.delivery;
@@ -38,7 +39,9 @@ export default async function DeliveryReturnsPage() {
       title: fillInfo(highlights.free.title, {
         amount: formatLKR(settings.freeDeliveryThreshold),
       }),
-      text: highlights.free.text,
+      text: fillInfo(highlights.free.text, {
+        types: productTypesText(settings.freeDeliveryTypes),
+      }),
     },
     flash && {
       icon: Zap,

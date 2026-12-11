@@ -1,3 +1,5 @@
+import type { ProductType } from "@/config/schema";
+
 /** One variant in the cart, with live price and stock. Prices in whole rupees. */
 export type CartItem = {
   variantId: string;
@@ -14,6 +16,8 @@ export type CartItem = {
   product: {
     slug: string;
     name: string;
+    /** Decides whether the line counts towards free delivery. */
+    type: ProductType;
     image: { src: string; alt: string };
     /** Up to three note names, e.g. ["Oud", "Amber", "Musk"]. */
     notes: string[];
@@ -25,4 +29,6 @@ export type CartDetails = {
   items: CartItem[];
   /** `null` when free delivery is switched off. */
   freeDeliveryThreshold: number | null;
+  /** Product types whose lines count towards the threshold. */
+  freeDeliveryTypes: ProductType[];
 };

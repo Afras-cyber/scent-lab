@@ -26,9 +26,12 @@ export const checkoutConfig = {
   },
 
   freeDelivery: {
-    // {amount}
-    remaining: "Add {amount} more for FREE islandwide delivery",
+    // {amount}: what is still missing; {types}: the product types that
+    // count (staff pick them at /admin/delivery), e.g. "decants".
+    remaining: "Add {amount} more in {types} for FREE islandwide delivery",
     unlocked: "You unlocked FREE islandwide delivery!",
+    // Nothing in the cart counts yet. {amount}: the minimum.
+    noneCounted: "FREE islandwide delivery on {types} from {amount}",
   },
 
   page: {

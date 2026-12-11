@@ -15,12 +15,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
   }
 
-  const [items, { freeDeliveryThreshold }] = await Promise.all([
-    getCartItems(parsed.data),
-    getDeliverySettings(),
-  ]);
+  const [items, { freeDeliveryThreshold, freeDeliveryTypes }] =
+    await Promise.all([getCartItems(parsed.data), getDeliverySettings()]);
   return NextResponse.json(
-    { items, freeDeliveryThreshold } satisfies CartDetails,
+    { items, freeDeliveryThreshold, freeDeliveryTypes } satisfies CartDetails,
     {
       headers: { "Cache-Control": "no-store" },
     },

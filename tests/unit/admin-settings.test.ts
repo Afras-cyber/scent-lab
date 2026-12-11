@@ -18,6 +18,7 @@ const zone = (over: object = {}) => ({
 const flashOff = { enabled: false, hours: "", pickupArea: "" };
 const base = {
   freeEnabled: true,
+  freeTypes: ["decant"],
   flash: flashOff,
   codHandling: { enabled: false, fee: 0 },
 };
@@ -41,6 +42,25 @@ describe("deliverySettingsSchema", () => {
     ]) {
       expect(deliverySettingsSchema.safeParse(bad).success).toBe(false);
     }
+  });
+
+  it("needs a counted type while free delivery is on", () => {
+    const none = {
+      ...base,
+      freeTypes: [],
+      freeThreshold: 5000,
+      zones: [zone()],
+    };
+    expect(
+      deliverySettingsSchema.safeParse(none).error?.issues[0]?.path,
+    ).toEqual(["freeTypes"]);
+    expect(
+      deliverySettingsSchema.safeParse({ ...none, freeEnabled: false }).success,
+    ).toBe(true);
+    expect(
+      deliverySettingsSchema.safeParse({ ...none, freeTypes: ["magnum"] })
+        .success,
+    ).toBe(false);
   });
 
   it("keeps at least one district on", () => {

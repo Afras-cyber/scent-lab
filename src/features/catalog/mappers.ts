@@ -132,6 +132,7 @@ export function toProductCard(
     shortDescription: row.short_description,
     gender: toGender(row.gender),
     occasions: row.occasions,
+    productType: row.product_type,
     isFeatured: row.is_featured,
     ratingAvg: Number(row.rating_avg),
     ratingCount: row.rating_count,

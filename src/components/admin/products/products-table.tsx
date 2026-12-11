@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { adminConfig } from "@/config";
+import { productTypeLabel } from "@/features/catalog/product-type";
 import type { AdminProductRow } from "@/features/products/admin-queries";
 import { formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,9 @@ function StatusBadges({ row }: { row: AdminProductRow }) {
         )}
       >
         {row.isActive ? copy.active : copy.archived}
+      </span>
+      <span className={cn(badge, "bg-secondary text-secondary-foreground")}>
+        {productTypeLabel(row.productType)}
       </span>
       {row.isFeatured && (
         <span className={cn(badge, "bg-gold/20 text-gold-ink")}>

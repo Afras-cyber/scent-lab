@@ -4,6 +4,7 @@ import type { DeliverySettings, DeliveryZone } from "@/features/catalog/types";
 import {
   deliveryFee,
   flashAvailability,
+  freeDeliverySubtotal,
   handlingFee,
 } from "@/features/checkout/delivery";
 import {
@@ -116,6 +117,7 @@ describe("delivery fee", () => {
   };
   const flashOn: DeliverySettings = {
     freeDeliveryThreshold: 5000,
+    freeDeliveryTypes: ["decant"],
     flash: { enabled: true, hours: "11 AM – 6:30 PM", pickupArea: "Dehiwala" },
     codHandlingFee: null,
   };
@@ -180,6 +182,38 @@ describe("delivery fee", () => {
         method: "flash",
         zone: colombo,
         subtotal: 100,
+        freeDeliveryThreshold: 5000,
+      }),
+    ).toBe(0);
+  });
+
+  it("counts only the ticked product types towards free delivery", () => {
+    const lines = [
+      { productType: "decant" as const, price: 1500, quantity: 2 },
+      { productType: "full_bottle" as const, price: 18000, quantity: 1 },
+      { productType: "miniature" as const, price: 900, quantity: 1 },
+    ];
+    expect(freeDeliverySubtotal(lines, ["decant"])).toBe(3000);
+    expect(freeDeliverySubtotal(lines, ["decant", "miniature"])).toBe(3900);
+    expect(freeDeliverySubtotal(lines, [])).toBe(0);
+    // A full bottle alone never reaches the minimum…
+    expect(
+      deliveryFee({
+        method: "courier",
+        zone: colombo,
+        subtotal: freeDeliverySubtotal(lines.slice(1, 2), ["decant"]),
+        freeDeliveryThreshold: 5000,
+      }),
+    ).toBe(350);
+    // …but rides free once the decants do.
+    expect(
+      deliveryFee({
+        method: "courier",
+        zone: colombo,
+        subtotal: freeDeliverySubtotal(
+          [{ ...lines[0]!, quantity: 4 }, lines[1]!],
+          ["decant"],
+        ),
         freeDeliveryThreshold: 5000,
       }),
     ).toBe(0);

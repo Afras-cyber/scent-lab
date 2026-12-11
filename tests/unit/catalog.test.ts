@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { productConfig } from "@/config";
 import { decantBadge, decantText } from "@/features/catalog/decant";
+import { productTypesText } from "@/features/catalog/product-type";
 import {
   catalogSizes,
   facetCounts,
@@ -38,6 +39,7 @@ function row(overrides: Partial<ProductRow> = {}): ProductRow {
     gender: "unisex",
     occasions: ["party"],
     is_featured: false,
+    product_type: "full_bottle",
     rating_avg: 4.5,
     rating_count: 2,
     created_at: "2026-11-01T00:00:00Z",
@@ -470,17 +472,26 @@ describe("paginate", () => {
 });
 
 describe("decantBadge", () => {
-  const { collectionSlug, size, detail } = productConfig.decantBadge;
+  const { size, detail } = productConfig.decantBadge;
 
-  it("labels products in the decant collection", () => {
-    const badge = decantBadge({ collectionSlugs: ["oud", collectionSlug] });
+  it("labels decants", () => {
+    const badge = decantBadge({ productType: "decant" });
     expect(badge).toEqual({ size, detail });
     expect(decantText(badge)).toBe(`${size} · ${detail}`);
   });
 
-  it("leaves other products alone", () => {
-    expect(decantBadge({ collectionSlugs: ["oud"] })).toBeNull();
-    expect(decantBadge({ collectionSlugs: [] })).toBeNull();
+  it("leaves other types alone", () => {
+    expect(decantBadge({ productType: "full_bottle" })).toBeNull();
+    expect(decantBadge({ productType: "miniature" })).toBeNull();
     expect(decantText(null)).toBeUndefined();
+  });
+});
+
+describe("productTypesText", () => {
+  it("names the types in a sentence, in config order", () => {
+    expect(productTypesText(["decant"])).toBe("decants");
+    expect(productTypesText(["miniature", "decant"])).toBe(
+      "decants or miniatures",
+    );
   });
 });

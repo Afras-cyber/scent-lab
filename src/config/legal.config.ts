@@ -37,7 +37,7 @@ export const legalConfig = {
         id: "delivery",
         title: "Delivery",
         paragraphs: [
-          "Courier delivery: we deliver island-wide. Delivery times shown for each district are estimates from dispatch, not guarantees, and may be longer on holidays or in bad weather. Free delivery applies when it is offered and your order reaches the minimum shown at checkout.",
+          "Courier delivery: we deliver island-wide. Delivery times shown for each district are estimates from dispatch, not guarantees, and may be longer on holidays or in bad weather. Free delivery applies when it is offered and the products it covers (such as decants) reach the minimum shown at checkout.",
           "Flash delivery: where it is offered, you book an Uber or PickMe rider to collect your order from our pickup area during the pickup hours shown at checkout. You pay the rider directly. Once we hand the parcel to your rider, the delivery is between you and the ride service.",
           "Store pickup is not available yet.",
           "Please give a complete address and a phone number that you answer, so the courier can reach you.",

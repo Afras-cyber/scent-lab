@@ -111,12 +111,20 @@ export const productConfig = {
     error: "This product could not be loaded.",
   },
 
-  // Products in this collection show "{size} · {detail}" in the top right of
+  // Decants (product type) show "{size} · {detail}" in the top right of
   // their card (instead of the quick view eye) and of the product page image.
   // Phone cards stack the two parts.
   decantBadge: {
-    collectionSlug: "decant",
     size: "8ml",
     detail: "100+ sprays",
+  },
+
+  // Product types (set on each product in the admin). `plural` fills the
+  // free delivery texts: "Add Rs 1,200 more in decants …".
+  types: {
+    decant: { label: "Decant", plural: "decants" },
+    full_bottle: { label: "Full bottle", plural: "full bottles" },
+    miniature: { label: "Miniature", plural: "miniatures" },
+    pocket: { label: "Pocket perfume", plural: "pocket perfumes" },
   },
 } as const satisfies ProductConfig;

@@ -16,6 +16,7 @@ const zones: DeliveryZone[] = [
 ];
 const settings: DeliverySettings = {
   freeDeliveryThreshold: null,
+  freeDeliveryTypes: ["decant"],
   flash: { enabled: true, hours: "11 AM – 6 PM", pickupArea: "Dehiwala" },
   codHandlingFee: null,
 };

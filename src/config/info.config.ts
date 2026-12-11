@@ -25,10 +25,11 @@ export const infoConfig = {
         title: "Island-wide courier",
         text: "Colombo {colombo}, other districts {other} after dispatch.",
       },
-      // {amount}: the free delivery minimum staff set at /admin/delivery.
+      // {amount}: the free delivery minimum staff set at /admin/delivery;
+      // {types}: the product types that count towards it, e.g. "decants".
       free: {
         title: "Free delivery from {amount}",
-        text: "Courier orders at or above the minimum ship free.",
+        text: "Courier orders ship free once the {types} in them reach the minimum. Anything else in the same order rides free too.",
       },
       flash: {
         title: "Flash delivery",
@@ -143,7 +144,7 @@ export const infoConfig = {
           },
           {
             q: "How much is delivery?",
-            a: "It depends on your district, and the fee is shown at checkout before you order. When free delivery is running, courier orders above the minimum ship free.",
+            a: "It depends on your district, and the fee is shown at checkout before you order. When free delivery is running, courier orders whose decants reach the minimum ship free, together with anything else in the order.",
             link: { label: "See fees by district", href: "/delivery-returns" },
           },
           {
