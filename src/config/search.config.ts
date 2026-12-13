@@ -4,8 +4,8 @@ import type { SearchConfig } from "./schema";
 // exports). Results, counts and notes come from the catalog.
 export const searchConfig = {
   placeholder: {
-    desktop: "Search perfumes, collections, scent notes…",
-    mobile: "Search oud, musk, attar…",
+    desktop: "Search perfumes, brands, scent notes…",
+    mobile: "Search Lattafa, Rasasi, oud…",
   },
   // Perfume rows in the popup; "See all" opens /search with the rest.
   maxProducts: 4,
@@ -22,11 +22,11 @@ export const searchConfig = {
   },
 
   popularSearches: [
-    { label: "Oud Royale", query: "Oud Royale" },
-    { label: "Saffron", query: "saffron" },
-    { label: "Gift sets", href: "/collections/gift-sets" },
+    { label: "Lattafa", query: "lattafa" },
+    { label: "Hawas", query: "hawas" },
+    { label: "Decants", href: "/collections/decants" },
     { label: "Under Rs 3,000", href: "/shop?maxPrice=3000" },
-    { label: "Rose attar", query: "rose attar" },
+    { label: "Vanilla", query: "vanilla" },
   ],
 
   quickLinks: [
@@ -41,15 +41,15 @@ export const searchConfig = {
       filters: { gender: ["women"] },
     },
     {
-      label: "Attar Oils",
-      href: "/collections/attar-oils",
-      filters: { collection: ["attar-oils"] },
-      unit: { one: "attar", other: "attars" },
+      label: "Decants",
+      href: "/collections/decants",
+      filters: { collection: ["decants"] },
+      unit: { one: "decant", other: "decants" },
     },
     {
-      label: "Oud Collection",
-      href: "/collections/oud",
-      filters: { collection: ["oud"] },
+      label: "Woody & Oud",
+      href: "/collections/woody-and-oud",
+      filters: { collection: ["woody-and-oud"] },
     },
   ],
 
@@ -60,15 +60,15 @@ export const searchConfig = {
       { label: "Oud", query: "oud" },
       { label: "Amber", query: "amber" },
       { label: "Musk", query: "musk" },
-      { label: "Attar oils", href: "/collections/attar-oils" },
-      { label: "Gift sets", href: "/collections/gift-sets" },
+      { label: "Decants", href: "/collections/decants" },
+      { label: "Full bottles", href: "/collections/full-bottles" },
     ],
     whatsappLabel: "Ask us on WhatsApp",
   },
 
   page: {
     title: "Search",
-    description: "Search AYAD perfumes, attar oils, collections and notes.",
+    description: "Search AYAD perfumes, decants, collections and notes.",
     eyebrow: "Search",
     resultsTitle: "Results for “{query}”",
     emptyTitle: "What are you looking for?",
