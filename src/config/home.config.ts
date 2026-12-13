@@ -118,4 +118,20 @@ export const homeConfig = {
     title: "Get offers & new scents first",
     text: "Just your email. No account needed. Unsubscribe anytime.",
   },
+
+  // Greeting shown once, on a visitor's first page view. Closing it saves
+  // `storageKey` in localStorage so it never shows again on that browser.
+  welcome: {
+    eyebrow: "Welcome",
+    title: "Welcome to AYAD Scent Lab",
+    text: "Long-lasting perfumes and decants, delivered island-wide. Pay by bank transfer or Cash on Delivery.",
+    cta: "Start exploring",
+    link: { label: "Shop decants", href: "/collections/decants" },
+    close: "Close",
+    storageKey: "ayad:welcome-seen",
+    // Wait for the page to settle before greeting.
+    delayMs: 1200,
+    // Pages people reach from a WhatsApp link or mid-order: no greeting.
+    skipPaths: ["/checkout", "/order-success", "/track-order", "/review"],
+  },
 } as const satisfies HomeConfig;

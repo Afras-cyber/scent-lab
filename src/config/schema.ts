@@ -369,6 +369,7 @@ export const featuresConfigSchema = z.object({
   darkMode: z.boolean(),
   reviews: z.boolean(),
   newsletter: z.boolean(),
+  welcome: z.boolean(),
   turnstile: z.boolean(),
   snow: z.object({
     enabled: z.boolean(),
@@ -466,6 +467,20 @@ export const homeConfigSchema = z.object({
   newsletter: z.object({
     title: z.string().min(1),
     text: z.string().min(1),
+  }),
+  welcome: z.object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    text: z.string().min(1),
+    cta: z.string().min(1),
+    link: z.object({
+      label: z.string().min(1),
+      href: z.string().startsWith("/"),
+    }),
+    close: z.string().min(1),
+    storageKey: z.string().min(1),
+    delayMs: z.number().int().nonnegative(),
+    skipPaths: z.array(z.string().startsWith("/")),
   }),
 });
 

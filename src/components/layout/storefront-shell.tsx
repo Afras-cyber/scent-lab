@@ -7,14 +7,15 @@ import { Header } from "@/components/layout/header";
 import { OfferBar } from "@/components/layout/offer-bar";
 import { SeasonSnow } from "@/components/layout/season-snow";
 import { TopBar } from "@/components/layout/top-bar";
+import { WelcomeDialog } from "@/components/layout/welcome-dialog";
 import { WhatsappFloat } from "@/components/layout/whatsapp-float";
 import { QuickViewDialog } from "@/components/product/quick-view-dialog";
 import { waLink } from "@/lib/whatsapp/link";
 
 /**
  * The storefront's chrome around a page: offer bar, header, footer, the
- * floating and bottom navigation, the cart and quick view dialogs and the
- * seasonal snow. Used by the storefront layout and by the 404 page, which
+ * floating and bottom navigation, the cart, quick view and first-visit
+ * welcome dialogs and the seasonal snow. Used by the storefront layout and by the 404 page, which
  * renders outside it.
  */
 export function StorefrontShell({ children }: { children: ReactNode }) {
@@ -38,6 +39,7 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
       <CartDrawerLoader />
       <BottomNav whatsappHref={waLink()} />
       <SeasonSnow />
+      <WelcomeDialog />
     </>
   );
 }
