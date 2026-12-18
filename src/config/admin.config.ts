@@ -356,13 +356,67 @@ export const adminConfig = {
       },
     },
 
+    // The A5 slip packed with the parcel; the courier reads it.
     slip: {
       title: "Packing slip",
-      print: "Print",
+      print: "Print slip",
+      // The A6 / A5 switch.
+      paperSize: "Paper size",
+      // {size}: A6 or A5
+      printHint:
+        "In the print dialog, choose paper size {size}. The slip prints in black only.",
+      printList: "Print full item list",
+      // The last item row when not all fit. {lines}, {pieces}
+      more: "+ {lines} more ({pieces}) · see the full item list",
+      listTitle: "Item list",
+      backToSlip: "Back to slip",
+      // Screen only, when the content is taller than the sheet.
+      fit: {
+        tooLongA6: "This slip is too long for A6.",
+        switchToA5: "Switch to A5",
+        tooLong: "Some text doesn't fit on the slip. Check it before printing.",
+      },
       deliverTo: "Deliver to",
-      collect: "Collect on delivery",
-      prepaid: "Paid. Nothing to collect.",
-      flash: "Flash: the customer's rider collects this order.",
+      whatsapp: "WhatsApp",
+      from: "From",
+      note: "Note from customer",
+      // {lines}, {pieces}: filled from the two below.
+      items: "Items · {lines}, {pieces}",
+      lines: { one: "1 item", other: "{count} items" },
+      // The item count cell on the A6 label.
+      itemsLabel: "Items",
+      pieces: { one: "1 pc", other: "{count} pcs" },
+      item: "Item",
+      size: "Size",
+      sku: "SKU",
+      qty: "Qty",
+      packed: "Packed",
+      packedBy: "Packed by",
+      checkedBy: "Checked by",
+      qrCaption: "Scan to track your order",
+      // The heavy box the courier reads first.
+      money: {
+        cod: { title: "Cash on delivery", label: "Collect" },
+        paid: { title: "Paid", label: "Do not collect any money" },
+        bankPending: {
+          title: "Bank transfer",
+          label: "Do not collect cash",
+        },
+        cancelled: { title: "Cancelled", label: "Do not ship" },
+      },
+      flash: {
+        title: "Flash pickup",
+        label: "The customer's rider collects this order",
+      },
+      // Shown on screen only, above the slip.
+      warnings: {
+        bankPending:
+          "Payment not confirmed yet. Check the bank transfer before you send this order.",
+        cancelled: "This order is cancelled. Don't ship it.",
+      },
+      thanks: "Thank you for shopping with AYAD SCENT LAB.",
+      // {whatsapp}, {site}
+      questions: "Questions? WhatsApp {whatsapp} · {site}",
     },
   },
 
