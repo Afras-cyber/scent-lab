@@ -367,9 +367,21 @@ export const adminConfig = {
         "In the print dialog, choose paper size {size}. The slip prints in black only.",
       printList: "Print full item list",
       // The last item row when not all fit. {lines}, {pieces}
-      more: "+ {lines} more ({pieces}) · see the full item list",
+      more: "+ {lines} more ({pieces})",
       listTitle: "Item list",
+      // The full item list: who it's for, row numbers, total row, sign-off.
+      listFor: "For",
+      index: "#",
+      total: "Total",
+      date: "Date",
       backToSlip: "Back to slip",
+      // Until fonts, the logo and the page CSS are in.
+      loading: {
+        preparing: "Preparing the slip…",
+        failed: "The slip didn't load properly.",
+        reload: "Reload",
+        printWait: "Preparing…",
+      },
       // Screen only, when the content is taller than the sheet.
       fit: {
         tooLongA6: "This slip is too long for A6.",

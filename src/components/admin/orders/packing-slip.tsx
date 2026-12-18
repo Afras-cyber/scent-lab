@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { fillMessage } from "@/lib/whatsapp/link";
 
 import { PrintButton } from "./print-button";
-import { SlipFrame } from "./slip-frame";
+import { SlipFrame, SlipReadyProvider } from "./slip-frame";
 
 const copy = adminConfig.orders.slip;
 
@@ -95,6 +95,9 @@ function moneyCase(order: AdminOrder): Money {
   return order.paymentMethod === "cod" ? "cod" : "bankPending";
 }
 
+const backClass =
+  "inline-flex h-11 items-center gap-1.5 text-muted-foreground hover:text-heading sm:text-sm";
+
 const slipHref = (code: string, size: SlipSize, view?: "list") =>
   `/admin/orders/${code}/slip?size=${size}${view ? `&view=${view}` : ""}`;
 
@@ -125,83 +128,92 @@ export function PackingSlip({
         ? copy.warnings.bankPending
         : null;
 
+  // Links that change the paper or view are plain <a>: a full load brings
+  // the new page CSS with the page, never a half-swapped slip.
   return (
-    <div className="flex flex-col gap-5">
-      <style>{pageCss(size, list)}</style>
+    <SlipReadyProvider>
+      <div className="flex flex-col gap-5">
+        <style>{pageCss(size, list)}</style>
 
-      <div className="flex flex-col gap-3 print:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href={
-              list ? slipHref(order.code, size) : `/admin/orders/${order.code}`
-            }
-            className="inline-flex h-11 items-center gap-1.5 text-muted-foreground hover:text-heading sm:text-sm"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            {list ? copy.backToSlip : order.code}
-          </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={copy.paperSize}
-              className="inline-flex rounded-full border bg-card p-1"
-            >
-              {(Object.keys(SLIP_SIZES) as SlipSize[]).map((s) => (
-                <Link
-                  key={s}
-                  href={slipHref(order.code, s, list ? "list" : undefined)}
-                  aria-current={s === size ? "true" : undefined}
-                  className={cn(
-                    "inline-flex h-9 min-w-14 items-center justify-center rounded-full px-4 text-sm font-semibold",
-                    s === size
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-heading",
-                  )}
-                >
-                  {SLIP_SIZES[s].label}
-                </Link>
-              ))}
-            </div>
-            {!list && items.more && (
-              <Button asChild variant="outline">
-                <Link href={slipHref(order.code, size, "list")}>
-                  <ListChecks aria-hidden />
-                  {copy.printList}
-                </Link>
-              </Button>
+        <div className="flex flex-col gap-3 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {list ? (
+              <a href={slipHref(order.code, size)} className={backClass}>
+                <ArrowLeft className="size-4" aria-hidden />
+                {copy.backToSlip}
+              </a>
+            ) : (
+              <Link href={`/admin/orders/${order.code}`} className={backClass}>
+                <ArrowLeft className="size-4" aria-hidden />
+                {order.code}
+              </Link>
             )}
-            <PrintButton label={list ? copy.printList : copy.print} />
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label={copy.paperSize}
+                className="inline-flex rounded-full border bg-card p-1"
+              >
+                {(Object.keys(SLIP_SIZES) as SlipSize[]).map((s) => (
+                  <a
+                    key={s}
+                    href={slipHref(order.code, s, list ? "list" : undefined)}
+                    aria-current={s === size ? "true" : undefined}
+                    className={cn(
+                      "inline-flex h-9 min-w-14 items-center justify-center rounded-full px-4 text-sm font-semibold",
+                      s === size
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-heading",
+                    )}
+                  >
+                    {SLIP_SIZES[s].label}
+                  </a>
+                ))}
+              </div>
+              {!list && items.more && (
+                <Button asChild variant="outline">
+                  <a href={slipHref(order.code, size, "list")}>
+                    <ListChecks aria-hidden />
+                    {copy.printList}
+                  </a>
+                </Button>
+              )}
+              <PrintButton
+                label={list ? copy.printList : copy.print}
+                waitLabel={copy.loading.printWait}
+              />
+            </div>
           </div>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {fillMessage(copy.printHint, { size: SLIP_SIZES[size].label })}
-        </p>
-        {warning && !list && (
-          <p
-            role="alert"
-            className="flex items-start gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
-          >
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {warning}
+          <p className="text-sm text-muted-foreground">
+            {fillMessage(copy.printHint, { size: SLIP_SIZES[size].label })}
           </p>
-        )}
-      </div>
+          {warning && !list && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+            >
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {warning}
+            </p>
+          )}
+        </div>
 
-      <SlipFrame
-        size={size}
-        widthMm={SLIP_SIZES[size].width}
-        switchHref={slipHref(order.code, "a5")}
-        check={!list}
-      >
-        {list ? (
-          <ItemList order={order} size={size} />
-        ) : size === "a6" ? (
-          <SlipA6 order={order} money={money} totals={items.totals} />
-        ) : (
-          <Slip order={order} size={size} money={money} items={items} />
-        )}
-      </SlipFrame>
-    </div>
+        <SlipFrame
+          size={size}
+          widthMm={SLIP_SIZES[size].width}
+          switchHref={slipHref(order.code, "a5")}
+          check={!list}
+        >
+          {list ? (
+            <ItemList order={order} size={size} />
+          ) : size === "a6" ? (
+            <SlipA6 order={order} money={money} totals={items.totals} />
+          ) : (
+            <Slip order={order} size={size} money={money} items={items} />
+          )}
+        </SlipFrame>
+      </div>
+    </SlipReadyProvider>
   );
 }
 
@@ -702,42 +714,187 @@ function ItemsTable({
   );
 }
 
-/** Every item, for packing a big order. Not pasted, so it may run on. */
+/**
+ * Every item, for packing a big order, in the same family as the slip: a
+ * framed header (shop | ITEM LIST + order code + date) with who it's for and
+ * the totals, then a numbered checklist whose header row repeats on every
+ * page, a total row and the sign-off. Not pasted, so it may run on. No
+ * prices, address or phone: the slip carries those.
+ */
 function ItemList({ order, size }: { order: AdminOrder; size: SlipSize }) {
   const t = STYLE[size];
   const { totals } = slipItems(order.items, order.items.length);
+  const showSku = size === "a5";
+  const label = cn("font-semibold tracking-[0.15em] uppercase", t.label);
+  const rule = "border-black";
+  const cell =
+    size === "a6" ? "px-[2.5mm] py-[1.8mm]" : "px-[3.5mm] py-[2.5mm]";
+  const row = size === "a6" ? "py-[1.3mm]" : "py-[1.8mm]";
+  const columns = showSku ? 6 : 5;
+
   return (
     <article className={cn("flex flex-col leading-snug", t.base, t.gap)}>
-      <header className="flex items-end justify-between gap-3 border-b border-black pb-[2mm]">
-        <div className="flex min-w-0 flex-col">
-          <span
-            className={cn("font-semibold tracking-[0.15em] uppercase", t.label)}
-          >
-            {copy.listTitle}
+      <header className="grid grid-cols-[1fr_auto] border-[1.5pt] border-black">
+        <div className={cn("flex flex-col justify-center gap-[0.6mm]", cell)}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- prints; static SVG */}
+          <img
+            src={siteConfig.brand.logo.printLight}
+            alt={siteConfig.legalName}
+            width={1366}
+            height={500}
+            // Solid black: no gold ink, and it stays sharp on any printer.
+            className={cn("w-auto self-start brightness-0", t.logo)}
+          />
+          <span className={cn("whitespace-nowrap", t.small)}>
+            {copy.whatsapp} {siteConfig.contact.whatsapp.display}
           </span>
-          <span className="font-semibold break-words">
-            {order.customer.name}
-          </span>
+          <span className={t.small}>{siteConfig.domain}</span>
         </div>
-        <span
+        <div
           className={cn(
-            "font-display leading-tight font-bold whitespace-nowrap tabular-nums",
-            t.code,
+            "flex flex-col justify-center border-l-[0.75pt] text-right",
+            rule,
+            cell,
           )}
         >
-          {order.code}
-        </span>
+          <span className={label}>{copy.listTitle}</span>
+          <span
+            className={cn(
+              "font-display leading-tight font-bold whitespace-nowrap tabular-nums",
+              t.code,
+            )}
+          >
+            {order.code}
+          </span>
+          <span className={t.small}>{formatDate(order.placedAt)}</span>
+        </div>
+        <div
+          className={cn(
+            "col-span-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-[0.5mm] border-t-[0.75pt]",
+            rule,
+            cell,
+          )}
+        >
+          <span className="min-w-0">
+            <span className={cn(label, "mr-[1.5mm]")}>{copy.listFor}</span>
+            <span className="font-bold break-words">{order.customer.name}</span>
+            <span>
+              {" "}
+              · {order.customer.city},{" "}
+              <span className="uppercase">{order.customer.district}</span>
+            </span>
+          </span>
+          <span className="font-bold whitespace-nowrap">
+            {plural(copy.lines, totals.lines)} ·{" "}
+            {plural(copy.pieces, totals.pieces)}
+          </span>
+        </div>
       </header>
-      <ItemsTable
-        items={order.items}
-        size={size}
-        showSku
-        caption={fillMessage(copy.items, {
-          lines: plural(copy.lines, totals.lines),
-          pieces: plural(copy.pieces, totals.pieces),
-        })}
-      />
-      <SignLines size={size} />
+
+      <table className="w-full border-collapse text-left">
+        <thead className={cn("border-b-[1pt] border-black uppercase", label)}>
+          <tr>
+            <th scope="col" className={cn("w-[6mm]", row)}>
+              <span className="sr-only">{copy.packed}</span>
+            </th>
+            <th scope="col" className={cn("w-[7mm] text-right", row)}>
+              {copy.index}
+            </th>
+            <th scope="col" className={cn("pl-[2.5mm]", row)}>
+              {copy.item}
+            </th>
+            <th scope="col" className={cn("pl-[2mm]", row)}>
+              {copy.size}
+            </th>
+            {showSku && (
+              <th scope="col" className={cn("pl-[2mm]", row)}>
+                {copy.sku}
+              </th>
+            )}
+            <th scope="col" className={cn("w-[10mm] text-right", row)}>
+              {copy.qty}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {order.items.map((item, i) => (
+            <tr
+              key={item.id}
+              className="break-inside-avoid border-b border-neutral-400"
+            >
+              <td className={cn("align-top", row)}>
+                <span
+                  aria-hidden
+                  className="mt-[0.2mm] block size-[3.5mm] rounded-[0.6mm] border border-black"
+                />
+              </td>
+              <td
+                className={cn(
+                  "text-right align-top text-neutral-600 tabular-nums",
+                  row,
+                )}
+              >
+                {i + 1}
+              </td>
+              <td
+                className={cn(
+                  "pl-[2.5mm] align-top font-semibold break-words",
+                  row,
+                )}
+              >
+                {item.name}
+              </td>
+              <td className={cn("pl-[2mm] align-top", row)}>{item.label}</td>
+              {showSku && (
+                <td className={cn("pl-[2mm] align-top", t.small, row)}>
+                  {item.sku}
+                </td>
+              )}
+              <td
+                className={cn(
+                  "text-right align-top font-bold tabular-nums",
+                  t.qty,
+                  row,
+                )}
+              >
+                {item.quantity}
+              </td>
+            </tr>
+          ))}
+          {/* Last body row, not <tfoot>: Chrome repeats a tfoot on every page. */}
+          <tr className="break-inside-avoid border-t-[1.5pt] border-black font-bold">
+            <td className={row} />
+            <td
+              colSpan={columns - 3}
+              className={cn("pl-[2.5mm] uppercase", row)}
+            >
+              <span className="tracking-[0.12em]">{copy.total}</span>
+            </td>
+            <td className={cn("pl-[2mm]", row)}>
+              {plural(copy.lines, totals.lines)}
+            </td>
+            <td className={cn("text-right tabular-nums", t.qty, row)}>
+              {totals.pieces}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div
+        className={cn(
+          "grid break-inside-avoid grid-cols-3 gap-[5mm] pt-[5mm]",
+          t.label,
+        )}
+      >
+        {[copy.packedBy, copy.checkedBy, copy.date].map((name) => (
+          <span
+            key={name}
+            className="border-t border-black pt-[0.8mm] tracking-wide uppercase"
+          >
+            {name}
+          </span>
+        ))}
+      </div>
     </article>
   );
 }

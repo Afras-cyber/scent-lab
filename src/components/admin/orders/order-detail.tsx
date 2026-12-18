@@ -122,10 +122,12 @@ export function OrderDetail({
             {detail.back}
           </Link>
           <Button asChild variant="outline">
-            <Link href={`/admin/orders/${order.code}/slip`}>
+            {/* A full page load, so the slip always arrives with its page CSS,
+                fonts and logo. */}
+            <a href={`/admin/orders/${order.code}/slip`}>
               <Printer aria-hidden />
               {detail.printSlip}
-            </Link>
+            </a>
           </Button>
         </div>
         <div className="flex flex-col gap-2">
