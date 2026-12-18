@@ -163,8 +163,38 @@ export const whatsappConfigSchema = z.object({
     orderHelp: waMessage, // {orderCode}
     notifyStock: waMessage, // {product}, {url}
     search: waMessage, // {query}
-    invoice: waMessage.includes("{url}"), // {name}, {orderCode}, {total}, {url}, {days}
-    receipt: waMessage.includes("{url}"), // {name}, {orderCode}, {url}, {days}
+    invoice: z.object({
+      brand: waMessage,
+      title: waMessage.includes("{number}"),
+      greeting: waMessage.includes("{name}"),
+      intro: waMessage,
+      orderId: waMessage.includes("{orderCode}"),
+      date: waMessage.includes("{date}"),
+      payment: waMessage.includes("{method}"),
+      divider: waMessage,
+      total: waMessage.includes("{amount}"),
+      balance: waMessage.includes("{amount}"),
+      paidPartly: waMessage.includes("{paid}").includes("{amount}"),
+      paidInFull: waMessage,
+      pdf: waMessage,
+      track: waMessage,
+      linkNote: waMessage.includes("{days}"),
+    }),
+    receipt: z.object({
+      brand: waMessage,
+      title: waMessage.includes("{number}"),
+      greeting: waMessage.includes("{name}"),
+      intro: waMessage,
+      orderId: waMessage.includes("{orderCode}"),
+      paidOn: waMessage.includes("{date}"),
+      payment: waMessage.includes("{method}"),
+      divider: waMessage,
+      totalPaid: waMessage.includes("{amount}"),
+      status: waMessage,
+      pdf: waMessage,
+      track: waMessage,
+      linkNote: waMessage.includes("{days}"),
+    }),
     customerChat: waMessage, // {name}, {orderCode}
     reviewRequest: waMessage.includes("{url}"), // {name}, {orderCode}, {url}
   }),

@@ -35,11 +35,50 @@ export const whatsappConfig = {
     notifyStock:
       "Hello AYAD, please tell me when {product} is back in stock.\n{url}",
     search: "Hello AYAD, I'm looking for “{query}”. Can you help me find it?",
-    // Staff to customer, from the admin order page.
-    invoice:
-      "Hello {name}, thank you for your order {orderCode} (total {total}). Your invoice: {url}\nThe link is valid for {days} days. You can get a new one anytime on Track Order.",
-    receipt:
-      "Hello {name}, we received your payment for order {orderCode}. Your receipt: {url}\nThe link is valid for {days} days. You can get a new one anytime on Track Order.",
+    // Staff to customer, from the admin order page ("Send invoice" / "Send
+    // receipt"). One line per template, built by lib/whatsapp/document-message.ts.
+    // WhatsApp shows *text* in bold and _text_ in italics.
+    invoice: {
+      brand: "*AYAD SCENT LAB*",
+      // {number}: INV-10482
+      title: "*Invoice {number}*",
+      greeting: "Hello {name},",
+      intro: "Thank you for your order.",
+      orderId: "*Order ID:* {orderCode}",
+      // {date}: when the order was placed
+      date: "*Date:* {date}",
+      payment: "*Payment:* {method}",
+      divider: "────────────────",
+      total: "*Total:* {amount}",
+      // One of these three under the total.
+      balance: "*Balance due:* {amount}",
+      paidPartly: "*Paid so far:* {paid} · *Balance due:* {amount}",
+      paidInFull: "*Paid in full*",
+      pdf: "*Your invoice (PDF):*",
+      track: "*Track your order:*",
+      // {days}
+      linkNote:
+        "_The invoice link works for {days} days. Get a new one anytime on Track Order._",
+    },
+    receipt: {
+      brand: "*AYAD SCENT LAB*",
+      // {number}: RCT-10482
+      title: "*Receipt {number}*",
+      greeting: "Hello {name},",
+      intro: "Thank you, we have received your payment.",
+      orderId: "*Order ID:* {orderCode}",
+      // {date}: the last payment
+      paidOn: "*Paid on:* {date}",
+      payment: "*Payment:* {method}",
+      divider: "────────────────",
+      totalPaid: "*Total paid:* {amount}",
+      status: "*Status:* Paid in full",
+      pdf: "*Your receipt (PDF):*",
+      track: "*Track your order:*",
+      // {days}
+      linkNote:
+        "_The receipt link works for {days} days. Get a new one anytime on Track Order._",
+    },
     customerChat: "Hello {name}, this is AYAD about your order {orderCode}.",
     reviewRequest:
       "Hello {name}, thank you for shopping with AYAD! How do you like your order {orderCode}? It takes less than a minute to leave a review, and it helps us a lot: {url}",

@@ -13,16 +13,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  adminConfig,
-  commerceConfig,
-  siteConfig,
-  whatsappConfig,
-} from "@/config";
+import { adminConfig, siteConfig, whatsappConfig } from "@/config";
 import type { AdminOrder } from "@/features/orders/admin-queries";
 import { isClosed } from "@/features/orders/status";
 import { formatDateTime, formatLKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { buildDocumentMessage } from "@/lib/whatsapp/document-message";
 import { fillMessage, waCustomerLink } from "@/lib/whatsapp/link";
 
 import { OrderStatusBadge, PaymentBadge } from "./order-badges";
@@ -74,34 +70,33 @@ export function OrderDetail({
 }) {
   const firstName = order.customer.name.split(" ")[0] ?? order.customer.name;
   const messages = whatsappConfig.messages;
-  const days = commerceConfig.documentLinkDays;
   const chatText = fillMessage(messages.customerChat, {
     name: firstName,
     orderCode: order.code,
   });
   const whatsapp = [
     { label: detail.whatsapp.chat, icon: MessageCircle, text: chatText },
-    order.documents.invoice && {
-      label: detail.whatsapp.invoice,
-      icon: FileText,
-      text: fillMessage(messages.invoice, {
-        name: firstName,
-        orderCode: order.code,
-        total: formatLKR(order.total),
-        url: new URL(order.documents.invoice, siteConfig.url).href,
-        days,
-      }),
-    },
-    order.documents.receipt && {
-      label: detail.whatsapp.receipt,
-      icon: Receipt,
-      text: fillMessage(messages.receipt, {
-        name: firstName,
-        orderCode: order.code,
-        url: new URL(order.documents.receipt, siteConfig.url).href,
-        days,
-      }),
-    },
+    ...(["invoice", "receipt"] as const).map((kind) => {
+      const url = order.documents[kind];
+      return (
+        url && {
+          label: detail.whatsapp[kind],
+          icon: kind === "invoice" ? FileText : Receipt,
+          text: buildDocumentMessage(kind, {
+            name: firstName,
+            code: order.code,
+            placedAt: order.placedAt,
+            paymentMethod: order.paymentMethod,
+            paymentStatus: order.paymentStatus,
+            total: order.total,
+            paid: order.paid,
+            balance: order.balance,
+            paymentDates: order.payments.map((p) => p.at),
+            url,
+          }),
+        }
+      );
+    }),
     order.reviewLink && {
       label: detail.whatsapp.review,
       icon: Star,
