@@ -96,6 +96,11 @@ const nextConfig: NextConfig = {
         )
       : [],
   },
+  // The invoice PDF reads the logo from public/ at runtime, which Vercel
+  // doesn't bundle with functions unless asked.
+  outputFileTracingIncludes: {
+    "/api/invoices/[token]": ["./public/images/web/logo/ayad-logo-dark.png"],
+  },
   // Dev logs print Server Function arguments, which for checkout include the
   // customer's phone and address. Never log those (CLAUDE.md conventions).
   logging: { serverFunctions: false },
