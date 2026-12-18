@@ -10,7 +10,7 @@ describe("fillMessage", () => {
         product: "Oud Royale",
         size: "12ml",
       }),
-    ).toBe("Hello AYAD, I'd like to order Oud Royale (12ml).\n{url}");
+    ).toBe("Hello AYAD,\nI'd like to order *Oud Royale* (12ml).\n\n{url}");
   });
 });
 

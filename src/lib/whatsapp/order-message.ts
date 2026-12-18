@@ -51,12 +51,15 @@ export function buildOrderConfirmMessage(
   order: OrderMessageInput,
   max = ORDER_MESSAGE_MAX,
 ): string {
-  // Three blocks, separated by a blank line: who, what, how.
+  // Blocks separated by a blank line: title, who, what, how much.
   const head = [
+    fillMessage(t.title, { orderCode: order.code }),
+    "",
     t.intro,
     "",
-    fillMessage(t.orderId, { orderCode: order.code }),
     fillMessage(t.name, { name: order.name }),
+    "",
+    t.itemsHeading,
   ].join("\n");
 
   const method = checkoutConfig.paymentOptions[order.paymentMethod].label;
@@ -76,6 +79,7 @@ export function buildOrderConfirmMessage(
       ? [fillMessage(t.handling, { amount: formatLKR(order.handlingFee) })]
       : []),
     fillMessage(order.hasSlip ? t.paymentSlip : t.payment, { method }),
+    t.divider,
     fillMessage(t.total, { total: formatLKR(order.total) }),
   ].join("\n");
 
@@ -95,7 +99,8 @@ export function buildOrderConfirmMessage(
   // Keep whole items while they fit, leaving room for the "+ N more" line.
   const more = (count: number) => fillMessage(t.more, { count });
   const kept: string[] = [];
-  let length = head.length + tail.length + 4; // two blank-line separators
+  // The items join the heading with one newline, the tail with a blank line.
+  let length = head.length + tail.length + 3;
   for (const [i, line] of lines.entries()) {
     const remaining = lines.length - i - 1;
     const reserve = remaining > 0 ? more(remaining).length + 1 : 0;
@@ -105,5 +110,5 @@ export function buildOrderConfirmMessage(
   }
   if (kept.length < lines.length) kept.push(more(lines.length - kept.length));
 
-  return [head, kept.join("\n"), tail].join("\n\n");
+  return `${head}\n${kept.join("\n")}\n\n${tail}`;
 }

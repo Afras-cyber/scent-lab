@@ -27,6 +27,6 @@ export const comingSoonConfig = {
   },
   whatsapp: "Chat with us on WhatsApp",
   whatsappMessage:
-    "Hello AYAD, I saw your website is opening on 23 December. Can I order now?",
+    "Hello AYAD,\nI saw your website is opening on 23 December. Can I order now?",
   footer: "Merry Christmas & a Happy New Year 2027",
 } as const satisfies ComingSoonConfig;

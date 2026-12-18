@@ -4,37 +4,42 @@ import type { WhatsappConfig } from "./schema";
 // with a prefilled message to the shop number in `site.config.ts`. No
 // WhatsApp Business API, so nothing is sent automatically.
 export const whatsappConfig = {
+  // One style for every message: greeting on its own line, key values in
+  // *bold* (WhatsApp formatting), links on their own line, and in long
+  // messages `*Label:* value` lines with a line above the total. No emojis.
   messages: {
-    product: "Hello AYAD, I'd like to order {product} ({size}).\n{url}",
-    share: "{product} from AYAD: {url}",
+    product: "Hello AYAD,\nI'd like to order *{product}* ({size}).\n\n{url}",
+    share: "*{product}* from AYAD SCENT LAB\n{url}",
     // Customer to shop from the success page: the whole order, one line per
     // template. Items stop with "+N more" if the message would get too long.
     orderConfirm: {
+      title: "*New order {orderCode}*",
       intro: "Hello AYAD, I placed an order on the website. Please confirm.",
-      orderId: "Order ID: {orderCode}",
-      name: "Name: {name}",
+      name: "*Name:* {name}",
+      itemsHeading: "*Items*",
       // {n}, {product}, {size}, {qty}, {total}
       item: "{n}. {product} ({size}) × {qty} = {total}",
       // {count}
       more: "+ {count} more (see the order on your system)",
-      subtotal: "Subtotal: {amount}",
+      subtotal: "*Subtotal:* {amount}",
       // {amount}: what offers took off; only when there was an offer.
-      savings: "Offer savings: {amount}",
+      savings: "*Offer savings:* {amount}",
       // {city}, {district}, {fee}
-      courier: "Delivery: Courier to {city}, {district} · {fee}",
+      courier: "*Delivery:* Courier to {city}, {district} · {fee}",
       free: "FREE",
-      flash: "Delivery: Flash, I'll book an Uber or PickMe pickup",
+      flash: "*Delivery:* Flash, I'll book an Uber or PickMe pickup",
       // {amount}: Cash on Delivery only, when staff charge it.
-      handling: "Handling charges: {amount}",
+      handling: "*Handling charges:* {amount}",
       // {method}
-      payment: "Payment: {method}",
-      paymentSlip: "Payment: {method}, slip uploaded",
-      total: "Total: {total}",
+      payment: "*Payment:* {method}",
+      paymentSlip: "*Payment:* {method}, slip uploaded",
+      divider: "────────────────",
+      total: "*Total:* {total}",
     },
-    orderHelp: "Hello AYAD, I have a question about order {orderCode}.",
+    orderHelp: "Hello AYAD,\nI have a question about my order *{orderCode}*.",
     notifyStock:
-      "Hello AYAD, please tell me when {product} is back in stock.\n{url}",
-    search: "Hello AYAD, I'm looking for “{query}”. Can you help me find it?",
+      "Hello AYAD,\nPlease let me know when *{product}* is back in stock.\n\n{url}",
+    search: "Hello AYAD,\nI'm looking for *{query}*. Can you help me find it?",
     // Staff to customer, from the admin order page ("Send invoice" / "Send
     // receipt"). One line per template, built by lib/whatsapp/document-message.ts.
     // WhatsApp shows *text* in bold and _text_ in italics.
@@ -79,8 +84,9 @@ export const whatsappConfig = {
       linkNote:
         "_The receipt link works for {days} days. Get a new one anytime on Track Order._",
     },
-    customerChat: "Hello {name}, this is AYAD about your order {orderCode}.",
+    customerChat:
+      "Hello {name},\nThis is AYAD SCENT LAB about your order *{orderCode}*.",
     reviewRequest:
-      "Hello {name}, thank you for shopping with AYAD! How do you like your order {orderCode}? It takes less than a minute to leave a review, and it helps us a lot: {url}",
+      "*AYAD SCENT LAB*\n\nHello {name},\nThank you for shopping with us! How do you like your order *{orderCode}*?\n\nIt takes less than a minute to leave a review, and it helps us a lot:\n{url}",
   },
 } as const satisfies WhatsappConfig;

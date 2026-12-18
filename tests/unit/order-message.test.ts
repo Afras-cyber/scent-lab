@@ -34,32 +34,35 @@ describe("buildOrderConfirmMessage", () => {
   it("lists the order, items with links, delivery, payment and total", () => {
     expect(buildOrderConfirmMessage(order)).toBe(
       [
+        "*New order AYD-10482*",
+        "",
         "Hello AYAD, I placed an order on the website. Please confirm.",
         "",
-        "Order ID: AYD-10482",
-        "Name: Nimal Perera",
+        "*Name:* Nimal Perera",
         "",
+        "*Items*",
         "1. Oud Royale (50ml) × 2 = Rs 6,980",
         "   https://ayadscentlab.com/product/oud-royale",
         "",
-        "Subtotal: Rs 6,980",
-        "Delivery: Courier to Dehiwala, Colombo · Rs 350",
-        "Payment: Direct bank transfer, slip uploaded",
-        "Total: Rs 7,330",
+        "*Subtotal:* Rs 6,980",
+        "*Delivery:* Courier to Dehiwala, Colombo · Rs 350",
+        "*Payment:* Direct bank transfer, slip uploaded",
+        "────────────────",
+        "*Total:* Rs 7,330",
       ].join("\n"),
     );
   });
 
   it("adds the offer savings after the subtotal when there were any", () => {
     expect(buildOrderConfirmMessage({ ...order, discount: 776 })).toContain(
-      "Subtotal: Rs 6,980\nOffer savings: Rs 776\nDelivery:",
+      "*Subtotal:* Rs 6,980\n*Offer savings:* Rs 776\n*Delivery:*",
     );
   });
 
   it("says FREE for free courier delivery", () => {
     expect(
       buildOrderConfirmMessage({ ...order, deliveryFee: 0, total: 6980 }),
-    ).toContain("Delivery: Courier to Dehiwala, Colombo · FREE");
+    ).toContain("*Delivery:* Courier to Dehiwala, Colombo · FREE");
   });
 
   it("names Cash on Delivery without a slip", () => {
@@ -68,7 +71,7 @@ describe("buildOrderConfirmMessage", () => {
       paymentMethod: "cod",
       hasSlip: false,
     });
-    expect(text).toContain("Payment: Cash on Delivery\n");
+    expect(text).toContain("*Payment:* Cash on Delivery\n");
     expect(text).not.toContain("slip");
   });
 
@@ -82,7 +85,7 @@ describe("buildOrderConfirmMessage", () => {
         total: 7480,
       }),
     ).toContain(
-      "Rs 350\nHandling charges: Rs 150\nPayment: Cash on Delivery\nTotal: Rs 7,480",
+      "Rs 350\n*Handling charges:* Rs 150\n*Payment:* Cash on Delivery\n────────────────\n*Total:* Rs 7,480",
     );
   });
 
@@ -93,7 +96,7 @@ describe("buildOrderConfirmMessage", () => {
       deliveryFee: 0,
     });
     expect(text).toContain(
-      "Delivery: Flash, I'll book an Uber or PickMe pickup",
+      "*Delivery:* Flash, I'll book an Uber or PickMe pickup",
     );
     expect(text).not.toContain("Courier");
   });
@@ -104,7 +107,9 @@ describe("buildOrderConfirmMessage", () => {
       items: [{ ...order.items[0]!, slug: null }],
     });
     expect(text).not.toContain("https://");
-    expect(text).toContain("1. Oud Royale (50ml) × 2 = Rs 6,980\n\nSubtotal");
+    expect(text).toContain(
+      "1. Oud Royale (50ml) × 2 = Rs 6,980\n\n*Subtotal:*",
+    );
   });
 
   it("never includes the street address or phone", () => {
@@ -126,7 +131,7 @@ describe("buildOrderConfirmMessage", () => {
     expect(listed).toBeGreaterThan(5);
     expect(listed).toBeLessThan(30);
     expect(text).toContain(`+ ${30 - listed} more`);
-    expect(text.endsWith("Total: Rs 7,330")).toBe(true);
+    expect(text.endsWith("────────────────\n*Total:* Rs 7,330")).toBe(true);
   });
 
   it("keeps every item when they all fit", () => {

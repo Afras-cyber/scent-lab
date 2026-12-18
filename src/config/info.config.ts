@@ -11,7 +11,7 @@ export const infoConfig = {
     title: "Still have a question?",
     text: "Message us on WhatsApp at {whatsapp} and we'll help you choose, order or sort out a problem.",
     button: "Chat on WhatsApp",
-    message: "Hello AYAD, I have a question.",
+    message: "Hello AYAD,\nI have a question.",
   },
 
   delivery: {

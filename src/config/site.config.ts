@@ -47,7 +47,7 @@ export const siteConfig = {
     whatsapp: {
       display: "+94 76 776 4455",
       number: "94767764455",
-      defaultMessage: "Hello AYAD, I need help choosing a scent.",
+      defaultMessage: "Hello AYAD,\nI need help choosing a scent.",
     },
     // Empty hides it everywhere: the client doesn't want an email address
     // public for now. Set it (e.g. "hello@ayadscentlab.com") to show it again.

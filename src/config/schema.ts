@@ -141,9 +141,10 @@ export const whatsappConfigSchema = z.object({
     product: waMessage, // {product}, {size}, {url}
     share: waMessage, // {product}, {url}
     orderConfirm: z.object({
+      title: waMessage.includes("{orderCode}"),
       intro: waMessage,
-      orderId: waMessage.includes("{orderCode}"),
       name: waMessage.includes("{name}"),
+      itemsHeading: waMessage,
       item: waMessage
         .includes("{n}")
         .includes("{product}")
@@ -158,6 +159,7 @@ export const whatsappConfigSchema = z.object({
       handling: waMessage.includes("{amount}"),
       payment: waMessage.includes("{method}"),
       paymentSlip: waMessage.includes("{method}"),
+      divider: waMessage,
       total: waMessage.includes("{total}"),
     }),
     orderHelp: waMessage, // {orderCode}

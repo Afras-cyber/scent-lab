@@ -49,7 +49,7 @@ export const shopConfig = {
   noResults: {
     title: "No perfumes match these filters",
     text: "Try removing a filter or choose a wider price range. Or ask us on WhatsApp and we will help you find the right scent.",
-    whatsappMessage: "Hello AYAD, I need help finding a scent.",
+    whatsappMessage: "Hello AYAD,\nI need help finding a scent.",
     popularTitle: "Popular collections",
     popularCollections: [
       { label: "Oud", slug: "oud" },

@@ -801,7 +801,7 @@ export const adminConfig = {
       address: "Latest address",
       chat: "Chat on WhatsApp",
       // {name}
-      chatMessage: "Hi {name}, this is AYAD Scent Lab.",
+      chatMessage: "Hello {name},\nThis is AYAD SCENT LAB.",
       orders: "Orders",
       noOrders: "No orders linked.",
     },

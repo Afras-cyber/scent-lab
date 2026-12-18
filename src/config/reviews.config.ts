@@ -71,7 +71,7 @@ export const reviewsConfig = {
       },
       whatsapp: "Chat with us on WhatsApp",
       shop: "Continue shopping",
-      whatsappMessage: "Hello AYAD, my review link doesn't work anymore.",
+      whatsappMessage: "Hello AYAD,\nMy review link doesn't work anymore.",
     },
     errors: {
       INVALID_INPUT: "Please check your review and try again.",
