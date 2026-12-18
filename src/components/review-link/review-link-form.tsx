@@ -35,8 +35,10 @@ import { ThanksDialog } from "./thanks-dialog";
 const copy = reviewsConfig.link;
 const MIN_BODY = 10;
 
+// On phones the keyboard scrolls a focused field into view; the margin keeps
+// it above the sticky Submit bar and the bottom nav.
 const inputClass =
-  "h-12 w-full rounded-2xl border border-input bg-background px-4 text-base text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive";
+  "h-12 w-full scroll-mb-40 lg:scroll-mb-0 rounded-2xl border border-input bg-background px-4 text-base text-heading outline-none placeholder:text-muted-foreground/80 focus-visible:border-gold focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive";
 
 type Card = {
   key: string;

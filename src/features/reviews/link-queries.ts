@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isReviewable } from "@/features/orders/status";
 import { resolveImagePath } from "@/lib/images";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -14,7 +15,8 @@ export type ReviewLinkOrder = {
   code: string;
   /** First name only, to greet and prefill the form. */
   firstName: string;
-  delivered: boolean;
+  /** Dispatched or delivered: the link may take reviews. */
+  reviewable: boolean;
   items: ReviewLinkItem[];
   shopReviewed: boolean;
 };
@@ -62,7 +64,7 @@ export async function getReviewLinkOrder(
   return {
     code: data.code,
     firstName: data.customer_name.trim().split(/\s+/)[0] ?? "",
-    delivered: data.status === "delivered",
+    reviewable: isReviewable(data.status),
     items,
     shopReviewed: reviewed.has(null),
   };

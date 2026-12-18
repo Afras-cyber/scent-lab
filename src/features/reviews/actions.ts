@@ -22,7 +22,7 @@ import {
 /**
  * A customer's review from Track Order. The signed token proves they looked
  * the order up with its phone number; `submit_review` checks the order was
- * delivered and has that product, once per product. Reviews wait for
+ * dispatched or delivered and has that product, once per product. Reviews wait for
  * moderation, so nothing public changes here.
  */
 export async function submitReview(
@@ -62,7 +62,7 @@ export async function submitReview(
 /**
  * Reviews from the WhatsApp review link: one per rated card, the shop card as
  * a shop review (`p_product_id` null). The signed link stands in for Order
- * ID + phone; `submit_review` checks delivery and the products, card by card,
+ * ID + phone; `submit_review` checks the status and the products, card by card,
  * so one refused card doesn't lose the others. All wait for moderation.
  */
 export async function submitLinkReviews(

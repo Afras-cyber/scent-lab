@@ -43,7 +43,7 @@ async function ReviewLinkContent({
   const link = verifyReviewLink(decodeURIComponent(token));
   const order = link.ok ? await getReviewLinkOrder(link.orderId) : null;
   if (!order) return <ReviewLinkState kind="expired" />;
-  if (!order.delivered) return <ReviewLinkState kind="notDelivered" />;
+  if (!order.reviewable) return <ReviewLinkState kind="notDelivered" />;
   if (order.shopReviewed && order.items.every((i) => i.reviewed)) {
     return <ReviewLinkState kind="allDone" />;
   }

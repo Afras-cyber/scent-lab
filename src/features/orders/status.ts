@@ -45,3 +45,11 @@ export function nextStatuses(status: OrderStatus): OrderStatus[] {
 export function isClosed(status: OrderStatus): boolean {
   return status === "cancelled" || status === "returned";
 }
+
+/**
+ * Whether the customer may review the order from the "Ask for review" link,
+ * mirroring `submit_review`: from dispatch onwards, until it is returned.
+ */
+export function isReviewable(status: OrderStatus): boolean {
+  return status === "dispatched" || status === "delivered";
+}

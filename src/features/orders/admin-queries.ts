@@ -11,7 +11,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import { parseOrderQuery } from "./quick-search";
 import type { OrderListParams } from "./schemas";
-import { ORDER_STATUSES, type OrderStatus } from "./status";
+import { isReviewable, ORDER_STATUSES, type OrderStatus } from "./status";
 
 export const ORDERS_PER_PAGE = 20;
 
@@ -300,8 +300,8 @@ export async function getAdminOrder(code: string) {
       invoice: docs.invoice ? documentUrl(data.id, "invoice") : null,
       receipt: docs.receipt ? documentUrl(data.id, "receipt") : null,
     },
-    // A fresh 30-day review page link once delivered ("Ask for review").
-    reviewLink: data.status === "delivered" ? reviewLinkUrl(data.id) : null,
+    // A fresh 30-day review page link from dispatch onwards ("Ask for review").
+    reviewLink: isReviewable(data.status) ? reviewLinkUrl(data.id) : null,
   };
 }
 

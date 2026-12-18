@@ -1,6 +1,7 @@
--- submit_review: delivered orders only, one review per product per order.
+-- submit_review: dispatched or delivered orders only, one review per
+-- product per order.
 begin;
-select plan(9);
+select plan(10);
 
 set local role service_role;
 
@@ -26,15 +27,16 @@ from public.create_order(
 select throws_ok(
   format($$select public.submit_review('%s', '%s', 'Amaya', 5::smallint, 'Lovely soft musk, lasts all day.')$$,
     (select id from t_order), (select id from t_product)),
-  'P0001', 'NOT_REVIEWABLE', 'an order that is not delivered cannot be reviewed'
+  'P0001', 'NOT_REVIEWABLE', 'an order that is not dispatched yet cannot be reviewed'
 );
 
-select public.update_order_status((select id from t_order), 'pending', 'delivered', null);
+-- The review link goes out from dispatch onwards.
+select public.update_order_status((select id from t_order), 'pending', 'dispatched', null);
 
 select ok(
   public.submit_review((select id from t_order), (select id from t_product), ' Amaya ', 5::smallint,
     'Lovely soft musk, lasts all day.', null, 'Kandy') ? 'review_id',
-  'a delivered order can be reviewed'
+  'a dispatched order can be reviewed'
 );
 select is(
   (select status::text from public.reviews where order_id = (select id from t_order)),
@@ -62,6 +64,13 @@ select throws_ok(
   format($$select public.submit_review('%s', '%s', 'Amaya', 6::smallint, 'Rating out of range here.')$$,
     (select id from t_order), (select id from t_product)),
   'P0001', 'INVALID_INPUT', 'rating must be 1 to 5'
+);
+
+select public.update_order_status((select id from t_order), 'dispatched', 'returned', null);
+select throws_ok(
+  format($$select public.submit_review('%s', null, 'Amaya', 2::smallint, 'Returned, so no review here.')$$,
+    (select id from t_order)),
+  'P0001', 'NOT_REVIEWABLE', 'a returned order cannot be reviewed'
 );
 
 reset role;

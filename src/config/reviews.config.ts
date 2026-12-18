@@ -63,7 +63,7 @@ export const reviewsConfig = {
       },
       notDelivered: {
         title: "Your order is on its way",
-        text: "You can leave a review once it has been delivered. We'll be happy to hear what you think.",
+        text: "You can leave a review once your order has been dispatched. We'll be happy to hear what you think.",
       },
       allDone: {
         title: "You've already reviewed this order",
