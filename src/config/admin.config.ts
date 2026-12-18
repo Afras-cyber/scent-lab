@@ -286,6 +286,21 @@ export const adminConfig = {
         whatsapp: "WhatsApp",
         status: "Update status",
         payment: "Record payment",
+        review: "Ask for review",
+      },
+      // The banner on dispatched and delivered orders, so nobody forgets to
+      // send the review link. {name}: first name.
+      review: {
+        eyebrow: "Next step",
+        title: "Ask {name} for a review",
+        text: "Send the review link on WhatsApp while the order is fresh. It takes them less than a minute, and every review helps the next customer choose.",
+        send: "Send review request",
+        // {date}; {by}: the staff member
+        sent: "Review request sent {date}",
+        sentBy: "Review request sent {date} by {by}",
+        again: "Send again",
+        received: "{name} left a review",
+        viewReviews: "Open reviews",
       },
       status: {
         title: "Update status",
@@ -322,7 +337,6 @@ export const adminConfig = {
         chat: "Chat",
         invoice: "Send invoice",
         receipt: "Send receipt",
-        review: "Ask for review",
         hint: "Opens WhatsApp with the message ready. Check it, then tap send.",
       },
       documents: {

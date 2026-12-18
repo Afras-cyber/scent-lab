@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, revalidateTag } from "next/cache";
+import { z } from "zod";
 
 import { CATALOG_TAGS } from "@/features/catalog/queries";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -92,6 +93,34 @@ export async function recordPayment(
     p_slip_path: slipPath,
   });
   if (error) return toActionError("record_payment", error);
+
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Notes that staff opened WhatsApp with the review link, so the order page
+ * stops showing the "Ask for review" banner. Sending again updates the time.
+ * Only dispatched and delivered orders can be asked.
+ */
+export async function markReviewRequested(
+  orderId: string,
+): Promise<OrderActionResult> {
+  const admin = await requireAdmin("orders");
+  const parsed = z.uuid().safeParse(orderId);
+  if (!parsed.success) return { ok: false, error: "INVALID_INPUT" };
+
+  const { data, error } = await createSupabaseAdminClient()
+    .from("orders")
+    .update({
+      review_requested_at: new Date().toISOString(),
+      review_requested_by: admin.id,
+    })
+    .eq("id", parsed.data)
+    .in("status", ["dispatched", "delivered"])
+    .select("id");
+  if (error) return toActionError("mark_review_requested", error);
+  if (data.length === 0) return { ok: false, error: "ORDER_NOT_FOUND" };
 
   refresh();
   return { ok: true };

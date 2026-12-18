@@ -25,6 +25,7 @@ import { OrderStatusBadge, PaymentBadge } from "./order-badges";
 import { OrderStatusForm } from "./order-status-form";
 import { PaymentSlipDialog } from "./payment-slip-dialog";
 import { RecordPaymentForm } from "./record-payment-form";
+import { ReviewRequest } from "./review-request";
 
 const copy = adminConfig.orders;
 const detail = copy.detail;
@@ -97,16 +98,17 @@ export function OrderDetail({
         }
       );
     }),
-    order.reviewLink && {
-      label: detail.whatsapp.review,
-      icon: Star,
-      text: fillMessage(messages.reviewRequest, {
+  ].filter((x) => !!x);
+  const reviewHref =
+    order.review &&
+    waCustomerLink(
+      order.customer.whatsapp,
+      fillMessage(messages.reviewRequest, {
         name: firstName,
         orderCode: order.code,
-        url: new URL(order.reviewLink, siteConfig.url).href,
+        url: new URL(order.review.link, siteConfig.url).href,
       }),
-    },
-  ].filter((x) => !!x);
+    );
 
   return (
     <div className="flex flex-col gap-6">
@@ -141,6 +143,15 @@ export function OrderDetail({
           </p>
         </div>
       </div>
+
+      {order.review && reviewHref && (
+        <ReviewRequest
+          orderId={order.id}
+          firstName={firstName}
+          review={order.review}
+          whatsappHref={reviewHref}
+        />
+      )}
 
       {/* Phones: the money first, before the actions. */}
       <Card title={detail.summary} className="xl:hidden">
@@ -480,11 +491,16 @@ function ActionBar({
   chatHref: string;
 }) {
   const bar = detail.bar;
-  const next = !isClosed(order.status)
-    ? { href: "#status", label: bar.status, icon: RefreshCw }
-    : order.balance > 0 && order.status !== "cancelled"
-      ? { href: "#payment", label: bar.payment, icon: Banknote }
-      : null;
+  // A review request not sent yet comes first: it's the step people forget.
+  const askReview =
+    order.review && !order.review.requestedAt && !order.review.received;
+  const next = askReview
+    ? { href: "#review", label: bar.review, icon: Star }
+    : !isClosed(order.status)
+      ? { href: "#status", label: bar.status, icon: RefreshCw }
+      : order.balance > 0 && order.status !== "cancelled"
+        ? { href: "#payment", label: bar.payment, icon: Banknote }
+        : null;
   const item =
     "flex h-11 items-center justify-center gap-2 rounded-full font-semibold";
   return (

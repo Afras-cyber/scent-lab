@@ -221,7 +221,9 @@ export async function getAdminOrder(code: string) {
     .select(
       `id, code, customer_id, customer_name, phone_e164, whatsapp_e164, email, address_line, city,
        district, notes, payment_method, payment_slip_path, delivery_method, payment_status, status, subtotal_lkr, delivery_fee_lkr, handling_fee_lkr, total_lkr,
-       created_at, updated_at,
+       created_at, updated_at, review_requested_at,
+       requested_by:admin_users!orders_review_requested_by_fkey (name),
+       reviews (id),
        order_items (id, product_name, variant_label, sku, quantity, unit_price_lkr, line_total_lkr),
        order_events (id, status, note, created_at, admin_users (name)),
        payments (id, method, amount_lkr, reference, received_at, admin_users (name))`,
@@ -300,8 +302,16 @@ export async function getAdminOrder(code: string) {
       invoice: docs.invoice ? documentUrl(data.id, "invoice") : null,
       receipt: docs.receipt ? documentUrl(data.id, "receipt") : null,
     },
-    // A fresh 30-day review page link from dispatch onwards ("Ask for review").
-    reviewLink: isReviewable(data.status) ? reviewLinkUrl(data.id) : null,
+    // The "Ask for review" banner, from dispatch onwards: a fresh 30-day
+    // review page link, when staff last sent it, and whether a review came in.
+    review: isReviewable(data.status)
+      ? {
+          link: reviewLinkUrl(data.id),
+          requestedAt: data.review_requested_at,
+          requestedBy: data.requested_by?.name ?? null,
+          received: data.reviews.length > 0,
+        }
+      : null,
   };
 }
 

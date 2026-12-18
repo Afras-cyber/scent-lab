@@ -1329,6 +1329,18 @@ export const adminConfigSchema = z.object({
         whatsapp: s,
         status: s,
         payment: s,
+        review: s,
+      }),
+      review: z.object({
+        eyebrow: s,
+        title: s.includes("{name}"),
+        text: s,
+        send: s,
+        sent: s.includes("{date}"),
+        sentBy: s.includes("{date}").includes("{by}"),
+        again: s,
+        received: s.includes("{name}"),
+        viewReviews: s,
       }),
       status: z.object({
         title: z.string().min(1),
@@ -1362,7 +1374,6 @@ export const adminConfigSchema = z.object({
         chat: z.string().min(1),
         invoice: z.string().min(1),
         receipt: z.string().min(1),
-        review: z.string().min(1),
         hint: z.string().min(1),
       }),
       documents: z.object({
