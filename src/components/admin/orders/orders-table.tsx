@@ -4,10 +4,9 @@ import Link from "next/link";
 import { adminConfig } from "@/config";
 import type { OrderListRow } from "@/features/orders/admin-queries";
 import { formatDateTime, formatLKR, formatTimeAgo } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { fillMessage } from "@/lib/whatsapp/link";
 
-import { OrderStatusBadge, PaymentBadge } from "./order-badges";
+import { DeliveryChip, OrderStatusBadge, PaymentBadge } from "./order-badges";
 
 const copy = adminConfig.orders;
 
@@ -142,21 +141,5 @@ export function OrdersTable({ rows }: { rows: OrderListRow[] }) {
         </table>
       </div>
     </>
-  );
-}
-
-/** Courier or Flash; Flash is gold, since staff hand it to a rider. */
-function DeliveryChip({ method }: { method: OrderListRow["deliveryMethod"] }) {
-  return (
-    <span
-      className={cn(
-        "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold",
-        method === "flash"
-          ? "bg-gold/15 text-gold-ink"
-          : "bg-muted text-heading",
-      )}
-    >
-      {copy.deliveryMethods[method]}
-    </span>
   );
 }

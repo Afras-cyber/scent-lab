@@ -202,15 +202,79 @@ export async function getOrderCounts(): Promise<OrderCounts> {
   };
 }
 
-/** New (pending) orders, for the badge on Orders in the admin menu. Live. */
-export async function getNewOrderCount(): Promise<number> {
+/** An order placed since the panel last looked, for the new-order alerts. */
+export type OrderAlertRow = {
+  id: string;
+  code: string;
+  customerName: string;
+  city: string;
+  paymentMethod: "cod" | "bank_transfer";
+  deliveryMethod: DeliveryMethod;
+  total: number;
+  placedAt: string;
+};
+
+export type OrderAlerts = {
+  /** New (pending) orders, for the badge on Orders in the admin menu. */
+  pending: number;
+  /** When the newest order was placed: the cursor for the next look. */
+  latestAt: string | null;
+  /** Orders placed after `since`, oldest first (none without `since`). */
+  orders: OrderAlertRow[];
+};
+
+const ALERT_LIMIT = 10;
+
+/**
+ * The menu badge and the orders placed after `since`. Without `since` it
+ * only sets the starting point, so orders already there never alert. Live;
+ * no phone or address.
+ */
+export async function getOrderAlerts(
+  since: string | null,
+): Promise<OrderAlerts> {
   await requireAdmin("orders");
-  const { count, error } = await createSupabaseAdminClient()
-    .from("orders")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "pending");
-  if (error) throw new Error(`New order count failed: ${error.code}`);
-  return count ?? 0;
+  const db = createSupabaseAdminClient();
+  const [pending, latest, placed] = await Promise.all([
+    db
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending"),
+    db
+      .from("orders")
+      .select("created_at")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    since
+      ? db
+          .from("orders")
+          .select(
+            "id, code, customer_name, city, payment_method, delivery_method, total_lkr, created_at",
+          )
+          .gt("created_at", since)
+          .order("created_at", { ascending: true })
+          .limit(ALERT_LIMIT)
+      : null,
+  ]);
+  const failed = [pending, latest, placed].find((r) => r?.error);
+  if (failed?.error)
+    throw new Error(`Order alerts failed: ${failed.error.code}`);
+
+  return {
+    pending: pending.count ?? 0,
+    latestAt: latest.data?.created_at ?? since,
+    orders: (placed?.data ?? []).map((o) => ({
+      id: o.id,
+      code: o.code,
+      customerName: o.customer_name,
+      city: o.city,
+      paymentMethod: o.payment_method,
+      deliveryMethod: o.delivery_method,
+      total: o.total_lkr,
+      placedAt: o.created_at,
+    })),
+  };
 }
 
 /** Everything the order page shows, or null. Staff see the full address and phone. */

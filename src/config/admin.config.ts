@@ -252,6 +252,34 @@ export const adminConfig = {
       pickup: "Store pickup",
     },
 
+    // New-order alerts on every panel page: pop-up cards, a chime, the tab
+    // title and (once turned on) the computer's own notifications.
+    alerts: {
+      // How often an open panel page checks for new orders.
+      pollSeconds: 20,
+      label: "New order",
+      view: "View order",
+      dismiss: "Dismiss",
+      // {count}
+      more: "+ {count} more new orders",
+      // The bell beside the order search.
+      bell: "Order alerts",
+      sound: "Sound",
+      soundHint: "A short chime when an order arrives.",
+      notifications: "Desktop notifications",
+      notificationsHint:
+        "Shows new orders even while you are in another tab or app.",
+      turnOn: "Turn on",
+      on: "On",
+      blocked:
+        "Blocked. Allow notifications for this site in your browser settings.",
+      unsupported: "This browser can't show notifications.",
+      note: "Alerts come while a panel page is open.",
+      // The computer's notification. {code} {name} {total} {payment}
+      notificationTitle: "New order {code}",
+      notificationBody: "{name} · {total} · {payment}",
+    },
+
     detail: {
       back: "All orders",
       // {date}

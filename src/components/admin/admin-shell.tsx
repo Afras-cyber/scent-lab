@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { adminConfig } from "@/config";
-import { getNewOrderCount } from "@/features/orders/admin-queries";
+import { getOrderAlerts } from "@/features/orders/admin-queries";
 import { getPendingReviewCount } from "@/features/reviews/admin-queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { canAccess } from "@/lib/auth/permissions";
@@ -25,9 +25,10 @@ export async function AdminShell({ children }: { children: ReactNode }) {
       ),
     }))
     .filter((group) => group.items.length > 0);
-  // Refreshed with the page (order pages refresh every 30 seconds).
-  const [orders, reviews] = await Promise.all([
-    canAccess(admin.role, "orders") ? getNewOrderCount() : 0,
+  // Refreshed with the page. The order count also updates live: the frame
+  // polls for new orders from `latestAt` on (see `useOrderAlerts`).
+  const [alerts, reviews] = await Promise.all([
+    canAccess(admin.role, "orders") ? getOrderAlerts(null) : null,
     canAccess(admin.role, "reviews") ? getPendingReviewCount() : 0,
   ]);
   const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
@@ -35,7 +36,8 @@ export async function AdminShell({ children }: { children: ReactNode }) {
   return (
     <AdminFrame
       groups={groups}
-      counts={{ orders, reviews }}
+      counts={{ orders: alerts?.pending ?? 0, reviews }}
+      alerts={alerts && { pending: alerts.pending, latestAt: alerts.latestAt }}
       user={{ name: admin.name, email: admin.email, role: admin.role }}
       defaultCollapsed={collapsed}
     >

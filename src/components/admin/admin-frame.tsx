@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sheet";
 import { adminConfig, siteConfig } from "@/config";
 import { logout } from "@/features/admin-auth/actions";
+import type { OrderAlertStart } from "@/features/orders/alert-hooks";
 import { useOrderSearchStore } from "@/features/orders/search-store";
 import type { AdminRole } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,8 @@ import {
   type NavCounts,
   type NavGroup,
 } from "./admin-nav";
+import { AlertBell } from "./alerts/alert-bell";
+import { OrderAlertStack, useOrderAlertCenter } from "./alerts/order-alerts";
 import {
   OrderSearchDialog,
   OrderSearchTrigger,
@@ -46,6 +49,10 @@ import { SIDEBAR_COOKIE } from "./sidebar-cookie";
 
 type FrameUser = { name: string; email: string; role: AdminRole };
 
+/** Square icon buttons in the sidebar's search row. */
+const sidebarButton =
+  "inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/5 transition-colors hover:bg-white/10";
+
 /**
  * Staff area frame. Desktop: dark sidebar with groups, order search and the
  * signed-in person, collapsible to icons. Phones: dark top bar, a bottom tab
@@ -53,13 +60,16 @@ type FrameUser = { name: string; email: string; role: AdminRole };
  */
 export function AdminFrame({
   groups,
-  counts,
+  counts: serverCounts,
+  alerts: alertStart,
   user,
   defaultCollapsed,
   children,
 }: {
   groups: NavGroup[];
   counts: NavCounts;
+  /** New-order alerts' starting point; null for roles without orders. */
+  alerts: OrderAlertStart | null;
   user: FrameUser;
   defaultCollapsed: boolean;
   children: ReactNode;
@@ -70,6 +80,10 @@ export function AdminFrame({
   const setSearchOpen = useOrderSearchStore((s) => s.setOpen);
   const openSearch = () => setSearchOpen(true);
   useSearchShortcut();
+  const alerts = useOrderAlertCenter(alertStart);
+  const counts = alertStart
+    ? { ...serverCounts, orders: alerts.pending }
+    : serverCounts;
 
   function toggleCollapsed() {
     const next = !collapsed;
@@ -79,7 +93,11 @@ export function AdminFrame({
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
-      <MobileTopBar onMenu={() => setMenuOpen(true)} onSearch={openSearch} />
+      <MobileTopBar
+        onMenu={() => setMenuOpen(true)}
+        onSearch={openSearch}
+        bell={alertStart !== null}
+      />
 
       <aside
         className={cn(
@@ -111,19 +129,22 @@ export function AdminFrame({
           </button>
         </div>
 
-        {collapsed ? (
-          <button
-            type="button"
-            onClick={openSearch}
-            title={adminConfig.search.label}
-            aria-label={adminConfig.search.label}
-            className="mx-auto inline-flex size-12 items-center justify-center rounded-2xl border border-white/12 bg-white/5 transition-colors hover:bg-white/10"
-          >
-            <Search className="size-5" aria-hidden />
-          </button>
-        ) : (
-          <OrderSearchTrigger variant="dark" />
-        )}
+        <div className={cn("flex items-center gap-2", collapsed && "flex-col")}>
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={openSearch}
+              title={adminConfig.search.label}
+              aria-label={adminConfig.search.label}
+              className={sidebarButton}
+            >
+              <Search className="size-5" aria-hidden />
+            </button>
+          ) : (
+            <OrderSearchTrigger variant="dark" className="min-w-0 flex-1" />
+          )}
+          {alertStart && <AlertBell className={sidebarButton} />}
+        </div>
 
         <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
           <NavGroups
@@ -180,6 +201,11 @@ export function AdminFrame({
       </Sheet>
 
       <OrderSearchDialog newOrders={counts.orders} />
+      <OrderAlertStack
+        cards={alerts.cards}
+        onDismiss={alerts.dismiss}
+        onDismissAll={alerts.dismissAll}
+      />
     </div>
   );
 }
@@ -289,9 +315,11 @@ function UserBlock({
 function MobileTopBar({
   onMenu,
   onSearch,
+  bell,
 }: {
   onMenu: () => void;
   onSearch: () => void;
+  bell: boolean;
 }) {
   const button =
     "inline-flex size-10 items-center justify-center rounded-xl bg-white/10 transition-colors hover:bg-white/15";
@@ -311,11 +339,12 @@ function MobileTopBar({
       >
         <AdminLogo />
       </Link>
+      {bell && <AlertBell className="ml-auto" />}
       <button
         type="button"
         onClick={onSearch}
         aria-label={adminConfig.search.label}
-        className={cn(button, "ml-auto")}
+        className={cn(button, !bell && "ml-auto")}
       >
         <Search className="size-5" aria-hidden />
       </button>

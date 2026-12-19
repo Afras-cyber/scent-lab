@@ -1,6 +1,7 @@
 import { StatusPill, type PillTone } from "@/components/admin/status-pill";
-import { adminConfig } from "@/config";
+import { adminConfig, type DeliveryMethod } from "@/config";
 import type { OrderStatus, PaymentStatus } from "@/features/orders/status";
+import { cn } from "@/lib/utils";
 
 const copy = adminConfig.orders;
 
@@ -32,5 +33,21 @@ export function PaymentBadge({ status }: { status: PaymentStatus }) {
     <StatusPill tone={paymentTone[status]}>
       {copy.paymentStatuses[status]}
     </StatusPill>
+  );
+}
+
+/** Courier or Flash; Flash is gold, since staff hand it to a rider. */
+export function DeliveryChip({ method }: { method: DeliveryMethod }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold",
+        method === "flash"
+          ? "bg-gold/15 text-gold-ink"
+          : "bg-muted text-heading",
+      )}
+    >
+      {copy.deliveryMethods[method]}
+    </span>
   );
 }
