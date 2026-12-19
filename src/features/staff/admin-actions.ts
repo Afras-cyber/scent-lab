@@ -69,7 +69,8 @@ export async function updateStaff(
     return fail("SELF_CHANGE");
   }
 
-  const { data, error } = await createSupabaseAdminClient()
+  const db = createSupabaseAdminClient();
+  const { data, error } = await db
     .from("admin_users")
     .update({
       name: v.name,
@@ -82,6 +83,14 @@ export async function updateStaff(
     .maybeSingle();
   if (error) return dbError("updateStaff", error);
   if (!data) return fail("NOT_FOUND");
+  // A switched-off account stops getting new-order alerts on its devices.
+  if (!v.isActive) {
+    const { error: pushError } = await db
+      .from("push_subscriptions")
+      .delete()
+      .eq("admin_user_id", id);
+    if (pushError) console.error("updateStaff push cleanup", pushError.code);
+  }
   // The shell shows the signed-in name.
   refresh();
   return { ok: true };

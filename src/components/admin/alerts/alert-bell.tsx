@@ -2,19 +2,28 @@
 
 import { Bell, BellOff } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Toggle } from "@/components/admin/form-fields";
 import { adminConfig } from "@/config";
 import { useAlertSettings } from "@/features/orders/alert-settings-store";
+import {
+  disablePush,
+  enablePush,
+  pushAvailable,
+  readPushState,
+  type PushState,
+} from "@/features/push/client";
 import { playChime, unlockChime } from "@/lib/chime";
 import { cn } from "@/lib/utils";
 
 const copy = adminConfig.orders.alerts;
 
 /**
- * The bell beside the order search: chime on/off and the computer's own
- * notifications. Permission is asked only from the Turn on button.
+ * The bell beside the order search: chime on/off and notifications. With
+ * VAPID keys set, notifications are Web Push (also while the panel is
+ * closed); without, they show only while a panel tab is open. Permission is
+ * asked only from the Turn on button.
  */
 export function AlertBell({ className }: { className?: string }) {
   const sound = useAlertSettings((s) => s.sound);
@@ -41,9 +50,9 @@ export function AlertBell({ className }: { className?: string }) {
         >
           <p className="font-display font-semibold text-heading">{copy.bell}</p>
           <SoundToggle />
-          <NotificationSetting />
+          {pushAvailable ? <DeviceAlerts /> : <NotificationSetting />}
           <p className="border-t pt-3 text-xs text-muted-foreground">
-            {copy.note}
+            {pushAvailable ? copy.push.signOutNote : copy.note}
           </p>
         </Popover.Content>
       </Popover.Portal>
@@ -120,6 +129,100 @@ function NotificationSetting() {
         <p className="text-xs text-destructive">{copy.blocked}</p>
       )}
       {permission === "unsupported" && (
+        <p className="text-xs text-muted-foreground">{copy.unsupported}</p>
+      )}
+    </div>
+  );
+}
+
+/** Web Push for this device: phone or computer alerts, panel open or not. */
+function DeviceAlerts() {
+  const setPush = useAlertSettings((s) => s.setPush);
+  const [state, setState] = useState<PushState | "loading" | "working">(
+    "loading",
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    readPushState()
+      .then((next) => live && setState(next))
+      .catch(() => live && setState("unsupported"));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  async function turnOn() {
+    setFailed(false);
+    setState("working");
+    try {
+      const next = await enablePush();
+      setState(next);
+      setPush(next === "on");
+    } catch {
+      setFailed(true);
+      setState("off");
+    }
+  }
+
+  async function turnOff() {
+    setState("working");
+    await disablePush().catch(() => {});
+    setPush(false);
+    setState("off");
+  }
+
+  const button =
+    "shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors disabled:opacity-60";
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex flex-col">
+          <span className="text-sm font-semibold text-heading">
+            {copy.push.label}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {copy.push.hint}
+          </span>
+        </span>
+        {state === "on" && (
+          <span className="shrink-0 rounded-full bg-whatsapp/15 px-2.5 py-0.5 text-xs font-semibold text-whatsapp">
+            {copy.push.on}
+          </span>
+        )}
+        {(state === "off" || state === "working") && (
+          <button
+            type="button"
+            onClick={turnOn}
+            disabled={state === "working"}
+            className={cn(
+              button,
+              "bg-brand-deep text-brand-foreground hover:bg-brand-darkest",
+            )}
+          >
+            {state === "working" ? copy.push.working : copy.push.turnOn}
+          </button>
+        )}
+      </div>
+      {state === "on" && (
+        <button
+          type="button"
+          onClick={turnOff}
+          className="w-fit text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-heading hover:underline"
+        >
+          {copy.push.turnOff}
+        </button>
+      )}
+      {failed && <p className="text-xs text-destructive">{copy.push.failed}</p>}
+      {state === "denied" && (
+        <p className="text-xs text-destructive">{copy.blocked}</p>
+      )}
+      {state === "ios-install" && (
+        <p className="text-xs text-muted-foreground">{copy.push.iosInstall}</p>
+      )}
+      {state === "unsupported" && (
         <p className="text-xs text-muted-foreground">{copy.unsupported}</p>
       )}
     </div>

@@ -11,6 +11,10 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   // later: Phase 2 (checkout)
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  // Web Push for new-order alerts (src/features/push/). Optional: push is
+  // off until both VAPID keys are set. Generate with:
+  // npx web-push generate-vapid-keys
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1).optional(),
 });
 
 export const serverEnvSchema = publicEnvSchema.extend({
@@ -26,6 +30,9 @@ export const serverEnvSchema = publicEnvSchema.extend({
 
   // Signs the invoice/receipt PDF links (src/lib/invoice-token.ts).
   INVOICE_LINK_SECRET: secret,
+
+  // Signs Web Push messages; pairs with NEXT_PUBLIC_VAPID_PUBLIC_KEY.
+  VAPID_PRIVATE_KEY: z.string().min(1).optional(),
 
   // later: Phase 1 (on-demand revalidation)
   REVALIDATE_SECRET: secret.optional(),

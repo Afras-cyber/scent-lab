@@ -2,9 +2,11 @@
 
 import { revalidateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 
 import { commerceConfig } from "@/config";
 import { CATALOG_TAGS } from "@/features/catalog/queries";
+import { notifyNewOrder } from "@/features/push/send";
 import { toWebp } from "@/lib/image-processing";
 import { normalizeLkPhone } from "@/lib/phone";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
@@ -160,8 +162,17 @@ export async function placeOrder(
   }
 
   const order = data as CreateOrderResult;
-  // Stock changed, so "Only 3 left" and sold-out states must refresh.
-  if (order.created) revalidateTag(CATALOG_TAGS.products, "max");
+  if (order.created) {
+    // Stock changed, so "Only 3 left" and sold-out states must refresh.
+    revalidateTag(CATALOG_TAGS.products, "max");
+    // Staff phones and computers, after the response: never delays or
+    // fails the checkout. A retried attempt (created false) sends nothing.
+    after(() =>
+      notifyNewOrder(order.order_id).catch(() =>
+        console.error("notifyNewOrder threw"),
+      ),
+    );
+  }
 
   (await cookies()).set(LAST_ORDER_COOKIE, order.order_id, {
     httpOnly: true,

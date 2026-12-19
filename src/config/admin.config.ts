@@ -278,6 +278,19 @@ export const adminConfig = {
       // The computer's notification. {code} {name} {total} {payment}
       notificationTitle: "New order {code}",
       notificationBody: "{name} · {total} · {payment}",
+      // Web Push: alerts on this phone or computer while the panel is closed.
+      push: {
+        label: "Alerts on this device",
+        hint: "Phone or computer notifications for new orders, even when the panel is closed.",
+        turnOn: "Turn on",
+        turnOff: "Turn off",
+        working: "Turning on…",
+        on: "On",
+        failed: "Couldn't turn on alerts. Try again.",
+        iosInstall:
+          "On iPhone: tap Share, then Add to Home Screen. Open AYAD Admin from your Home Screen and turn this on there.",
+        signOutNote: "Signing out turns alerts off on this device.",
+      },
     },
 
     detail: {

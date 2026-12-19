@@ -1319,6 +1319,17 @@ export const adminConfigSchema = z.object({
       note: z.string().min(1),
       notificationTitle: z.string().includes("{code}"),
       notificationBody: z.string().min(1),
+      push: z.object({
+        label: z.string().min(1),
+        hint: z.string().min(1),
+        turnOn: z.string().min(1),
+        turnOff: z.string().min(1),
+        working: z.string().min(1),
+        on: z.string().min(1),
+        failed: z.string().min(1),
+        iosInstall: z.string().min(1),
+        signOutNote: z.string().min(1),
+      }),
     }),
     detail: z.object({
       back: z.string().min(1),

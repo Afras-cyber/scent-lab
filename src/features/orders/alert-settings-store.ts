@@ -11,6 +11,12 @@ type AlertSettings = {
   /** Chime when a new order arrives. */
   sound: boolean;
   setSound: (sound: boolean) => void;
+  /**
+   * This device has Web Push on, so the service worker shows the computer
+   * notification and the open tab doesn't. Read from the browser, not stored.
+   */
+  push: boolean;
+  setPush: (push: boolean) => void;
 };
 
 // Storage can be blocked (private windows, cleared site data); the chime
@@ -41,6 +47,8 @@ export const useAlertSettings = create<AlertSettings>()(
     (set) => ({
       sound: true,
       setSound: (sound) => set({ sound }),
+      push: false,
+      setPush: (push) => set({ push }),
     }),
     {
       name: "ayad:admin-alerts",

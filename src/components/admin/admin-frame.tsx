@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import {
   Sheet,
@@ -24,8 +24,10 @@ import {
 } from "@/components/ui/sheet";
 import { adminConfig, siteConfig } from "@/config";
 import { logout } from "@/features/admin-auth/actions";
+import { useAlertSettings } from "@/features/orders/alert-settings-store";
 import type { OrderAlertStart } from "@/features/orders/alert-hooks";
 import { useOrderSearchStore } from "@/features/orders/search-store";
+import { disablePush, syncPush } from "@/features/push/client";
 import type { AdminRole } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +83,13 @@ export function AdminFrame({
   const openSearch = () => setSearchOpen(true);
   useSearchShortcut();
   const alerts = useOrderAlertCenter(alertStart);
+  const hasOrderAlerts = alertStart !== null;
+  useEffect(() => {
+    if (!hasOrderAlerts) return;
+    syncPush()
+      .then((on) => useAlertSettings.getState().setPush(on))
+      .catch(() => {});
+  }, [hasOrderAlerts]);
   const counts = alertStart
     ? { ...serverCounts, orders: alerts.pending }
     : serverCounts;
@@ -240,6 +249,12 @@ function BrandMark({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Stops this device's push alerts first, so a shared computer goes quiet. */
+async function signOut() {
+  await disablePush().catch(() => {});
+  await logout();
+}
+
 function UserBlock({
   user,
   collapsed = false,
@@ -284,7 +299,7 @@ function UserBlock({
           collapsed && "flex-col",
         )}
       >
-        <form action={logout}>
+        <form action={signOut}>
           <button
             type="submit"
             title={collapsed ? adminConfig.signOut : undefined}

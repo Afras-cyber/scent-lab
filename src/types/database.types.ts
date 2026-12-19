@@ -403,6 +403,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "admin_user_id": string,"auth": string,"created_at": string,"device": string,"endpoint": string,"id": string,"last_used_at": string | null,"p256dh": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_user_id": string,"auth": string,"created_at"?: string,"device"?: string,"endpoint": string,"id"?: string,"last_used_at"?: string | null,"p256dh": string
+                  }
+                  Update: {
+                    "admin_user_id"?: string,"auth"?: string,"created_at"?: string,"device"?: string,"endpoint"?: string,"id"?: string,"last_used_at"?: string | null,"p256dh"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_admin_user_id_fkey"
+      columns: ["admin_user_id"]
+isOneToOne: false
+      referencedRelation: "admin_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"rate_limits": {
                   Row: {
                     "count": number,"key": string,"window_end": string

@@ -31,10 +31,12 @@ function showsOrders(pathname: string) {
   return pathname === "/admin" || pathname === "/admin/orders";
 }
 
+/** The computer notification, unless Web Push already shows it here. */
 function notify(order: OrderAlertRow, open: (href: string) => void) {
   if (!("Notification" in window) || Notification.permission !== "granted") {
     return;
   }
+  if (useAlertSettings.getState().push) return;
   const { title, body } = notificationText(order);
   try {
     const n = new Notification(title, {
