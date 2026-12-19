@@ -17,7 +17,7 @@ export async function Reviews() {
     <section className="py-12 lg:py-[72px]">
       <div className="container-page flex flex-col gap-6 lg:gap-8">
         <SectionHeading eyebrow={eyebrow} title={title} />
-        <div className="grid gap-4 lg:grid-cols-[360px_1fr_1fr_1fr] lg:gap-6">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[360px_1fr_1fr_1fr] lg:gap-6">
           <SummaryCard summary={summary} />
           {reviews.map((review) => (
             <ReviewCard key={review.id} review={review} />

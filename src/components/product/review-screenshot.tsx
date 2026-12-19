@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle, X } from "lucide-react";
+import { ChevronRight, MessageCircle, X } from "lucide-react";
 import Image from "next/image";
 import { Dialog } from "radix-ui";
 
@@ -9,14 +9,22 @@ import { fillMessage } from "@/lib/whatsapp/link";
 
 const copy = reviewsConfig.card;
 
-/** A small link that opens the WhatsApp chat screenshot staff attached. */
+/**
+ * The "via WhatsApp" pill as a button: it opens the chat screenshot staff
+ * attached to the review.
+ */
 export function ReviewScreenshot({ src, name }: { src: string; name: string }) {
   const alt = fillMessage(copy.screenshotAlt, { name });
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-whatsapp underline-offset-2 hover:underline">
-        <MessageCircle className="size-3.5" aria-hidden />
-        {copy.screenshot}
+      <Dialog.Trigger
+        aria-label={copy.screenshot}
+        title={copy.screenshot}
+        className="inline-flex items-center gap-0.5 rounded-full bg-whatsapp/15 py-0.5 pr-1 pl-2 text-[11px] font-semibold text-whatsapp transition-colors outline-none hover:bg-whatsapp hover:text-white focus-visible:ring-2 focus-visible:ring-whatsapp/40"
+      >
+        <MessageCircle className="size-3" aria-hidden />
+        {copy.whatsapp}
+        <ChevronRight className="size-3" aria-hidden />
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-brand-darkest/80 backdrop-blur-[2px] data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />

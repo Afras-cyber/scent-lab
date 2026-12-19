@@ -333,6 +333,9 @@ export const reviewsConfigSchema = z.object({
     screenshot: z.string().min(1),
     screenshotAlt: z.string().includes("{name}"),
     close: z.string().min(1),
+    readMore: z.string().min(1),
+    readMoreLabel: z.string().includes("{name}"),
+    dialogTitle: z.string().includes("{name}"),
   }),
   link: z.object({
     title: z.string().min(1),

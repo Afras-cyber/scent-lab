@@ -48,7 +48,7 @@ export async function ProductReviews({ product }: { product: ProductDetail }) {
             {writeReview}
           </div>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-[300px_1fr_1fr_1fr] lg:gap-6">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[300px_1fr_1fr_1fr] lg:gap-6">
             <SummaryCard summary={summary}>{writeReview}</SummaryCard>
             {reviews.map((review) => (
               <ReviewCard key={review.id} review={review} />

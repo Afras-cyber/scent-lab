@@ -15,6 +15,10 @@ export const reviewsConfig = {
     screenshot: "View the WhatsApp message",
     screenshotAlt: "WhatsApp message from {name}",
     close: "Close",
+    // A long review is cut to a few lines; this opens it in full.
+    readMore: "Read more",
+    readMoreLabel: "Read the full review from {name}",
+    dialogTitle: "Review from {name}",
   },
   link: {
     title: "Review your order",
